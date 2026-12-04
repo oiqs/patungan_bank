@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom'
 import { Sprout } from 'lucide-react'
+import { useI18n } from '../../lib/i18n'
 
 export default function InitialScreen() {
   const navigate = useNavigate()
+  const { t } = useI18n()
 
   const handleTapScreen = () => {
     navigate('/login')
@@ -12,7 +14,7 @@ export default function InitialScreen() {
     <div
       onClick={handleTapScreen}
       className="relative w-full h-full min-h-[100dvh] sm:min-h-full flex flex-col items-center justify-center cursor-pointer select-none bg-gradient-to-b from-[#0D4A33] via-[#1A6B4A] to-[#125339] p-6 active:scale-[0.98] transition-transform duration-200 overflow-hidden"
-      title="Ketuk layar untuk lanjut ke Menu Login"
+      title={t('auth.tapToLogin')}
     >
       {/* ── AMBIENT GLOW LATAR BELAKANG HALUS (BERNAFAS) ── */}
       <div className="absolute w-72 h-72 rounded-full bg-emerald-300/[0.12] blur-3xl pointer-events-none animate-splash-bg" />

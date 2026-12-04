@@ -14,8 +14,7 @@ import {
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { useBankStore } from '../../store/useBankStore'
-
-const filters = ['Semua', 'Aktif', 'Nonaktif', 'Pengurus']
+import { useI18n } from '../../lib/i18n'
 
 const peranColor = {
   Ketua: 'bg-amber-50 text-[#F5A623]',
@@ -27,6 +26,14 @@ const peranColor = {
 export default function KelolaAnggota() {
   const navigate = useNavigate()
   const { anggotaList = [], toggleAnggotaAktif, tambahAnggota } = useBankStore()
+  const { t, trRole } = useI18n()
+
+  const filters = [
+    { key: 'Semua', label: t('members.filterAll') },
+    { key: 'Aktif', label: t('members.filterActive') },
+    { key: 'Nonaktif', label: t('members.filterInactive') },
+    { key: 'Pengurus', label: t('members.filterAdmin') },
+  ]
 
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('Semua')
@@ -70,13 +77,13 @@ export default function KelolaAnggota() {
           <button
             onClick={() => navigate(-1)}
             className="text-[#1A6B4A] active:scale-95 transition-transform"
-            title="Kembali"
+            title={t('common.back')}
           >
             <ArrowLeft className="w-5 h-5 stroke-[2]" />
           </button>
-          <h1 className="text-[#111F1A] font-bold text-base flex-1">Kelola Data Anggota</h1>
+          <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('members.title')}</h1>
           <span className="text-xs bg-[#E6F4EE] text-[#1A6B4A] font-bold px-2.5 py-1 rounded-full">
-            {listWarga.length} Warga
+            {t('members.count', { count: listWarga.length })}
           </span>
         </div>
 
@@ -85,7 +92,7 @@ export default function KelolaAnggota() {
           <Search className="w-4 h-4 text-[#8FA89E] stroke-[2]" />
           <input
             type="text"
-            placeholder="Cari nama atau nomor HP warga..."
+            placeholder={t('members.searchPlaceholder')}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="flex-1 bg-transparent text-xs focus:outline-none text-[#111F1A] placeholder-[#8FA89E]"
@@ -97,15 +104,15 @@ export default function KelolaAnggota() {
       <div className="bg-white px-5 py-2.5 flex gap-2 border-b border-[#E2EBE7] overflow-x-auto no-scrollbar">
         {filters.map(f => (
           <button
-            key={f}
-            onClick={() => setFilter(f)}
+            key={f.key}
+            onClick={() => setFilter(f.key)}
             className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95 ${
-              filter === f
+              filter === f.key
                 ? 'bg-[#1A6B4A] text-white shadow-sm'
                 : 'bg-[#F4F7F5] text-[#4A6358] border border-[#E2EBE7]'
             }`}
           >
-            {f}
+            {f.label}
           </button>
         ))}
       </div>
@@ -122,7 +129,7 @@ export default function KelolaAnggota() {
               <div className="flex items-center gap-2">
                 <p className="text-xs font-bold text-[#111F1A] truncate">{a.nama}</p>
                 <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${peranColor[a.peran] || 'bg-gray-100 text-gray-700'}`}>
-                  {a.peran}
+                  {trRole(a.peran)}
                 </span>
               </div>
               <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#8FA89E]">
@@ -132,10 +139,10 @@ export default function KelolaAnggota() {
                   {a.statusIuran === 'lunas' ? (
                     <>
                       <Check className="w-3 h-3 stroke-[2.5]" />
-                      <span>Iuran Lunas</span>
+                      <span>{t('members.duesPaid')}</span>
                     </>
                   ) : (
-                    '! Belum Lunas'
+                    t('members.duesUnpaid')
                   )}
                 </span>
               </div>
@@ -162,7 +169,7 @@ export default function KelolaAnggota() {
                     className="w-full text-left px-4 py-2.5 text-xs text-[#111F1A] hover:bg-[#F4F7F5] font-semibold flex items-center gap-2"
                   >
                     <Banknote className="w-4 h-4 text-[#1A6B4A] stroke-[2]" />
-                    <span>Catat Bayar Tunai</span>
+                    <span>{t('members.recordCash')}</span>
                   </button>
                   <button
                     onClick={() => {
@@ -174,12 +181,12 @@ export default function KelolaAnggota() {
                     {a.aktif ? (
                       <>
                         <UserX className="w-4 h-4 text-[#E84040] stroke-[2]" />
-                        <span>Nonaktifkan</span>
+                        <span>{t('members.deactivate')}</span>
                       </>
                     ) : (
                       <>
                         <UserCheck className="w-4 h-4 text-[#1A6B4A] stroke-[2]" />
-                        <span>Aktifkan Akun</span>
+                        <span>{t('members.activate')}</span>
                       </>
                     )}
                   </button>
@@ -192,7 +199,7 @@ export default function KelolaAnggota() {
         {filtered.length === 0 && (
           <div className="flex flex-col items-center py-12 gap-2 text-center">
             <Search className="w-12 h-12 text-[#8FA89E] opacity-40 stroke-[1.5]" />
-            <p className="text-xs text-[#8FA89E]">Data anggota tidak ditemukan</p>
+            <p className="text-xs text-[#8FA89E]">{t('members.notFound')}</p>
           </div>
         )}
       </div>
@@ -204,7 +211,7 @@ export default function KelolaAnggota() {
         style={{ boxShadow: '0 4px 14px rgba(26,107,74,0.4)' }}
       >
         <UserPlus className="w-4 h-4 stroke-[2]" />
-        <span>Tambah Anggota</span>
+        <span>{t('members.addFab')}</span>
       </button>
 
       {/* MODAL TAMBAH ANGGOTA */}
@@ -212,7 +219,7 @@ export default function KelolaAnggota() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-[#111F1A]">Tambah Anggota Warga</h3>
+              <h3 className="font-bold text-base text-[#111F1A]">{t('members.modalTitle')}</h3>
               <button
                 onClick={() => setModalTambah(false)}
                 className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors"
@@ -223,10 +230,10 @@ export default function KelolaAnggota() {
 
             <form onSubmit={handleSimpanAnggota} className="space-y-3">
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">Nama Lengkap</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('members.nameLabel')}</label>
                 <input
                   type="text"
-                  placeholder="Contoh: Pak Slamet"
+                  placeholder={t('members.namePlaceholder')}
                   value={namaBaru}
                   onChange={e => setNamaBaru(e.target.value)}
                   className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A]"
@@ -235,7 +242,7 @@ export default function KelolaAnggota() {
               </div>
 
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">Nomor WhatsApp / HP</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('members.phoneLabel')}</label>
                 <input
                   type="text"
                   placeholder="0812-xxxx-xxxx"
@@ -246,25 +253,25 @@ export default function KelolaAnggota() {
               </div>
 
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">Peran dalam Komunitas</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('members.roleLabel')}</label>
                 <select
                   value={peranBaru}
                   onChange={e => setPeranBaru(e.target.value)}
                   className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A]"
                 >
-                  <option value="Anggota">Anggota Warga</option>
-                  <option value="Sekretaris">Sekretaris RT</option>
-                  <option value="Bendahara">Bendahara RT</option>
-                  <option value="Ketua">Ketua RT</option>
+                  <option value="Anggota">{t('members.roleMember')}</option>
+                  <option value="Sekretaris">{t('members.roleSecretary')}</option>
+                  <option value="Bendahara">{t('members.roleTreasurer')}</option>
+                  <option value="Ketua">{t('members.roleChair')}</option>
                 </select>
               </div>
 
               <div className="flex gap-2 pt-2">
                 <Button type="button" variant="outline" full onClick={() => setModalTambah(false)}>
-                  Batal
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" variant="primary" full>
-                  Simpan Anggota
+                  {t('members.saveBtn')}
                 </Button>
               </div>
             </form>

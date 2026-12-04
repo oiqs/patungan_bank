@@ -12,8 +12,8 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
-const months = ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov']
 const chartData = [
   { masuk: 850000, keluar: 320000 },
   { masuk: 920000, keluar: 410000 },
@@ -28,13 +28,15 @@ const bulanList = ['November 2026', 'Oktober 2026', 'September 2026', 'Agustus 2
 export default function LaporanKas() {
   const navigate = useNavigate()
   const { kasSaldo, kasBulanIniMasuk, kasBulanIniKeluar, kasTransaksi } = useBankStore()
+  const { lang, t, trText } = useI18n()
+  const months = lang === 'en' ? ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'] : ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov']
   const [bulan, setBulan] = useState(bulanList[0])
   const [downloadMsg, setDownloadMsg] = useState('')
 
   const handleEksporPDF = () => {
-    setDownloadMsg('Menyiapkan Dokumen Laporan_Kas_Tarunesha.pdf...')
+    setDownloadMsg(t('report.preparing'))
     setTimeout(() => {
-      setDownloadMsg('Laporan Keuangan PDF Berhasil Diunduh!')
+      setDownloadMsg(t('report.downloaded'))
       setTimeout(() => setDownloadMsg(''), 3000)
     }, 1200)
   }
@@ -46,17 +48,17 @@ export default function LaporanKas() {
         <button
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Laporan Kas Transparan</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('report.title')}</h1>
         <select
           value={bulan}
           onChange={e => setBulan(e.target.value)}
           className="text-xs border border-[#E2EBE7] rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-[#1A6B4A] bg-white font-semibold"
         >
-          {bulanList.map(b => <option key={b}>{b}</option>)}
+          {bulanList.map(b => <option key={b} value={b}>{trText(b)}</option>)}
         </select>
       </div>
 
@@ -71,15 +73,15 @@ export default function LaporanKas() {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-2">
           <Card className="p-3">
-            <p className="text-[10px] text-[#8FA89E] font-semibold uppercase">Total Masuk</p>
+            <p className="text-[10px] text-[#8FA89E] font-semibold uppercase">{t('report.totalIn')}</p>
             <p className="text-sm font-extrabold text-[#1A6B4A] mt-0.5">{shortRp(kasBulanIniMasuk)}</p>
           </Card>
           <Card className="p-3">
-            <p className="text-[10px] text-[#8FA89E] font-semibold uppercase">Total Keluar</p>
+            <p className="text-[10px] text-[#8FA89E] font-semibold uppercase">{t('report.totalOut')}</p>
             <p className="text-sm font-extrabold text-[#E84040] mt-0.5">{shortRp(kasBulanIniKeluar)}</p>
           </Card>
           <Card className="p-3">
-            <p className="text-[10px] text-[#8FA89E] font-semibold uppercase">Saldo Kas</p>
+            <p className="text-[10px] text-[#8FA89E] font-semibold uppercase">{t('report.cashBalance')}</p>
             <p className="text-sm font-extrabold text-[#111F1A] mt-0.5">{shortRp(kasSaldo)}</p>
           </Card>
         </div>
@@ -87,20 +89,20 @@ export default function LaporanKas() {
         {/* Bar Chart Gotong Royong */}
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs font-bold text-[#111F1A] uppercase tracking-wider">Grafik Arus Kas (6 Bulan)</p>
-            <span className="text-[10px] text-[#8FA89E]">Satuan Rupiah</span>
+            <p className="text-xs font-bold text-[#111F1A] uppercase tracking-wider">{t('report.chartTitle')}</p>
+            <span className="text-[10px] text-[#8FA89E]">{t('report.unit')}</span>
           </div>
           <div className="flex items-end justify-between gap-2 h-36 pt-4">
             {chartData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-1">
                 <div className="flex items-end gap-1 w-full h-24">
                   <div
-                    title={`Masuk: ${rp(d.masuk)}`}
+                    title={`${t('report.cashIn')}: ${rp(d.masuk)}`}
                     className="flex-1 bg-[#1A6B4A] rounded-t-sm transition-all"
                     style={{ height: `${(d.masuk / maxVal) * 100}%` }}
                   />
                   <div
-                    title={`Keluar: ${rp(d.keluar)}`}
+                    title={`${t('report.cashOut')}: ${rp(d.keluar)}`}
                     className="flex-1 bg-[#E84040] rounded-t-sm opacity-85 transition-all"
                     style={{ height: `${(d.keluar / maxVal) * 100}%` }}
                   />
@@ -112,11 +114,11 @@ export default function LaporanKas() {
           <div className="flex gap-4 mt-3 pt-3 border-t border-[#E2EBE7] justify-center">
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-[#1A6B4A]" />
-              <span className="text-xs text-[#4A6358] font-semibold">Kas Masuk</span>
+              <span className="text-xs text-[#4A6358] font-semibold">{t('report.cashIn')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-full bg-[#E84040]" />
-              <span className="text-xs text-[#4A6358] font-semibold">Kas Keluar (Nota)</span>
+              <span className="text-xs text-[#4A6358] font-semibold">{t('report.cashOut')}</span>
             </div>
           </div>
         </Card>
@@ -124,26 +126,26 @@ export default function LaporanKas() {
         {/* Transactions List */}
         <div>
           <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
-            Buku Jurnal Kas {bulan}
+            {t('report.journalTitle')} {trText(bulan)}
           </p>
           <Card className="divide-y divide-[#F4F7F5]">
-            {kasTransaksi.map((t, i) => (
-              <div key={t.id || i} className="flex items-center gap-3 px-4 py-3">
+            {kasTransaksi.map((tx, i) => (
+              <div key={tx.id || i} className="flex items-center gap-3 px-4 py-3">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0 ${
-                  t.jenis === 'masuk' ? 'bg-[#E6F4EE] text-[#1A6B4A]' : 'bg-[#FAEAEA] text-[#E84040]'
+                  tx.jenis === 'masuk' ? 'bg-[#E6F4EE] text-[#1A6B4A]' : 'bg-[#FAEAEA] text-[#E84040]'
                 }`}>
-                  {t.jenis === 'masuk' ? (
+                  {tx.jenis === 'masuk' ? (
                     <ArrowDownLeft className="w-4 h-4 stroke-[2.2]" />
                   ) : (
                     <ArrowUpRight className="w-4 h-4 stroke-[2.2]" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-[#111F1A] truncate">{t.judul}</p>
-                  <p className="text-[10px] text-[#8FA89E] mt-0.5">{t.kategori} · {t.tgl} · {t.oleh}</p>
+                  <p className="text-xs font-bold text-[#111F1A] truncate">{trText(tx.judul)}</p>
+                  <p className="text-[10px] text-[#8FA89E] mt-0.5">{trText(tx.kategori)} · {trText(tx.tgl)} · {trText(tx.oleh)}</p>
                 </div>
-                <p className={`text-xs font-extrabold flex-shrink-0 ${t.jenis === 'masuk' ? 'text-[#1A6B4A]' : 'text-[#E84040]'}`}>
-                  {t.jenis === 'masuk' ? '+' : '-'}{rp(t.nominal)}
+                <p className={`text-xs font-extrabold flex-shrink-0 ${tx.jenis === 'masuk' ? 'text-[#1A6B4A]' : 'text-[#E84040]'}`}>
+                  {tx.jenis === 'masuk' ? '+' : '-'}{rp(tx.nominal)}
                 </p>
               </div>
             ))}
@@ -159,7 +161,7 @@ export default function LaporanKas() {
           onClick={handleEksporPDF}
         >
           <FileDown className="w-4 h-4 stroke-[2]" />
-          Ekspor Laporan Bulanan (PDF Resmi RT 05)
+          {t('report.exportBtn')}
         </Button>
       </div>
     </div>

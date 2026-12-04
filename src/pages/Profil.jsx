@@ -10,23 +10,27 @@ import {
   HelpCircle,
   LogOut,
   ChevronRight,
+  Settings,
+  Sun,
+  Moon,
   X,
 } from 'lucide-react'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import { useBankStore } from '../store/useBankStore'
+import { useI18n } from '../lib/i18n'
 
 export default function Profil() {
   const navigate = useNavigate()
   const {
     currentUser,
-    setPeran,
     tagihanIuran,
     pinjamanList,
     notifikasi,
+    theme,
     resetStateKeAwal,
-    loginAsPreset,
   } = useBankStore()
+  const { lang, t, trRole, trText } = useI18n()
 
   const [modalEdit, setModalEdit] = useState(false)
   const [namaEdit, setNamaEdit] = useState(currentUser.nama)
@@ -46,17 +50,26 @@ export default function Profil() {
 
       {/* ── HEADER ── */}
       <div className="bg-[#F4F7F5] pt-12 pb-3 px-5 flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">Profil Anggota</h1>
-        <button
-          onClick={() => navigate('/notifikasi')}
-          className="relative w-9 h-9 rounded-full bg-white border border-[#E2EBE7] flex items-center justify-center text-[#111F1A] active:scale-90 transition-transform shadow-xs"
-          title="Notifikasi"
-        >
-          <Bell className="w-4 h-4 stroke-[2]" />
-          {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#E84040] rounded-full border-2 border-white" />
-          )}
-        </button>
+        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">{t('profil.title')}</h1>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => navigate('/profil/pengaturan')}
+            className="w-9 h-9 rounded-full bg-white border border-[#E2EBE7] flex items-center justify-center text-[#111F1A] active:scale-90 transition-transform shadow-xs"
+            title={t('profil.settings')}
+          >
+            <Settings className="w-4 h-4 stroke-[2]" />
+          </button>
+          <button
+            onClick={() => navigate('/notifikasi')}
+            className="relative w-9 h-9 rounded-full bg-white border border-[#E2EBE7] flex items-center justify-center text-[#111F1A] active:scale-90 transition-transform shadow-xs"
+            title={t('beranda.notifications')}
+          >
+            <Bell className="w-4 h-4 stroke-[2]" />
+            {unreadCount > 0 && (
+              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#E84040] rounded-full border-2 border-white" />
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="px-4 space-y-4 pb-24">
@@ -72,7 +85,7 @@ export default function Profil() {
               <p className="text-xs text-[#8FA89E] mt-0.5">{currentUser.telepon}</p>
               <div className="flex items-center gap-2 mt-2">
                 <span className="inline-flex items-center gap-1 bg-[#E6F4EE] text-[#1A6B4A] text-[11px] font-bold px-2.5 py-1 rounded-full">
-                  <Check className="w-3 h-3 stroke-[2.5]" /> {currentUser.peran} · RT 05
+                  <Check className="w-3 h-3 stroke-[2.5]" /> {trRole(currentUser.peran)} · RT 05
                 </span>
               </div>
             </div>
@@ -83,7 +96,7 @@ export default function Profil() {
                 setModalEdit(true)
               }}
               className="w-8 h-8 rounded-lg bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#4A6358] flex-shrink-0 active:scale-90 transition-colors"
-              title="Edit Data Diri"
+              title={t('profil.editProfile')}
             >
               <Pencil className="w-3.5 h-3.5 stroke-[2]" />
             </button>
@@ -97,28 +110,28 @@ export default function Profil() {
             className="flex flex-col items-center py-4 cursor-pointer hover:bg-[#F9FAF9]"
           >
             <p className="text-xl font-extrabold text-[#111F1A]">{currentUser.skor}</p>
-            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">Skor Saya</p>
+            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">{t('profil.myScore')}</p>
           </div>
           <div
             onClick={() => navigate('/kas')}
             className="flex flex-col items-center py-4 cursor-pointer hover:bg-[#F9FAF9]"
           >
             <p className="text-xl font-extrabold text-[#111F1A]">{lunasCount}/{tagihanIuran.length}</p>
-            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">Iuran Lunas</p>
+            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">{t('profil.paidDues')}</p>
           </div>
           <div
             onClick={() => navigate('/layanan')}
             className="flex flex-col items-center py-4 cursor-pointer hover:bg-[#F9FAF9]"
           >
             <p className="text-xl font-extrabold text-[#111F1A]">{pinjamanList.length}</p>
-            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">Pinjaman</p>
+            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">{t('profil.loans')}</p>
           </div>
         </div>
 
         {/* ── MENU SECTIONS ── */}
         <div>
           <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
-            Akun & Keamanan
+            {t('profil.accountSecurity')}
           </p>
           <Card className="divide-y divide-[#F4F7F5]">
             <button
@@ -129,8 +142,8 @@ export default function Profil() {
                 <User className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">Data Diri & Alamat</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{currentUser.alamat}</p>
+                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.personalData')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{trText(currentUser.alamat)}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
             </button>
@@ -143,8 +156,8 @@ export default function Profil() {
                 <ShieldCheck className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">Keamanan Akun</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">PIN 6 digit, fingerprint biometrik</p>
+                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.accountSecurityItem')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.accountSecuritySub')}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
             </button>
@@ -159,12 +172,12 @@ export default function Profil() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-[#111F1A]">Akses Panel Pengurus</p>
+                  <p className="text-sm font-bold text-[#111F1A]">{t('profil.adminAccess')}</p>
                   <span className="text-[10px] bg-[#F5A623] text-[#111F1A] font-extrabold px-1.5 py-0.5 rounded-full">
-                    {currentUser?.peran || 'Pengurus'}
+                    {trRole(currentUser?.peran || 'Pengurus')}
                   </span>
                 </div>
-                <p className="text-xs text-[#8FA89E] mt-0.5">Kelola kas, verifikasi iuran & acc pinjaman warga</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.adminAccessSub')}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[#1A6B4A] stroke-[2]" />
             </button>
@@ -177,8 +190,8 @@ export default function Profil() {
                 <Bell className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">Notifikasi & Pengingat</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">Tagihan iuran, hasil arisan, info rapat</p>
+                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.notifTitle')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.notifSub')}</p>
               </div>
               {unreadCount > 0 && (
                 <span className="bg-[#E84040] text-white text-[10px] font-bold px-2 py-0.5 rounded-full mr-1">
@@ -187,12 +200,35 @@ export default function Profil() {
               )}
               <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
             </button>
+
+            <button
+              onClick={() => navigate('/profil/pengaturan')}
+              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+            >
+              <div className="w-9 h-9 bg-[#E6F4EE] text-[#1A6B4A] rounded-xl flex items-center justify-center flex-shrink-0">
+                {theme === 'dark' ? (
+                  <Moon className="w-4 h-4 stroke-[2]" />
+                ) : (
+                  <Sun className="w-4 h-4 stroke-[2]" />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.settings')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">
+                  {t('profil.settingsSub', {
+                    theme: theme === 'dark' ? t('common.darkMode') : t('common.lightMode'),
+                    lang: lang === 'en' ? 'English' : 'Indonesia',
+                  })}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+            </button>
           </Card>
         </div>
 
         <div>
           <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
-            Bantuan & Info
+            {t('profil.helpInfo')}
           </p>
           <Card className="divide-y divide-[#F4F7F5]">
             <button
@@ -203,8 +239,8 @@ export default function Profil() {
                 <Award className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">Skor Kelayakan Saya</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">Faktor reputasi & kenaikan plafon</p>
+                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.eligibilityScore')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.eligibilityScoreSub')}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
             </button>
@@ -217,15 +253,15 @@ export default function Profil() {
                 <HelpCircle className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">Bantuan & Kontak Pengurus</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">FAQ, WhatsApp RT 05, informasi hukum</p>
+                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.helpContact')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.helpContactSub')}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
             </button>
 
             <button
               onClick={() => {
-                if (confirm('Keluar dari akun aplikasi?')) {
+                if (confirm(t('profil.logoutConfirm'))) {
                   navigate('/login')
                 }
               }}
@@ -235,8 +271,8 @@ export default function Profil() {
                 <LogOut className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#E84040]">Keluar Akun</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">Kunci sesi & logout</p>
+                <p className="text-sm font-semibold text-[#E84040]">{t('profil.logout')}</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.logoutSub')}</p>
               </div>
               <ChevronRight className="w-4 h-4 text-[#E84040] stroke-[2]" />
             </button>
@@ -247,19 +283,19 @@ export default function Profil() {
         <div className="pt-2 text-center">
           <button
             onClick={() => {
-              if (confirm('Reset seluruh data simulasi ke awal?')) {
+              if (confirm(t('profil.resetConfirm'))) {
                 resetStateKeAwal()
               }
             }}
             className="text-xs text-[#8FA89E] hover:text-[#1A6B4A] underline active:text-[#111F1A] transition-colors"
           >
-            Reset Semua Data Simulasi ke Default
+            {t('profil.resetDemo')}
           </button>
         </div>
 
         {/* Disclaimer */}
         <p className="text-center text-[10px] text-[#8FA89E] leading-relaxed pb-4 px-4">
-          Patungan Bank bukan bank umum. Dana dikelola bersama secara transparan oleh pengurus Tarunesha RT 05.
+          {t('profil.disclaimer')}
         </p>
 
       </div>
@@ -269,7 +305,7 @@ export default function Profil() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-[#111F1A]">Ubah Data Diri</h3>
+              <h3 className="font-bold text-base text-[#111F1A]">{t('profil.editModalTitle')}</h3>
               <button
                 onClick={() => setModalEdit(false)}
                 className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors"
@@ -280,7 +316,7 @@ export default function Profil() {
 
             <form onSubmit={handleSimpanEdit} className="space-y-3">
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">Nama Lengkap</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('auth.fullName')}</label>
                 <input
                   type="text"
                   value={namaEdit}
@@ -291,7 +327,7 @@ export default function Profil() {
               </div>
 
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">Nomor Telepon</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('profil.phoneNumber')}</label>
                 <input
                   type="text"
                   value={telpEdit}
@@ -303,10 +339,10 @@ export default function Profil() {
 
               <div className="flex gap-2 pt-2">
                 <Button type="button" variant="outline" full onClick={() => setModalEdit(false)}>
-                  Batal
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" variant="primary" full>
-                  Simpan Perubahan
+                  {t('profil.saveChanges')}
                 </Button>
               </div>
             </form>

@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Smartphone } from 'lucide-react'
 import Button from '../../components/Button'
+import { useI18n } from '../../lib/i18n'
 
 export default function OTP() {
   const navigate = useNavigate()
+  const { t } = useI18n()
   const [otp, setOtp] = useState(['', '', '', '', '', ''])
   const [countdown, setCountdown] = useState(59)
   const inputs = useRef([])
@@ -39,7 +41,7 @@ export default function OTP() {
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] text-sm font-bold active:scale-95 transition-transform flex items-center gap-1.5"
         >
-          <ArrowLeft className="w-4 h-4 stroke-[2]" /> Kembali
+          <ArrowLeft className="w-4 h-4 stroke-[2]" /> {t('common.back')}
         </button>
       </div>
 
@@ -49,8 +51,8 @@ export default function OTP() {
           <Smartphone className="w-8 h-8 stroke-[2]" />
         </div>
         <div className="text-center">
-          <h1 className="text-[#111F1A] text-2xl font-bold mb-1">Masukkan Kode OTP</h1>
-          <p className="text-[#4A6358] text-sm">Dikirim ke +62 812-xxxx-xxxx</p>
+          <h1 className="text-[#111F1A] text-2xl font-bold mb-1">{t('auth.enterOtp')}</h1>
+          <p className="text-[#4A6358] text-sm">{t('auth.otpSentTo')}</p>
         </div>
 
         {/* OTP Inputs */}
@@ -71,7 +73,7 @@ export default function OTP() {
         </div>
 
         <p className="text-[#8FA89E] text-xs">
-          Kirim ulang dalam <span className="font-bold text-[#1A6B4A]">{countdown}s</span>
+          {t('auth.resendIn')} <span className="font-bold text-[#1A6B4A]">{countdown}s</span>
         </p>
 
         <Button
@@ -80,7 +82,7 @@ export default function OTP() {
           onClick={() => navigate('/buat-pin')}
           className="max-w-xs"
         >
-          Verifikasi OTP
+          {t('auth.verifyOtp')}
         </Button>
       </div>
     </div>

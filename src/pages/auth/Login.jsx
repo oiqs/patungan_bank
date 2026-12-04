@@ -4,20 +4,20 @@ import {
   Fingerprint,
   Delete,
   Sprout,
-  Check,
   Loader2,
 } from 'lucide-react'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 const NUMPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del']
 
 export default function Login() {
   const navigate = useNavigate()
   const { currentUser, loginUserByPin, loginAsPreset } = useBankStore()
+  const { lang, t, setLanguage } = useI18n()
 
   const [pin, setPin] = useState([])
   const [errorMessage, setErrorMessage] = useState('')
-  const [successInfo, setSuccessInfo] = useState(null)
   const [isBiometricScanning, setIsBiometricScanning] = useState(false)
 
   // Handle ketika tombol numpad ditekan
@@ -43,12 +43,9 @@ export default function Login() {
     const result = loginUserByPin(enteredPin)
 
     if (result.success) {
-      setSuccessInfo(result.user)
-      setTimeout(() => {
-        navigate('/beranda')
-      }, 700)
+      navigate('/beranda')
     } else {
-      setErrorMessage('PIN tidak sesuai! Silakan coba lagi.')
+      setErrorMessage(t('auth.wrongPin'))
       setTimeout(() => {
         setPin([])
       }, 900)
@@ -61,11 +58,10 @@ export default function Login() {
     setErrorMessage('')
     setTimeout(() => {
       setIsBiometricScanning(false)
-      const user = currentUser?.id ? currentUser : loginAsPreset('anggota')
-      setSuccessInfo(user)
-      setTimeout(() => {
-        navigate('/beranda')
-      }, 700)
+      if (!currentUser?.id) {
+        loginAsPreset('anggota')
+      }
+      navigate('/beranda')
     }, 600)
   }
 
@@ -86,31 +82,26 @@ export default function Login() {
           <span className="font-light text-[#2D8B63] ml-1.5">Bank</span>
         </h1>
         <p className="text-xs text-[#5A7569] mt-0.5 font-medium tracking-wide">
-          Komunitas Tarunesha
+          {t('common.communityName')}
         </p>
       </div>
 
       {/* ── AREA INPUT PIN ── */}
       <div className="px-5 py-2 flex flex-col items-center flex-1 justify-center">
 
-        {/* Status Text / Error / Success Toast */}
-        {successInfo ? (
-          <div className="bg-[#E6F4EE] border border-[#1A6B4A] text-[#1A6B4A] shadow-sm text-xs font-bold px-4 py-2.5 rounded-xl mb-3 flex items-center gap-2 animate-bounce">
-            <Check className="w-4 h-4 stroke-[2.5]" />
-            <span>Berhasil masuk sebagai {successInfo.peran}: {successInfo.nama}!</span>
-          </div>
-        ) : errorMessage ? (
+        {/* Status Text / Error Toast */}
+        {errorMessage ? (
           <div className="bg-[#FDEAEA] border border-[#E84040]/30 text-[#E84040] text-xs font-semibold px-4 py-2.5 rounded-xl mb-3 animate-pulse">
             {errorMessage}
           </div>
         ) : isBiometricScanning ? (
           <div className="bg-[#FEF3DC] border border-[#A05C00]/30 text-[#A05C00] text-xs font-semibold px-4 py-2.5 rounded-xl mb-3 flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin stroke-[2]" />
-            <span>Memindai Sidik Jari...</span>
+            <span>{t('auth.scanningFingerprint')}</span>
           </div>
         ) : (
           <p className="text-xs font-semibold text-[#4A6358] mb-3 text-center">
-            Masukkan 6 Digit PIN Pengamanan
+            {t('auth.enterSecurityPin')}
           </p>
         )}
 
@@ -154,22 +145,39 @@ export default function Login() {
       </div>
 
       {/* ── FOOTER HELP ── */}
-      <div className="py-4 px-5 text-center flex flex-col gap-1 border-t border-[#EDF2EF] bg-white">
+      <div className="py-4 px-5 text-center flex flex-col gap-1.5 border-t border-[#EDF2EF] bg-white">
         <button
-          onClick={() => alert(`Bantuan Tarunesha:\nHubungi Sekretariat RT 05 melalui WhatsApp di +62 812-9876-5432 untuk reset PIN.`)}
+          onClick={() => alert(t('auth.forgotPinAlert'))}
           className="text-xs text-[#1A6B4A] hover:text-[#0D4A33] font-semibold active:underline transition-colors"
         >
-          Lupa PIN Pengamanan?
+          {t('auth.forgotPin')}
         </button>
         <p className="text-[10px] text-[#718B80]">
-          Belum terdaftar?{' '}
+          {t('auth.notRegistered')}{' '}
           <button
             onClick={() => navigate('/daftar')}
             className="text-[#1A6B4A] font-bold underline hover:text-[#0D4A33] transition-colors"
           >
-            Daftar Anggota Baru
+            {t('auth.registerNewMember')}
           </button>
         </p>
+        <div className="flex items-center justify-center gap-2 pt-0.5 text-[10px] font-bold">
+          <button
+            type="button"
+            onClick={() => setLanguage('id')}
+            className={lang === 'id' ? 'text-[#1A6B4A] underline' : 'text-[#8FA89E]'}
+          >
+            Bahasa Indonesia
+          </button>
+          <span className="text-[#C0CCC8]">·</span>
+          <button
+            type="button"
+            onClick={() => setLanguage('en')}
+            className={lang === 'en' ? 'text-[#1A6B4A] underline' : 'text-[#8FA89E]'}
+          >
+            English
+          </button>
+        </div>
       </div>
 
     </div>

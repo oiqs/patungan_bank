@@ -1,28 +1,18 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CreditCard, Users, Landmark, Sprout } from 'lucide-react'
-
-const slides = [
-  {
-    icon: CreditCard,
-    title: 'Iuran Transparan',
-    desc: 'Bayar iuran & cek saldo kapan saja, di mana saja',
-  },
-  {
-    icon: Users,
-    title: 'Arisan Digital',
-    desc: 'Undian transparan & jadwal otomatis tanpa ribet',
-  },
-  {
-    icon: Landmark,
-    title: 'Pembiayaan Mudah',
-    desc: 'Ajukan pinjaman online, proses cepat & transparan',
-  },
-]
+import { useI18n } from '../../lib/i18n'
 
 export default function Splash() {
   const [currentSlide, setCurrentSlide] = useState(0)
   const navigate = useNavigate()
+  const { t } = useI18n()
+
+  const slides = [
+    { icon: CreditCard, title: t('auth.slide1Title'), desc: t('auth.slide1Desc') },
+    { icon: Users,      title: t('auth.slide2Title'), desc: t('auth.slide2Desc') },
+    { icon: Landmark,   title: t('auth.slide3Title'), desc: t('auth.slide3Desc') },
+  ]
 
   const CurrentIcon = slides[currentSlide].icon
 
@@ -37,7 +27,7 @@ export default function Splash() {
           <span className="font-extrabold text-white">Patungan</span>{' '}
           <span className="font-light text-[#86EFAC]">Bank</span>
         </h1>
-        <p className="text-white/70 text-sm text-center">Keuangan komunitas Tarunesha</p>
+        <p className="text-white/70 text-sm text-center">{t('auth.tagline')}</p>
       </div>
 
       {/* Slide Content */}
@@ -55,7 +45,7 @@ export default function Splash() {
               key={i}
               onClick={() => setCurrentSlide(i)}
               className={`h-2 rounded-full transition-all active:scale-95 ${
-                i === currentSlide ? 'w-6 bg-white' : 'w-2 bg-white/30'
+                i === currentSlide ? 'w-6 bg-white keep-white' : 'w-2 bg-white/30'
               }`}
             />
           ))}
@@ -68,16 +58,16 @@ export default function Splash() {
           onClick={() => navigate('/daftar')}
           className="w-full py-4 rounded-xl bg-white text-[#1A6B4A] font-bold text-base shadow-lg hover:bg-white/90 active:scale-98 transition-all"
         >
-          Daftar Sebagai Warga
+          {t('auth.registerCitizen')}
         </button>
 
         <p className="text-white/70 text-sm">
-          Sudah terdaftar?{' '}
+          {t('auth.alreadyRegistered')}{' '}
           <button
             onClick={() => navigate('/login')}
             className="text-white font-bold underline active:opacity-75"
           >
-            Masuk Sekarang
+            {t('auth.loginNow')}
           </button>
         </p>
       </div>

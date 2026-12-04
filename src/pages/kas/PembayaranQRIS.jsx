@@ -11,6 +11,7 @@ import {
 import { rp } from '../../lib/format'
 import Button from '../../components/Button'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 function QRPattern() {
   const pattern = [
@@ -40,7 +41,8 @@ function QRPattern() {
         row.map((cell, ci) => (
           <div
             key={`${ri}-${ci}`}
-            className={`w-3.5 h-3.5 ${cell ? 'bg-[#111F1A]' : 'bg-white'}`}
+            className="w-3.5 h-3.5"
+            style={{ backgroundColor: cell ? '#111F1A' : '#FFFFFF' }}
           />
         ))
       )}
@@ -54,8 +56,9 @@ export default function PembayaranQRIS() {
   const tagihanId = searchParams.get('id') || 't-nov26'
 
   const { tagihanIuran, bayarIuranWajib } = useBankStore()
-  const targetTagihan = tagihanIuran.find(t => t.id === tagihanId) || {
-    judul: 'Iuran Wajib Tarunesha',
+  const { t, trText } = useI18n()
+  const targetTagihan = tagihanIuran.find(item => item.id === tagihanId) || {
+    judul: t('receipt.defaultTitle'),
     nominal: 10000,
   }
 
@@ -88,20 +91,20 @@ export default function PembayaranQRIS() {
         <button
           onClick={() => navigate(-1)}
           className="text-white active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-white font-bold text-base">QRIS Dinamis Tarunesha</h1>
+        <h1 className="text-white font-bold text-base">{t('qris.title')}</h1>
         <span className="text-white/60 text-xs">RT 05</span>
       </div>
 
       <div className="flex-1 flex flex-col items-center px-6 py-6 gap-5">
         {/* Nominal */}
         <div className="text-center">
-          <p className="text-[#4A6358] text-xs font-semibold mb-0.5">{targetTagihan.judul}</p>
+          <p className="text-[#4A6358] text-xs font-semibold mb-0.5">{trText(targetTagihan.judul)}</p>
           <p className="text-[#111F1A] text-4xl font-extrabold">{rp(targetTagihan.nominal)}</p>
-          <p className="text-[11px] text-[#8FA89E] mt-1">NMID: ID102026110992 · Bebas Biaya Admin</p>
+          <p className="text-[11px] text-[#8FA89E] mt-1">{t('qris.nmid')}</p>
         </div>
 
         {/* QR Box */}
@@ -109,12 +112,12 @@ export default function PembayaranQRIS() {
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-[#E84040]">QRIS</span>
             <span className="text-xs text-[#8FA89E]">|</span>
-            <span className="text-[10px] text-[#4A6358] font-bold tracking-widest uppercase">PEMBAYARAN RESMI</span>
+            <span className="text-[10px] text-[#4A6358] font-bold tracking-widest uppercase">{t('qris.officialPay')}</span>
           </div>
-          <div className="p-3 border-2 border-[#E2EBE7] rounded-2xl bg-white shadow-inner">
+          <div className="p-3 border-2 border-[#E2EBE7] rounded-2xl bg-white keep-white shadow-inner">
             <QRPattern />
           </div>
-          <p className="text-xs font-bold text-[#111F1A]">KAS PAGUYUBAN TARUNESHA</p>
+          <p className="text-xs font-bold text-[#111F1A]">{t('qris.merchantName')}</p>
         </div>
 
         {/* Countdown */}
@@ -123,13 +126,13 @@ export default function PembayaranQRIS() {
             <Clock className="w-4 h-4 stroke-[2]" />
             <span>{fmt(seconds)}</span>
           </p>
-          <p className="text-[10px] opacity-80">Selesaikan scan sebelum batas waktu habis</p>
+          <p className="text-[10px] opacity-80">{t('qris.countdownHint')}</p>
         </div>
 
         {/* Status Animation */}
         <div className="flex items-center gap-2 text-[#4A6358] text-xs font-medium">
           <div className="w-2.5 h-2.5 rounded-full bg-[#F5A623] animate-pulse" />
-          Menunggu verifikasi sistem pembayaran...
+          {t('qris.waiting')}
         </div>
 
         {/* Actions */}
@@ -144,27 +147,27 @@ export default function PembayaranQRIS() {
             {tersimpan ? (
               <>
                 <Check className="w-3.5 h-3.5 text-[#1A6B4A] stroke-[2.5]" />
-                <span>Tersimpan</span>
+                <span>{t('qris.saved')}</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5 stroke-[2]" />
-                <span>Simpan QR</span>
+                <span>{t('qris.saveQr')}</span>
               </>
             )}
           </button>
           <button
             onClick={() => {
               if (navigator.share) {
-                navigator.share({ title: 'QRIS Iuran Tarunesha', text: 'Scan untuk bayar iuran Tarunesha' })
+                navigator.share({ title: t('qris.shareTitle'), text: t('qris.shareText') })
               } else {
-                alert('Tautan pembayaran disalin!')
+                alert(t('qris.linkCopied'))
               }
             }}
             className="flex-1 py-3 border border-[#E2EBE7] rounded-2xl text-xs font-bold text-[#4A6358] bg-white active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-sm"
           >
             <Share2 className="w-3.5 h-3.5 stroke-[2]" />
-            <span>Bagikan</span>
+            <span>{t('qris.share')}</span>
           </button>
         </div>
 
@@ -178,10 +181,10 @@ export default function PembayaranQRIS() {
             onClick={handleSimulasiBayarBerhasil}
           >
             <Zap className="w-4 h-4 stroke-[2.2]" />
-            Simulasi Pembayaran Berhasil (Otomatis)
+            {t('qris.simulateBtn')}
           </Button>
           <p className="text-[10px] text-center text-[#8FA89E] mt-1.5">
-            Klik tombol di atas untuk simulasi webhook pembayaran QRIS berhasil
+            {t('qris.simulateHint')}
           </p>
         </div>
       </div>

@@ -10,16 +10,18 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 export default function BantuanTunai() {
   const navigate = useNavigate()
   const { anggotaList = [], catatBantuanTunai } = useBankStore()
+  const { t, trStatus, trText } = useI18n()
   const listWarga = anggotaList || []
 
   const [selectedAnggota, setSelectedAnggota] = useState(listWarga[0]?.id || 'u1')
   const [nominal, setNominal] = useState(10000)
   const [jenisSetoran, setJenisSetoran] = useState('Iuran Wajib')
-  const [keterangan, setKeterangan] = useState('Uang tunai diserahkan langsung di Pos Ronda RT 05')
+  const [keterangan, setKeterangan] = useState('')
   const [sukses, setSukses] = useState(false)
 
   const anggotaTerpilih = listWarga.find(a => a.id === selectedAnggota)
@@ -42,11 +44,11 @@ export default function BantuanTunai() {
         <button
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Mode Bantuan Tunai</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('cashAid.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
@@ -56,8 +58,8 @@ export default function BantuanTunai() {
             <Handshake className="w-5 h-5 stroke-[2]" />
           </div>
           <div>
-            <strong className="block text-sm font-bold mb-0.5">Inklusi Digital Warga</strong>
-            Khusus mencatat setoran uang tunai dari warga sepuh atau anggota yang belum memiliki smartphone/rekening. Saldo kas resmi akan bertambah otomatis.
+            <strong className="block text-sm font-bold mb-0.5">{t('cashAid.bannerTitle')}</strong>
+            {t('cashAid.bannerDesc')}
           </div>
         </div>
 
@@ -66,9 +68,9 @@ export default function BantuanTunai() {
             <div className="w-16 h-16 rounded-full bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] shadow-md animate-bounce">
               <CheckCircle2 className="w-10 h-10 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[#111F1A]">Setoran Tunai Tercatat!</h2>
+            <h2 className="text-xl font-bold text-[#111F1A]">{t('cashAid.successTitle')}</h2>
             <p className="text-xs text-[#4A6358] max-w-xs">
-              Uang tunai <strong>{rp(nominal)}</strong> dari <strong>{anggotaTerpilih?.nama}</strong> berhasil dibukukan ke kas Tarunesha dan status tagihannya otomatis lunas.
+              {t('cashAid.successDesc', { amount: rp(nominal), name: anggotaTerpilih?.nama || '' })}
             </p>
           </div>
         ) : (
@@ -76,7 +78,7 @@ export default function BantuanTunai() {
             {/* Pilih Anggota */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Pilih Anggota Warga
+                {t('cashAid.selectMember')}
               </label>
               <select
                 value={selectedAnggota}
@@ -85,7 +87,7 @@ export default function BantuanTunai() {
               >
                 {listWarga.map(a => (
                   <option key={a.id} value={a.id}>
-                    {a.nama} ({a.noHp}) - Status: {a.statusIuran}
+                    {a.nama} ({a.noHp}) - {t('common.status')}: {trStatus(a.statusIuran)}
                   </option>
                 ))}
               </select>
@@ -94,7 +96,7 @@ export default function BantuanTunai() {
             {/* Jenis Setoran */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
-                Jenis Penerimaan
+                {t('cashAid.receiveType')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {['Iuran Wajib', 'Iuran Sukarela', 'Arisan'].map(j => (
@@ -108,7 +110,7 @@ export default function BantuanTunai() {
                         : 'bg-white text-[#4A6358] border-[#E2EBE7]'
                     }`}
                   >
-                    {j}
+                    {trText(j)}
                   </button>
                 ))}
               </div>
@@ -117,7 +119,7 @@ export default function BantuanTunai() {
             {/* Nominal Setoran Tunai */}
             <Card className="p-4 space-y-2">
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block px-1">
-                Nominal Uang Fisik yang Diterima
+                {t('cashAid.physicalAmount')}
               </label>
               <div className="grid grid-cols-3 gap-2 mb-2">
                 {[10000, 20000, 50000].map(nom => (
@@ -150,10 +152,11 @@ export default function BantuanTunai() {
             {/* Keterangan */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Keterangan / Lokasi Penyerahan
+                {t('cashAid.noteLabel')}
               </label>
               <input
                 type="text"
+                placeholder={t('cashAid.defaultNote')}
                 value={keterangan}
                 onChange={e => setKeterangan(e.target.value)}
                 className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-xs bg-white focus:outline-none focus:border-[#1A6B4A]"
@@ -168,7 +171,7 @@ export default function BantuanTunai() {
               className="mt-4 flex items-center justify-center gap-2"
             >
               <Banknote className="w-4 h-4 stroke-[2]" />
-              Terima & Catat ke Kas Tunai
+              {t('cashAid.submitBtn')}
             </Button>
           </form>
         )}

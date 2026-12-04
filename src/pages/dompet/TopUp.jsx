@@ -16,21 +16,24 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
-
-const metodeList = [
-  { id: 'bca', nama: 'BCA Virtual Account', icon: Landmark, va: '8219-0812-3456-7890' },
-  { id: 'bri', nama: 'BRI Virtual Account (BRIVA)', icon: Building2, va: '7721-0812-3456-7890' },
-  { id: 'qris', nama: 'QRIS Instan', icon: QrCode, va: 'Scan QRIS Dinamis' },
-  { id: 'alfa', nama: 'Alfamart / Indomaret', icon: Store, va: 'KODE: TRN-992102' },
-]
+import { useI18n } from '../../lib/i18n'
 
 const quickNominal = [50000, 100000, 200000, 500000]
 
 export default function TopUp() {
   const navigate = useNavigate()
   const { dompetSaldo, topupDompet } = useBankStore()
+  const { lang, t } = useI18n()
 
-  const [selectedMetode, setSelectedMetode] = useState(metodeList[0])
+  const metodeList = [
+    { id: 'bca', nama: 'BCA Virtual Account', icon: Landmark, va: '8219-0812-3456-7890' },
+    { id: 'bri', nama: 'BRI Virtual Account (BRIVA)', icon: Building2, va: '7721-0812-3456-7890' },
+    { id: 'qris', nama: lang === 'en' ? 'Instant QRIS' : 'QRIS Instan', icon: QrCode, va: lang === 'en' ? 'Scan Dynamic QRIS' : 'Scan QRIS Dinamis' },
+    { id: 'alfa', nama: 'Alfamart / Indomaret', icon: Store, va: lang === 'en' ? 'CODE: TRN-992102' : 'KODE: TRN-992102' },
+  ]
+
+  const [selectedId, setSelectedId] = useState('bca')
+  const selectedMetode = metodeList.find(m => m.id === selectedId) || metodeList[0]
   const [nominal, setNominal] = useState(100000)
   const [customInput, setCustomInput] = useState('')
   const [salinStatus, setSalinStatus] = useState(false)
@@ -60,11 +63,11 @@ export default function TopUp() {
         <button
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Isi Saldo Dompet (Top-Up)</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('topup.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
@@ -73,12 +76,12 @@ export default function TopUp() {
             <div className="w-16 h-16 rounded-full bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] shadow-md animate-bounce">
               <CheckCircle2 className="w-10 h-10 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[#111F1A]">Top-Up Berhasil!</h2>
+            <h2 className="text-xl font-bold text-[#111F1A]">{t('topup.successTitle')}</h2>
             <p className="text-xs text-[#4A6358]">
-              Saldo dompet Anda berhasil bertambah <strong>{rp(activeNominal)}</strong>.
+              {t('topup.successDesc')} <strong>{rp(activeNominal)}</strong>.
             </p>
             <span className="text-xs text-[#1A6B4A] font-bold bg-[#E6F4EE] px-4 py-1.5 rounded-full">
-              Saldo Sekarang: {rp(dompetSaldo + activeNominal)}
+              {t('topup.currentAfter', { amount: rp(dompetSaldo + activeNominal) })}
             </span>
           </div>
         ) : (
@@ -86,7 +89,7 @@ export default function TopUp() {
             {/* Saldo Saat Ini */}
             <div className="bg-gradient-to-r from-[#0D4A33] to-[#1A6B4A] rounded-2xl p-4 text-white flex items-center justify-between">
               <div>
-                <p className="text-xs text-white/70 font-semibold">Saldo Dompet Saat Ini</p>
+                <p className="text-xs text-white/70 font-semibold">{t('topup.currentBalance')}</p>
                 <p className="text-2xl font-extrabold mt-0.5">{rp(dompetSaldo)}</p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-white">
@@ -97,7 +100,7 @@ export default function TopUp() {
             {/* Pilihan Nominal Cepat */}
             <div>
               <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
-                Pilih Nominal Top-Up
+                {t('topup.chooseAmount')}
               </p>
               <div className="grid grid-cols-2 gap-2 mb-2">
                 {quickNominal.map((n) => (
@@ -119,7 +122,7 @@ export default function TopUp() {
               {/* Input Custom */}
               <input
                 type="number"
-                placeholder="Atau ketik nominal lainnya (min. Rp 10.000)"
+                placeholder={t('topup.customPlaceholder')}
                 value={customInput}
                 onChange={e => setCustomInput(e.target.value)}
                 className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-xs bg-white focus:outline-none focus:border-[#1A6B4A]"
@@ -129,7 +132,7 @@ export default function TopUp() {
             {/* Pilihan Metode Pembayaran */}
             <div>
               <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
-                Metode Pembayaran
+                {t('topup.methodLabel')}
               </p>
               <div className="space-y-2">
                 {metodeList.map((m) => {
@@ -137,7 +140,7 @@ export default function TopUp() {
                   return (
                     <Card
                       key={m.id}
-                      onClick={() => setSelectedMetode(m)}
+                      onClick={() => setSelectedId(m.id)}
                       className={`p-3.5 flex items-center gap-3 cursor-pointer transition-all ${
                         selectedMetode.id === m.id
                           ? 'border-2 border-[#1A6B4A] bg-[#E8F4EE]/40'
@@ -166,7 +169,7 @@ export default function TopUp() {
             <Card className="p-4 bg-white space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-[#8FA89E]">Nomor Pembayaran ({selectedMetode.nama})</p>
+                  <p className="text-xs text-[#8FA89E]">{t('topup.payNumber', { name: selectedMetode.nama })}</p>
                   <p className="text-sm font-mono font-bold text-[#111F1A] mt-0.5">{selectedMetode.va}</p>
                 </div>
                 <button
@@ -176,21 +179,21 @@ export default function TopUp() {
                   {salinStatus ? (
                     <>
                       <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                      <span>Tersalin</span>
+                      <span>{t('topup.copied')}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5 stroke-[2]" />
-                      <span>Salin</span>
+                      <span>{t('topup.copy')}</span>
                     </>
                   )}
                 </button>
               </div>
 
               <div className="border-t border-[#E2EBE7] pt-2 text-[11px] text-[#4A6358] space-y-1">
-                <p>1. Buka m-Banking atau gerai pembayaran pilihan Anda.</p>
-                <p>2. Masukkan nomor pembayaran/VA di atas dengan nominal <strong>{rp(activeNominal)}</strong>.</p>
-                <p>3. Saldo akan otomatis masuk ke dompet aplikasi tanpa biaya admin.</p>
+                <p>{t('topup.step1')}</p>
+                <p>{t('topup.step2', { amount: rp(activeNominal) })}</p>
+                <p>{t('topup.step3')}</p>
               </div>
             </Card>
 
@@ -204,10 +207,10 @@ export default function TopUp() {
                 onClick={handleProsesTopUp}
               >
                 <Zap className="w-4 h-4 stroke-[2.2]" />
-                Konfirmasi & Simulasi Bayar Sekarang
+                {t('topup.confirmBtn')}
               </Button>
               <p className="text-center text-[10px] text-[#8FA89E] mt-2">
-                Klik tombol di atas untuk simulasi instan top-up saldo dompet
+                {t('topup.confirmHint')}
               </p>
             </div>
           </>

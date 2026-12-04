@@ -15,12 +15,15 @@ import {
   ArrowRight,
   ArrowDownLeft,
   ArrowUpRight,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { rp, shortRp } from '../lib/format'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import NailongAvatar from '../components/NailongAvatar'
 import { useBankStore } from '../store/useBankStore'
+import { useI18n } from '../lib/i18n'
 
 export default function Beranda() {
   const navigate = useNavigate()
@@ -31,17 +34,20 @@ export default function Beranda() {
     kasBulanIniKeluar,
     tagihanIuran,
     transaksi,
-    notifikasi
+    notifikasi,
+    theme,
+    toggleTheme,
   } = useBankStore()
+  const { t, trRole, trText } = useI18n()
 
   const tagihanTertunggak = tagihanIuran.find(t => t.status === 'belum')
   const unreadNotif = notifikasi.filter(n => !n.dibaca).length
 
   const pintasan = [
-    { icon: CreditCard, label: 'Bayar Iuran', bg: 'bg-[#E6F4EE]', color: 'text-[#1A6B4A]', to: '/kas' },
-    { icon: Dices,      label: 'Arisan',      bg: 'bg-[#FEF3DC]', color: 'text-[#B7791F]', to: '/layanan/arisan' },
-    { icon: Landmark,   label: 'Pinjaman',    bg: 'bg-[#E8EEF9]', color: 'text-[#2B6CB0]', to: '/layanan/ajukan-pinjaman' },
-    { icon: Heart,      label: 'Donasi',      bg: 'bg-[#FAEAEA]', color: 'text-[#C53030]', to: '/layanan/kegiatan' },
+    { icon: CreditCard, label: t('beranda.shortcutPay'),      bg: 'bg-[#E6F4EE]', color: 'text-[#1A6B4A]', to: '/kas' },
+    { icon: Dices,      label: t('beranda.shortcutArisan'),   bg: 'bg-[#FEF3DC]', color: 'text-[#B7791F]', to: '/layanan/arisan' },
+    { icon: Landmark,   label: t('beranda.shortcutLoan'),     bg: 'bg-[#E8EEF9]', color: 'text-[#2B6CB0]', to: '/layanan/ajukan-pinjaman' },
+    { icon: Heart,      label: t('beranda.shortcutDonation'), bg: 'bg-[#FAEAEA]', color: 'text-[#C53030]', to: '/layanan/kegiatan' },
   ]
 
   const isPengurus = ['Bendahara', 'Ketua', 'Sekretaris'].includes(currentUser?.peran)
@@ -56,18 +62,31 @@ export default function Beranda() {
         <div className="flex items-center justify-between mb-5">
           <div>
             <div className="flex items-center gap-1.5">
-              <p className="text-white/70 text-xs font-medium">Halo, Warga</p>
+              <p className="text-white/70 text-xs font-medium">{t('beranda.hello')}</p>
               <span className="text-[10px] bg-white/20 text-white font-bold px-2 py-0.5 rounded-full">
-                {currentUser.peran}
+                {trRole(currentUser.peran)}
               </span>
             </div>
             <p className="text-white text-lg font-bold leading-tight mt-0.5">{currentUser.nama}</p>
           </div>
           <div className="flex gap-2 items-center">
             <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white active:scale-90 transition-transform"
+              title={theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}
+              aria-label={theme === 'dark' ? t('common.switchToLight') : t('common.switchToDark')}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-[#FDD280] stroke-[2]" />
+              ) : (
+                <Moon className="w-4 h-4 stroke-[2]" />
+              )}
+            </button>
+            <button
               onClick={() => navigate('/notifikasi')}
               className="relative w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white active:scale-90 transition-transform"
-              title="Notifikasi"
+              title={t('beranda.notifications')}
             >
               <Bell className="w-4 h-4 stroke-[2]" />
               {unreadNotif > 0 && (
@@ -77,7 +96,7 @@ export default function Beranda() {
             <div
               onClick={() => navigate('/profil')}
               className="w-9 h-9 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center text-white cursor-pointer active:scale-90 transition-transform"
-              title="Profil Saya"
+              title={t('beranda.myProfile')}
             >
               <User className="w-4 h-4 stroke-[2]" />
             </div>
@@ -86,37 +105,39 @@ export default function Beranda() {
 
         {/* Balance card */}
         <div className="bg-white/10 border border-white/20 rounded-2xl p-5 backdrop-blur-sm">
-          {/* Top row: Label & Status Badge */}
-          <div className="flex items-center justify-between mb-2">
+          {/* Top row: Label & Status */}
+          <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#4DB87F] shadow-[0_0_8px_#4DB87F]" />
               <p className="text-white/70 text-[11px] font-semibold uppercase tracking-wider">
-                Kas Tarunesha RT 05
+                {t('beranda.kasLabel')}
               </p>
             </div>
             {tagihanTertunggak ? (
-              <span
+              <button
+                type="button"
                 onClick={() => navigate('/kas')}
-                className="bg-[#F5A623]/25 border border-[#F5A623]/50 text-[#FDD280] text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap cursor-pointer active:scale-95 transition-transform flex items-center gap-1.5 shadow-sm"
+                className="text-[#FDD280] hover:text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer active:opacity-75 transition-colors flex items-center gap-1"
               >
-                <AlertTriangle className="w-3 h-3 text-[#FDD280] stroke-[2.2]" />
-                <span>Ada Tagihan</span>
-              </span>
+                <AlertTriangle className="w-3.5 h-3.5 stroke-[2.2]" />
+                <span>{t('beranda.hasBills')}</span>
+                <ChevronRight className="w-3 h-3 stroke-[2.2] opacity-80" />
+              </button>
             ) : (
-              <span className="bg-[#4DB87F]/25 border border-[#4DB87F]/50 text-[#A6E8C2] text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1.5 shadow-sm">
-                <Check className="w-3 h-3 text-[#A6E8C2] stroke-[2.5]" />
-                <span>Semua Lunas</span>
+              <span className="text-[#A6E8C2] text-[11px] font-semibold whitespace-nowrap flex items-center gap-1">
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>{t('beranda.allPaid')}</span>
               </span>
             )}
           </div>
 
           {/* Saldo Nominal */}
           <p className="text-white text-3xl font-extrabold tracking-tight mt-1 mb-1">{rp(kasSaldo)}</p>
-          <p className="text-white/60 text-xs">Transparan & dapat dipantau seluruh warga</p>
+          <p className="text-white/60 text-xs">{t('beranda.transparentDesc')}</p>
 
           <div className="flex gap-4 mt-4 pt-4 border-t border-white/15">
             <div className="flex-1">
-              <p className="text-white/55 text-[10px] font-semibold uppercase tracking-wider mb-1">Pemasukan Bulan Ini</p>
+              <p className="text-white/55 text-[10px] font-semibold uppercase tracking-wider mb-1">{t('beranda.incomeMonth')}</p>
               <p className="text-[#4DB87F] text-sm font-bold flex items-center gap-1">
                 <ArrowDownLeft className="w-3.5 h-3.5 stroke-[2.2]" />
                 {shortRp(kasBulanIniMasuk)}
@@ -124,7 +145,7 @@ export default function Beranda() {
             </div>
             <div className="w-px bg-white/20" />
             <div className="flex-1">
-              <p className="text-white/55 text-[10px] font-semibold uppercase tracking-wider mb-1">Pengeluaran Bulan Ini</p>
+              <p className="text-white/55 text-[10px] font-semibold uppercase tracking-wider mb-1">{t('beranda.expenseMonth')}</p>
               <p className="text-[#FF8080] text-sm font-bold flex items-center gap-1">
                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.2]" />
                 {shortRp(kasBulanIniKeluar)}
@@ -147,19 +168,19 @@ export default function Beranda() {
                 <ShieldCheck className="w-5 h-5 stroke-[2]" />
               </div>
               <div>
-                <p className="text-xs font-bold text-[#F5A623]">AKSES PENGURUS</p>
-                <p className="text-sm font-bold">Buka Panel Pengurus</p>
+                <p className="text-xs font-bold text-[#F5A623]">{t('beranda.adminAccess')}</p>
+                <p className="text-sm font-bold">{t('beranda.openAdminPanel')}</p>
               </div>
             </div>
             <span className="text-white/80 font-bold text-sm flex items-center gap-1">
-              Masuk <ArrowRight className="w-4 h-4 stroke-[2]" />
+              {t('beranda.enter')} <ArrowRight className="w-4 h-4 stroke-[2]" />
             </span>
           </div>
         )}
 
         {/* ── PINTASAN ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2.5 px-1">Pintasan Layanan</p>
+          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2.5 px-1">{t('beranda.shortcuts')}</p>
           <div className="grid grid-cols-4 gap-3">
             {pintasan.map((p) => {
               const Icon = p.icon
@@ -195,11 +216,11 @@ export default function Beranda() {
               </span>
             </div>
             <p className="text-[11px] text-white/80 leading-tight truncate">
-              Cek tagihan, simulasi cicilan & ringkas kas
+              {t('beranda.aiSub')}
             </p>
           </div>
           <div className="flex-shrink-0 bg-white/15 hover:bg-white/25 border border-white/20 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1 text-white shadow-sm active:scale-95 transition-all">
-            <span>Tanya</span>
+            <span>{t('beranda.ask')}</span>
             <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
           </div>
         </div>
@@ -211,9 +232,9 @@ export default function Beranda() {
               <Clock className="w-5 h-5 stroke-[2]" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-[#7A5000]">{tagihanTertunggak.judul}</p>
+              <p className="text-sm font-bold text-[#7A5000]">{trText(tagihanTertunggak.judul)}</p>
               <p className="text-xs text-[#9A6A10] mt-0.5">
-                Jatuh tempo: {tagihanTertunggak.jatuhTempo} ({rp(tagihanTertunggak.nominal)})
+                {t('common.dueDate')}: {trText(tagihanTertunggak.jatuhTempo)} ({rp(tagihanTertunggak.nominal)})
               </p>
             </div>
             <Button
@@ -221,23 +242,23 @@ export default function Beranda() {
               size="sm"
               onClick={() => navigate('/kas')}
             >
-              Bayar
+              {t('common.pay')}
             </Button>
           </div>
         )}
 
         {/* ── PENGUMUMAN RAPAT / AGENDA ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2.5 px-1">Pengumuman Terkini</p>
+          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2.5 px-1">{t('beranda.announcements')}</p>
           <Card className="p-4 flex gap-3 items-start">
             <div className="w-9 h-9 rounded-xl bg-[#E6F4EE] flex items-center justify-center flex-shrink-0 text-[#1A6B4A]">
               <Megaphone className="w-5 h-5 stroke-[2]" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-bold text-[#111F1A]">Rapat Koordinasi – 20 Nov 2026</p>
-              <p className="text-xs text-[#8FA89E] mt-0.5">Pukul 19:00 WIB · Balai RW 05 Tarunesha</p>
+              <p className="text-sm font-bold text-[#111F1A]">{t('beranda.meetingTitle')}</p>
+              <p className="text-xs text-[#8FA89E] mt-0.5">{t('beranda.meetingMeta')}</p>
               <p className="text-[11px] text-[#4A6358] mt-1.5 leading-relaxed">
-                Agenda: Evaluasi laporan kas triwulan dan persiapan kegiatan bakti sosial akhir tahun.
+                {t('beranda.meetingAgenda')}
               </p>
             </div>
           </Card>
@@ -246,12 +267,12 @@ export default function Beranda() {
         {/* ── AKTIVITAS TERBARU ── */}
         <div>
           <div className="flex items-center justify-between mb-2.5 px-1">
-            <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">Aktivitas Terakhir</p>
+            <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">{t('beranda.recentActivity')}</p>
             <button
               onClick={() => navigate('/kas')}
               className="text-xs font-semibold text-[#1A6B4A] active:scale-95 flex items-center gap-0.5"
             >
-              Lihat Kas Resmi <ChevronRight className="w-3.5 h-3.5 stroke-[2]" />
+              {t('beranda.seeOfficialCash')} <ChevronRight className="w-3.5 h-3.5 stroke-[2]" />
             </button>
           </div>
           <Card>
@@ -268,8 +289,8 @@ export default function Beranda() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#111F1A] truncate">{a.judul}</p>
-                  <p className="text-xs text-[#8FA89E] mt-0.5">{a.sub}</p>
+                  <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(a.judul)}</p>
+                  <p className="text-xs text-[#8FA89E] mt-0.5">{trText(a.sub)}</p>
                 </div>
                 <p className={`text-sm font-bold flex-shrink-0 ${a.amount > 0 ? 'text-[#1A6B4A]' : 'text-[#E84040]'}`}>
                   {a.amount > 0 ? '+' : ''}{shortRp(Math.abs(a.amount))}

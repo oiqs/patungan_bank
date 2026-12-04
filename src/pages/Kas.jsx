@@ -19,27 +19,26 @@ import { rp, shortRp } from '../lib/format'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import { useBankStore } from '../store/useBankStore'
+import { useI18n } from '../lib/i18n'
 
-const tabs = ['Iuran Wajib', 'Iuran Sukarela', 'Kas Masuk', 'Kas Keluar', 'Laporan']
-
-const StatusPill = ({ status }) => {
+const StatusPill = ({ status, t }) => {
   if (status === 'lunas') {
     return (
       <span className="bg-[#E6F4EE] text-[#1A6B4A] text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
-        <Check className="w-3 h-3 stroke-[2.5]" /> Lunas
+        <Check className="w-3 h-3 stroke-[2.5]" /> {t('common.paid')}
       </span>
     )
   }
   if (status === 'pending') {
     return (
       <span className="bg-[#FEF3DC] text-[#A05C00] text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
-        <Clock className="w-3 h-3 stroke-[2.2]" /> Proses
+        <Clock className="w-3 h-3 stroke-[2.2]" /> {t('common.pending')}
       </span>
     )
   }
   return (
     <span className="bg-[#FDEAEA] text-[#E84040] text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
-      <AlertCircle className="w-3 h-3 stroke-[2.2]" /> {status === 'telat' ? 'Telat' : 'Belum'}
+      <AlertCircle className="w-3 h-3 stroke-[2.2]" /> {status === 'telat' ? t('common.overdue') : t('common.unpaid')}
     </span>
   )
 }
@@ -53,12 +52,16 @@ export default function Kas() {
     bayarIuranWajib,
     bayarIuranSukarela,
   } = useBankStore()
+  const { t, trText } = useI18n()
+
+  const tabs = [t('kas.tab0'), t('kas.tab1'), t('kas.tab2'), t('kas.tab3'), t('kas.tab4')]
 
   const [activeTab, setActiveTab] = useState(0)
 
   // State untuk modal bayar iuran wajib
   const [modalBayar, setModalBayar] = useState(null)
   const [bayarNotif, setBayarNotif] = useState('')
+  const [bayarOk, setBayarOk] = useState(false)
 
   // State untuk form iuran sukarela
   const [sukarelaNominal, setSukarelaNominal] = useState('')
@@ -72,13 +75,16 @@ export default function Kas() {
   const handleEksekusiBayarDompet = (tagihanId) => {
     const success = bayarIuranWajib(tagihanId, 'dompet')
     if (success) {
-      setBayarNotif('Pembayaran berhasil dipotong dari dompet!')
+      setBayarOk(true)
+      setBayarNotif(t('kas.paySuccessWallet'))
       setTimeout(() => {
         setModalBayar(null)
         setBayarNotif('')
+        setBayarOk(false)
       }, 1200)
     } else {
-      setBayarNotif('Saldo dompet tidak cukup! Silakan top-up atau pilih QRIS.')
+      setBayarOk(false)
+      setBayarNotif(t('kas.payInsufficientWallet'))
     }
   }
 
@@ -100,8 +106,8 @@ export default function Kas() {
 
       {/* ── HEADER ── */}
       <div className="bg-[#F4F7F5] pt-12 pb-2 px-5">
-        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">Kas Tarunesha</h1>
-        <p className="text-xs text-[#8FA89E] mt-0.5">Iuran anggota & pembukuan kas transparan</p>
+        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">{t('kas.title')}</h1>
+        <p className="text-xs text-[#8FA89E] mt-0.5">{t('kas.subtitle')}</p>
       </div>
 
       {/* ── TAB SCROLL ── */}
@@ -129,15 +135,15 @@ export default function Kas() {
             {/* Summary pills */}
             <div className="grid grid-cols-3 gap-2">
               <Card className="p-3">
-                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">Lunas</p>
-                <p className="text-base font-extrabold text-[#1A6B4A]">{lunasCount} bln</p>
+                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">{t('common.paid')}</p>
+                <p className="text-base font-extrabold text-[#1A6B4A]">{lunasCount} {t('common.monthShort')}</p>
               </Card>
               <Card className="p-3">
-                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">Belum</p>
-                <p className="text-base font-extrabold text-[#E84040]">{belumCount} bln</p>
+                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">{t('common.unpaid')}</p>
+                <p className="text-base font-extrabold text-[#E84040]">{belumCount} {t('common.monthShort')}</p>
               </Card>
               <Card className="p-3">
-                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">Terkumpul</p>
+                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">{t('kas.collected')}</p>
                 <p className="text-base font-extrabold text-[#111F1A]">{shortRp(lunasCount * 10000)}</p>
               </Card>
             </div>
@@ -150,27 +156,27 @@ export default function Kas() {
                     item.telat ? 'bg-[#FDEAEA]' : 'bg-[#F4F7F5]'
                   }`}>
                     <span className={`text-[11px] font-bold uppercase ${item.telat ? 'text-[#E84040]' : 'text-[#4A6358]'}`}>
-                      {item.bln}
+                      {trText(item.bln)}
                     </span>
                     <span className="text-[9px] text-[#8FA89E]">{item.thn}</span>
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#111F1A] truncate">{item.judul}</p>
+                    <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(item.judul)}</p>
                     <p className="text-xs text-[#8FA89E] mt-0.5">
-                      {rp(item.nominal)} · {item.status === 'lunas' ? 'Lunas' : `Jatuh tempo: ${item.jatuhTempo}`}
+                      {rp(item.nominal)} · {item.status === 'lunas' ? t('common.paid') : `${t('common.dueDate')}: ${trText(item.jatuhTempo)}`}
                     </p>
                   </div>
 
                   {item.status === 'lunas' || item.status === 'pending' ? (
-                    <StatusPill status={item.status} />
+                    <StatusPill status={item.status} t={t} />
                   ) : (
                     <Button
                       variant={item.telat ? 'danger' : 'primary'}
                       size="sm"
                       onClick={() => setModalBayar(item)}
                     >
-                      Bayar
+                      {t('common.pay')}
                     </Button>
                   )}
                 </Card>
@@ -186,11 +192,11 @@ export default function Kas() {
                 <Gift className="w-5 h-5 stroke-[2]" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-bold text-[#111F1A]">Iuran Sukarela</p>
-                <p className="text-xs text-[#8FA89E]">Sumbangan sukarela nominal bebas</p>
+                <p className="text-sm font-bold text-[#111F1A]">{t('kas.voluntaryTitle')}</p>
+                <p className="text-xs text-[#8FA89E]">{t('kas.voluntarySub')}</p>
               </div>
               <span className="text-[#1A6B4A] font-bold text-sm flex items-center gap-1">
-                Buka <ArrowRight className="w-4 h-4 stroke-[2]" />
+                {t('common.open')} <ArrowRight className="w-4 h-4 stroke-[2]" />
               </span>
             </Card>
           </div>
@@ -204,8 +210,8 @@ export default function Kas() {
                 <Gift className="w-4 h-4 stroke-[2]" />
               </div>
               <div>
-                <strong className="block font-bold text-sm mb-1">Sumbangan Bebas & Transparan</strong>
-                Iuran tidak wajib dapat disalurkan secara sukarela untuk penambahan kas umum, konsumsi kegiatan gotong royong, atau dana sosial warga yang tertimpa musibah.
+                <strong className="block font-bold text-sm mb-1">{t('kas.voluntaryBannerTitle')}</strong>
+                {t('kas.voluntaryBannerDesc')}
               </div>
             </div>
 
@@ -214,28 +220,28 @@ export default function Kas() {
                 <div className="w-12 h-12 rounded-full bg-[#E6F4EE] text-[#1A6B4A] flex items-center justify-center mx-auto mb-2">
                   <HeartHandshake className="w-6 h-6 stroke-[2]" />
                 </div>
-                <p className="font-bold text-[#111F1A] mt-2">Terima kasih atas kontribusi Anda!</p>
-                <p className="text-xs text-[#4A6358] mt-1">Sumbangan telah dicatat secara resmi ke buku kas.</p>
+                <p className="font-bold text-[#111F1A] mt-2">{t('kas.voluntaryThanks')}</p>
+                <p className="text-xs text-[#4A6358] mt-1">{t('kas.voluntarySaved')}</p>
               </div>
             ) : (
               <form onSubmit={handleKirimSukarela} className="space-y-4">
                 <div>
                   <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
-                    Pilihan Alokasi Tujuan
+                    {t('kas.chooseAllocation')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {['Kas Umum', 'Kegiatan', 'Dana Sosial'].map(t => (
+                    {['Kas Umum', 'Kegiatan', 'Dana Sosial'].map(alokasi => (
                       <button
-                        key={t}
+                        key={alokasi}
                         type="button"
-                        onClick={() => setSukarelaTujuan(t)}
+                        onClick={() => setSukarelaTujuan(alokasi)}
                         className={`py-2.5 rounded-xl border text-xs font-bold transition-all ${
-                          sukarelaTujuan === t
+                          sukarelaTujuan === alokasi
                             ? 'border-[#1A6B4A] bg-[#E8F4EE] text-[#1A6B4A]'
                             : 'border-[#E2EBE7] bg-white text-[#4A6358]'
                         }`}
                       >
-                        {t}
+                        {trText(alokasi)}
                       </button>
                     ))}
                   </div>
@@ -243,7 +249,7 @@ export default function Kas() {
 
                 <div>
                   <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
-                    Nominal Sumbangan (Bebas)
+                    {t('kas.voluntaryAmount')}
                   </label>
                   <div className="grid grid-cols-3 gap-2 mb-2">
                     {[20000, 50000, 100000].map(nom => (
@@ -263,7 +269,7 @@ export default function Kas() {
                   </div>
                   <input
                     type="number"
-                    placeholder="Atau masukkan nominal bebas (Rp)"
+                    placeholder={t('kas.voluntaryPlaceholder')}
                     value={sukarelaNominal}
                     onChange={e => setSukarelaNominal(e.target.value)}
                     className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-sm font-bold bg-white focus:outline-none focus:border-[#1A6B4A]"
@@ -273,11 +279,11 @@ export default function Kas() {
 
                 <div>
                   <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                    Catatan / Pesan Singkat (Opsional)
+                    {t('kas.optionalNote')}
                   </label>
                   <input
                     type="text"
-                    placeholder="Contoh: Titipan untuk konsumsi kerja bakti"
+                    placeholder={t('kas.optionalNotePlaceholder')}
                     value={sukarelaCatatan}
                     onChange={e => setSukarelaCatatan(e.target.value)}
                     className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-white focus:outline-none focus:border-[#1A6B4A]"
@@ -286,7 +292,7 @@ export default function Kas() {
 
                 <Button type="submit" variant="primary" full size="lg" className="flex items-center justify-center gap-1.5">
                   <Sparkles className="w-4 h-4 stroke-[2]" />
-                  Salurkan Sumbangan Kas
+                  {t('kas.sendDonation')}
                 </Button>
               </form>
             )}
@@ -297,8 +303,8 @@ export default function Kas() {
         {activeTab === 2 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">Pemasukan Kas Tercatat</p>
-              <span className="text-xs text-[#1A6B4A] font-bold">Real-time</span>
+              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">{t('kas.recordedIncome')}</p>
+              <span className="text-xs text-[#1A6B4A] font-bold">{t('kas.realtime')}</span>
             </div>
             <Card>
               {kasTransaksi
@@ -312,8 +318,8 @@ export default function Kas() {
                       <ArrowDownLeft className="w-5 h-5 stroke-[2.2]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#111F1A] truncate">{item.judul}</p>
-                      <p className="text-xs text-[#8FA89E]">{item.tgl} · Oleh: {item.oleh}</p>
+                      <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(item.judul)}</p>
+                      <p className="text-xs text-[#8FA89E]">{trText(item.tgl)} · {t('common.by')}: {trText(item.oleh)}</p>
                     </div>
                     <p className="text-sm font-bold text-[#1A6B4A]">
                       +{rp(item.nominal)}
@@ -328,8 +334,8 @@ export default function Kas() {
         {activeTab === 3 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">Pengeluaran Wajib Nota</p>
-              <span className="text-xs text-[#E84040] font-bold">Diawasi Bersama</span>
+              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">{t('kas.receiptRequired')}</p>
+              <span className="text-xs text-[#E84040] font-bold">{t('kas.jointlyMonitored')}</span>
             </div>
             <Card>
               {kasTransaksi
@@ -343,9 +349,9 @@ export default function Kas() {
                       <ArrowUpRight className="w-5 h-5 stroke-[2.2]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#111F1A] truncate">{item.judul}</p>
+                      <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(item.judul)}</p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-[#8FA89E]">{item.tgl}</span>
+                        <span className="text-xs text-[#8FA89E]">{trText(item.tgl)}</span>
                         {item.nota && (
                           <span className="text-[10px] bg-[#E2EBE7] text-[#4A6358] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
                             <FileText className="w-3 h-3 stroke-[2]" /> {item.nota}
@@ -367,31 +373,31 @@ export default function Kas() {
           <div className="space-y-4">
             <div className="bg-gradient-to-r from-[#1A6B4A] to-[#2D8B63] rounded-2xl p-5 text-white flex items-center justify-between">
               <div>
-                <p className="text-xs text-white/70 font-semibold uppercase tracking-wider">Laporan Keuangan Resmi</p>
-                <h3 className="text-lg font-extrabold mt-1">Buku Kas Periode 2026</h3>
-                <p className="text-xs text-white/80 mt-1">Dapat diunduh dalam format PDF resmi RT 05</p>
+                <p className="text-xs text-white/70 font-semibold uppercase tracking-wider">{t('kas.officialReport')}</p>
+                <h3 className="text-lg font-extrabold mt-1">{t('kas.cashbook2026')}</h3>
+                <p className="text-xs text-white/80 mt-1">{t('kas.pdfDownloadable')}</p>
               </div>
               <Button
                 variant="accent"
                 size="sm"
                 onClick={() => navigate('/kas/laporan')}
               >
-                Buka Grafik & Unduh PDF
+                {t('kas.openChartPdf')}
               </Button>
             </div>
 
             <Card className="p-4 space-y-3">
-              <p className="text-sm font-bold text-[#111F1A]">Ringkasan Arus Kas Bulan Berjalan</p>
+              <p className="text-sm font-bold text-[#111F1A]">{t('kas.monthlySummary')}</p>
               <div className="flex justify-between text-xs text-[#4A6358] py-1 border-b border-[#E2EBE7]">
-                <span>Total Pemasukan:</span>
+                <span>{t('kas.totalIncome')}</span>
                 <strong className="text-[#1A6B4A]">+{rp(650000)}</strong>
               </div>
               <div className="flex justify-between text-xs text-[#4A6358] py-1 border-b border-[#E2EBE7]">
-                <span>Total Pengeluaran:</span>
+                <span>{t('kas.totalExpense')}</span>
                 <strong className="text-[#E84040]">-{rp(320000)}</strong>
               </div>
               <div className="flex justify-between text-xs text-[#111F1A] font-bold py-1">
-                <span>Surplus Kas Bersih:</span>
+                <span>{t('kas.netSurplus')}</span>
                 <strong className="text-[#1A6B4A] font-extrabold">{rp(330000)}</strong>
               </div>
             </Card>
@@ -405,7 +411,7 @@ export default function Kas() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-[#111F1A]">{modalBayar.judul}</h3>
+              <h3 className="font-bold text-base text-[#111F1A]">{trText(modalBayar.judul)}</h3>
               <button
                 onClick={() => setModalBayar(null)}
                 className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors"
@@ -415,21 +421,21 @@ export default function Kas() {
             </div>
 
             <div className="bg-[#F4F7F5] rounded-2xl p-4 text-center">
-              <p className="text-xs text-[#8FA89E]">Total Tagihan</p>
+              <p className="text-xs text-[#8FA89E]">{t('kas.totalBill')}</p>
               <p className="text-2xl font-extrabold text-[#111F1A] mt-0.5">{rp(modalBayar.nominal)}</p>
-              <p className="text-[11px] text-[#4A6358] mt-1">Jatuh tempo: {modalBayar.jatuhTempo}</p>
+              <p className="text-[11px] text-[#4A6358] mt-1">{t('common.dueDate')}: {trText(modalBayar.jatuhTempo)}</p>
             </div>
 
             {bayarNotif && (
               <div className={`p-3 rounded-xl text-xs font-bold text-center ${
-                bayarNotif.includes('berhasil') ? 'bg-green-50 text-[#1A6B4A]' : 'bg-red-50 text-[#E84040]'
+                bayarOk ? 'bg-green-50 text-[#1A6B4A]' : 'bg-red-50 text-[#E84040]'
               }`}>
                 {bayarNotif}
               </div>
             )}
 
             <div className="space-y-2">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest px-1">Pilih Cara Bayar</p>
+              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest px-1">{t('kas.chooseMethod')}</p>
 
               {/* Bayar via Dompet */}
               <button
@@ -442,11 +448,11 @@ export default function Kas() {
                     <Wallet className="w-5 h-5 stroke-[2]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#111F1A]">Potong Saldo Dompet</p>
-                    <p className="text-[10px] text-[#8FA89E]">Saldo Anda: {rp(dompetSaldo)}</p>
+                    <p className="text-xs font-bold text-[#111F1A]">{t('kas.payWallet')}</p>
+                    <p className="text-[10px] text-[#8FA89E]">{t('kas.yourBalance')}: {rp(dompetSaldo)}</p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#1A6B4A]">Bayar Langsung</span>
+                <span className="text-xs font-bold text-[#1A6B4A]">{t('kas.payDirect')}</span>
               </button>
 
               {/* Bayar via QRIS */}
@@ -463,16 +469,16 @@ export default function Kas() {
                     <QrCode className="w-5 h-5 stroke-[2]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#111F1A]">Scan QRIS Dinamis</p>
-                    <p className="text-[10px] text-[#8FA89E]">BCA, GoPay, OVO, ShopeePay, dll</p>
+                    <p className="text-xs font-bold text-[#111F1A]">{t('kas.scanDynamicQris')}</p>
+                    <p className="text-[10px] text-[#8FA89E]">{t('kas.qrisProviders')}</p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#1A6B4A]">Tampilkan QR</span>
+                <span className="text-xs font-bold text-[#1A6B4A]">{t('kas.showQr')}</span>
               </button>
             </div>
 
             <Button variant="ghost" size="sm" onClick={() => setModalBayar(null)}>
-              Tutup
+              {t('common.close')}
             </Button>
           </div>
         </div>

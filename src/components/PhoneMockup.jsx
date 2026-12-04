@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { Sprout, Smartphone } from 'lucide-react'
 import { useBankStore } from '../store/useBankStore'
+import { useI18n } from '../lib/i18n'
 import AIAssistantModal from './AIAssistantModal'
 import NailongAvatar from './NailongAvatar'
 
@@ -9,10 +10,12 @@ export default function PhoneMockup({ children }) {
   const [useFrame, setUseFrame] = useState(true)
   const [currentTime, setCurrentTime] = useState('09:41')
   const { pathname } = useLocation()
-  const { isAiModalOpen, openAiModal, closeAiModal } = useBankStore()
+  const { isAiModalOpen, openAiModal, closeAiModal, theme } = useBankStore()
+  const { t } = useI18n()
 
   const isDedicatedAiPage = pathname === '/ai-asisten'
   const isDarkPage = ['/', '/splash'].includes(pathname)
+  const isDarkTheme = theme === 'dark'
   const hideFloatingAi = isDedicatedAiPage || ['/', '/splash', '/daftar', '/otp', '/buat-pin', '/login'].includes(pathname)
 
   useEffect(() => {
@@ -35,20 +38,20 @@ export default function PhoneMockup({ children }) {
         <Link
           to="/"
           className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
-          title="Klik untuk melihat Tampilan Awal Logo"
+          title={t('common.homeTooltip')}
         >
           <Sprout className="w-4 h-4 stroke-[2.2] text-[#1A6B4A]" />
           <span className="tracking-tight text-xs">
-            <span className="font-extrabold text-[#1A6B4A]">Patungan</span>{' '}
-            <span className="font-normal text-[#2D8B63]">Bank</span>
+            <span className="font-extrabold text-[#1A6B4A]">{t('common.appNameFirst')}</span>{' '}
+            <span className="font-normal text-[#2D8B63]">{t('common.appNameSecond')}</span>
           </span>
         </Link>
         <button
           onClick={() => setUseFrame(prev => !prev)}
-          className="bg-white/80 hover:bg-white border border-[#C0CCC8] px-3 py-1 rounded-full text-[11px] font-semibold text-[#111F1A] active:scale-95 transition-all shadow-sm flex items-center gap-1.5"
+          className="bg-white/80 hover:bg-white border border-[#C0CCC8] px-3 py-1 rounded-full text-[11px] font-semibold text-[#111F1A] active:scale-95 transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap"
         >
           <Smartphone className="w-3.5 h-3.5 text-[#1A6B4A] stroke-[2]" />
-          <span>{useFrame ? 'Sembunyikan Cover' : 'Tampilkan Cover'}</span>
+          <span>{useFrame ? t('common.hideCover') : t('common.showCover')}</span>
         </button>
       </div>
 
@@ -77,7 +80,7 @@ export default function PhoneMockup({ children }) {
               <div className="absolute top-0 inset-x-0 h-[48px] z-30 pointer-events-none flex items-center justify-between px-7 pt-1">
                 
                 {/* Clock (Left) */}
-                <span className={`text-[14px] font-semibold ${isDarkPage ? 'text-white' : 'text-[#111F1A]'} tracking-tight drop-shadow-sm select-none`}>
+                <span className={`text-[14px] font-semibold ${isDarkPage || isDarkTheme ? 'text-white' : 'text-[#111F1A]'} tracking-tight drop-shadow-sm select-none`}>
                   {currentTime}
                 </span>
 
@@ -92,7 +95,7 @@ export default function PhoneMockup({ children }) {
                 </div>
 
                 {/* Status Icons (Right): Cellular, WiFi, Battery */}
-                <div className={`flex items-center gap-1.5 ${isDarkPage ? 'text-white' : 'text-[#111F1A]'} drop-shadow-sm select-none`}>
+                <div className={`flex items-center gap-1.5 ${isDarkPage || isDarkTheme ? 'text-white' : 'text-[#111F1A]'} drop-shadow-sm select-none`}>
                   {/* Cellular 4 bars */}
                   <svg className="w-4 h-3.5 fill-current" viewBox="0 0 17 12">
                     <rect x="0" y="9" width="2.5" height="3" rx="0.8" />
@@ -137,7 +140,7 @@ export default function PhoneMockup({ children }) {
 
               {/* ════ IPHONE HOME INDICATOR (BOTTOM BAR) ════ */}
               <div className="hidden sm:flex absolute bottom-[3px] inset-x-0 h-[10px] z-50 pointer-events-none items-center justify-center">
-                <div className={`w-[130px] h-[4px] ${isDarkPage ? 'bg-white/70' : 'bg-[#111F1A]/70'} rounded-full backdrop-blur-sm transition-colors`} />
+                <div className={`w-[130px] h-[4px] ${isDarkPage || isDarkTheme ? 'bg-white/70' : 'bg-[#111F1A]/70'} rounded-full backdrop-blur-sm transition-colors`} />
               </div>
 
             </div>

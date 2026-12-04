@@ -2,29 +2,31 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { CheckCircle2, Share2, Home } from 'lucide-react'
 import { rp } from '../../lib/format'
 import Button from '../../components/Button'
+import { useI18n } from '../../lib/i18n'
 
 export default function BuktiPembayaran() {
   const navigate = useNavigate()
   const location = useLocation()
   const customData = location.state || {}
+  const { lang, t, trText } = useI18n()
 
   const details = [
-    { label: 'No. Referensi', value: `TRN-${Date.now().toString().slice(-8)}` },
-    { label: 'Waktu Transaksi', value: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) },
-    { label: 'Jenis Pembayaran', value: customData.judul || 'Iuran Wajib Tarunesha' },
-    { label: 'Total Nominal', value: rp(customData.nominal || 10000) },
-    { label: 'Kanal Pembayaran', value: customData.metode || 'QRIS Dinamis' },
-    { label: 'Status Verifikasi', value: 'Lunas Otomatis' },
+    { label: t('receipt.refNo'), value: `TRN-${Date.now().toString().slice(-8)}` },
+    { label: t('receipt.txTime'), value: new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) },
+    { label: t('receipt.payType'), value: trText(customData.judul) || t('receipt.defaultTitle') },
+    { label: t('receipt.totalAmount'), value: rp(customData.nominal || 10000) },
+    { label: t('receipt.channel'), value: customData.metode || (lang === 'en' ? 'Dynamic QRIS' : 'QRIS Dinamis') },
+    { label: t('receipt.verifyStatus'), value: t('receipt.autoPaid') },
   ]
 
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: 'Bukti Pembayaran Patungan Bank Tarunesha',
-        text: `Pembayaran ${customData.judul || 'Iuran Wajib'} sebesar ${rp(customData.nominal || 10000)} BERHASIL LUNAS. Ref: ${details[0].value}`,
+        title: 'Patungan Bank Tarunesha',
+        text: `${trText(customData.judul) || t('receipt.defaultTitle')} - ${rp(customData.nominal || 10000)} (${details[0].value})`,
       })
     } else {
-      alert('Bukti pembayaran berhasil disalin ke clipboard!')
+      alert(t('receipt.copied'))
     }
   }
 
@@ -36,16 +38,16 @@ export default function BuktiPembayaran() {
       </div>
 
       <div className="text-center">
-        <h1 className="text-[#111F1A] text-2xl font-extrabold tracking-tight">Pembayaran Berhasil!</h1>
+        <h1 className="text-[#111F1A] text-2xl font-extrabold tracking-tight">{t('receipt.successTitle')}</h1>
         <p className="text-[#4A6358] text-xs mt-1 max-w-xs">
-          Terima kasih. Dana telah resmi masuk ke kas Tarunesha dan tercatat di buku kas digital.
+          {t('receipt.successDesc')}
         </p>
       </div>
 
       {/* Detail Card Struk */}
       <div className="w-full bg-white rounded-3xl border border-[#E2EBE7] overflow-hidden shadow-sm divide-y divide-[#E2EBE7]">
         <div className="bg-[#1A6B4A] text-white p-4 text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/80">Kuitansi Resmi Digital</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/80">{t('receipt.officialDigital')}</p>
           <p className="text-base font-extrabold mt-0.5">PATUNGAN BANK TARUNESHA RT 05</p>
         </div>
 
@@ -70,7 +72,7 @@ export default function BuktiPembayaran() {
           onClick={handleShare}
         >
           <Share2 className="w-4 h-4 stroke-[2]" />
-          Bagikan Bukti Transaksi
+          {t('receipt.shareReceipt')}
         </Button>
         <Button
           full
@@ -80,7 +82,7 @@ export default function BuktiPembayaran() {
           onClick={() => navigate('/beranda')}
         >
           <Home className="w-4 h-4 stroke-[2]" />
-          Kembali ke Beranda
+          {t('receipt.backHome')}
         </Button>
       </div>
     </div>

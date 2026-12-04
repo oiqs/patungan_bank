@@ -1,15 +1,17 @@
 import { NavLink } from 'react-router-dom'
 import { Home, Landmark, Handshake, Wallet, User } from 'lucide-react'
-
-const menu = [
-  { to: '/beranda', icon: Home,      label: 'Beranda' },
-  { to: '/kas',     icon: Landmark,  label: 'Kas RT'  },
-  { to: '/layanan', icon: Handshake, label: 'Layanan' },
-  { to: '/dompet',  icon: Wallet,    label: 'Dompet'  },
-  { to: '/profil',  icon: User,      label: 'Profil'  },
-]
+import { useI18n } from '../lib/i18n'
 
 export default function BottomNav() {
+  const { t } = useI18n()
+
+  const menu = [
+    { to: '/beranda', icon: Home,      label: t('nav.beranda') },
+    { to: '/kas',     icon: Landmark,  label: t('nav.kas') },
+    { to: '/layanan', icon: Handshake, label: t('nav.layanan') },
+    { to: '/dompet',  icon: Wallet,    label: t('nav.dompet') },
+    { to: '/profil',  icon: User,      label: t('nav.profil') },
+  ]
   return (
     <nav className="w-full z-40 bg-white border-t border-[#E2EBE7] shadow-[0_-4px_20px_rgba(0,0,0,0.04)] flex-shrink-0">
       <div className="w-full grid grid-cols-5 pt-2 pb-2.5 sm:pb-3 px-1">

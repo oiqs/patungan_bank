@@ -10,11 +10,11 @@ import {
   Mic,
   Send,
 } from 'lucide-react'
-import { rp, shortRp } from '../../lib/format'
-import Card from '../../components/Card'
+import { rp } from '../../lib/format'
 import Button from '../../components/Button'
 import NailongAvatar from '../../components/NailongAvatar'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 export default function AsistenAI() {
   const navigate = useNavigate()
@@ -28,6 +28,7 @@ export default function AsistenAI() {
     arisan,
     bayarIuranWajib,
   } = useBankStore()
+  const { isEn, t, trText } = useI18n()
 
   const [inputPesan, setInputPesan] = useState('')
   const [isTyping, setIsTyping] = useState(false)
@@ -35,7 +36,7 @@ export default function AsistenAI() {
     {
       id: 'm1',
       sender: 'ai',
-      text: `Halo ${currentUser.nama}! Aku patuAI, asisten pintar Patungan Bank Tarunesha. Aku siap membantu Anda mengecek tagihan iuran, menghitung simulasi pinjaman, memantau transparansi kas RT, atau jadwal arisan!`,
+      text: '',
       time: '12:00',
     }
   ])
@@ -47,10 +48,10 @@ export default function AsistenAI() {
   }, [messages, isTyping])
 
   const quickPrompts = [
-    { label: 'Status Iuran Saya', icon: CreditCard, query: 'Apakah iuran wajib saya sudah lunas?' },
-    { label: 'Kas RT Tarunesha', icon: Landmark, query: 'Berapa saldo kas Tarunesha saat ini?' },
-    { label: 'Simulasi Pinjaman Tani', icon: Calculator, query: 'Berapa cicilan pinjaman modal tani Rp 1.500.000?' },
-    { label: 'Kapan Undian Arisan?', icon: Users, query: 'Berapa total pot arisan bulan ini?' },
+    { label: t('ai.prompt1Label'), icon: CreditCard, query: t('ai.prompt1Query') },
+    { label: t('ai.prompt2Label'), icon: Landmark, query: t('ai.prompt2Query') },
+    { label: t('ai.prompt3Label'), icon: Calculator, query: t('ai.prompt3Query') },
+    { label: t('ai.prompt4Label'), icon: Users, query: t('ai.prompt4Query') },
   ]
 
   const handleSend = (text) => {
@@ -61,7 +62,7 @@ export default function AsistenAI() {
       id: `u-${Date.now()}`,
       sender: 'user',
       text: query,
-      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      time: new Date().toLocaleTimeString(isEn ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' }),
     }
 
     setMessages(prev => [...prev, userMsg])
@@ -71,72 +72,85 @@ export default function AsistenAI() {
     setTimeout(() => {
       let aiReply = {}
       const lower = query.toLowerCase()
+      const justNow = isEn ? 'Just now' : 'Baru saja'
 
-      if (lower.includes('iuran') || lower.includes('tagihan') || lower.includes('bayar')) {
-        const belum = tagihanIuran.find(t => t.status === 'belum')
+      if (lower.includes('iuran') || lower.includes('tagihan') || lower.includes('bayar') || lower.includes('dues') || lower.includes('bill') || lower.includes('pay')) {
+        const belum = tagihanIuran.find(item => item.status === 'belum')
         if (belum) {
           aiReply = {
             id: `ai-${Date.now()}`,
             sender: 'ai',
-            text: `Data pembukuan menemukan tagihan: **${belum.judul}** sebesar **${rp(belum.nominal)}** (Jatuh tempo: ${belum.jatuhTempo}).\n\nSaldo dompet Anda: **${rp(dompetSaldo)}**.`,
+            text: isEn
+              ? `Ledger found an unpaid bill: **${trText(belum.judul)}** of **${rp(belum.nominal)}** (Due: ${belum.jatuhTempo}).\n\nYour wallet balance: **${rp(dompetSaldo)}**.`
+              : `Data pembukuan menemukan tagihan: **${belum.judul}** sebesar **${rp(belum.nominal)}** (Jatuh tempo: ${belum.jatuhTempo}).\n\nSaldo dompet Anda: **${rp(dompetSaldo)}**.`,
             action: {
               type: 'bayar_iuran',
               tagihanId: belum.id,
               nominal: belum.nominal,
-              label: 'Bayar Sekarang via Saldo Dompet',
+              label: isEn ? 'Pay Now via Wallet Balance' : 'Bayar Sekarang via Saldo Dompet',
             },
-            time: 'Baru saja',
+            time: justNow,
           }
         } else {
           aiReply = {
             id: `ai-${Date.now()}`,
             sender: 'ai',
-            text: `Alhamdulillah! Seluruh tagihan iuran wajib Anda telah **Lunas**. Pertahankan kedisiplinan gotong royong ini ya! ⭐`,
-            time: 'Baru saja',
+            text: isEn
+              ? `All of your mandatory dues have been **Paid**. Keep up your mutual aid consistency! ⭐`
+              : `Alhamdulillah! Seluruh tagihan iuran wajib Anda telah **Lunas**. Pertahankan kedisiplinan gotong royong ini ya! ⭐`,
+            time: justNow,
           }
         }
-      } else if (lower.includes('kas') || lower.includes('saldo rt') || lower.includes('keuangan')) {
+      } else if (lower.includes('kas') || lower.includes('saldo rt') || lower.includes('keuangan') || lower.includes('cash') || lower.includes('treasury') || lower.includes('balance')) {
         aiReply = {
           id: `ai-${Date.now()}`,
           sender: 'ai',
-          text: `Ringkasan kas resmi Tarunesha RT 05 per hari ini:\n• **Saldo Kas Bersih:** ${rp(kasSaldo)}\n• **Kas Masuk Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Kas Keluar Nota:** -${rp(kasBulanIniKeluar)}\n\nLaporan keuangan lengkap dapat diakses secara transparan oleh seluruh warga.`,
+          text: isEn
+            ? `Official Tarunesha RT 05 cash summary today:\n• **Net Cash Balance:** ${rp(kasSaldo)}\n• **Monthly Income:** +${rp(kasBulanIniMasuk)}\n• **Receipted Expenses:** -${rp(kasBulanIniKeluar)}\n\nFull financial reports are transparently accessible to all residents.`
+            : `Ringkasan kas resmi Tarunesha RT 05 per hari ini:\n• **Saldo Kas Bersih:** ${rp(kasSaldo)}\n• **Kas Masuk Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Kas Keluar Nota:** -${rp(kasBulanIniKeluar)}\n\nLaporan keuangan lengkap dapat diakses secara transparan oleh seluruh warga.`,
           action: {
             type: 'link',
             url: '/kas/laporan',
-            label: 'Lihat Laporan Grafik & Unduh PDF',
+            label: isEn ? 'View Chart Report & Download PDF' : 'Lihat Laporan Grafik & Unduh PDF',
           },
-          time: 'Baru saja',
+          time: justNow,
         }
-      } else if (lower.includes('pinjam') || lower.includes('modal') || lower.includes('tani') || lower.includes('cicilan')) {
+      } else if (lower.includes('pinjam') || lower.includes('modal') || lower.includes('tani') || lower.includes('cicilan') || lower.includes('loan') || lower.includes('installment') || lower.includes('financing')) {
         aiReply = {
           id: `ai-${Date.now()}`,
           sender: 'ai',
-          text: `Skor reputasi Anda adalah **${currentUser.skor}/100** (Plafon: ${rp(currentUser.plafonTersedia)}).\n\nSimulasi Pinjaman Modal Rp 1.500.000 tenor 6 bulan:\n• Bunga jasa gotong royong: 1.5%/bulan\n• Estimasi cicilan: **Rp 272.500 / bulan**.\nPengajuan mudah tanpa agunan sertifikat, cukup penjamin sesama warga Tarunesha.`,
+          text: isEn
+            ? `Your reputation score is **${currentUser.skor}/100** (Limit: ${rp(currentUser.plafonTersedia)}).\n\nLoan simulation for Rp 1,500,000 over 6 months:\n• Mutual cash service fee: 1.5%/month\n• Estimated installment: **Rp 272,500 / month**.\nSimple application with no collateral—only a resident guarantor.`
+            : `Skor reputasi Anda adalah **${currentUser.skor}/100** (Plafon: ${rp(currentUser.plafonTersedia)}).\n\nSimulasi Pinjaman Modal Rp 1.500.000 tenor 6 bulan:\n• Bunga jasa gotong royong: 1.5%/bulan\n• Estimasi cicilan: **Rp 272.500 / bulan**.\nPengajuan mudah tanpa agunan sertifikat, cukup penjamin sesama warga Tarunesha.`,
           action: {
             type: 'link',
             url: '/layanan/ajukan-pinjaman',
-            label: 'Buka Form Pengajuan Pembiayaan',
+            label: isEn ? 'Open Financing Form' : 'Buka Form Pengajuan Pembiayaan',
           },
-          time: 'Baru saja',
+          time: justNow,
         }
-      } else if (lower.includes('arisan') || lower.includes('pot') || lower.includes('kocok')) {
+      } else if (lower.includes('arisan') || lower.includes('pot') || lower.includes('kocok') || lower.includes('draw') || lower.includes('pool')) {
         aiReply = {
           id: `ai-${Date.now()}`,
           sender: 'ai',
-          text: `Informasi **${arisan.judul}**:\n• Periode: ${arisan.periode}\n• Total Pot Terkumpul: **${rp(arisan.pot)}**\n• Pemenang sebelumnya: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}\n\nUndian transparan dapat dikocok langsung secara digital!`,
+          text: isEn
+            ? `**${trText(arisan.judul)}** Info:\n• Period: ${trText(arisan.periode)}\n• Total Pool: **${rp(arisan.pot)}**\n• Previous winner: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}\n\nDigital draws can be run transparently live!`
+            : `Informasi **${arisan.judul}**:\n• Periode: ${arisan.periode}\n• Total Pot Terkumpul: **${rp(arisan.pot)}**\n• Pemenang sebelumnya: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}\n\nUndian transparan dapat dikocok langsung secara digital!`,
           action: {
             type: 'link',
             url: '/layanan/arisan',
-            label: 'Buka Layar Kocokan Arisan',
+            label: isEn ? 'Open Arisan Draw Screen' : 'Buka Layar Kocokan Arisan',
           },
-          time: 'Baru saja',
+          time: justNow,
         }
       } else {
         aiReply = {
           id: `ai-${Date.now()}`,
           sender: 'ai',
-          text: `Saya mengerti pertanyaan Anda seputar "${query}". Anda dapat membuka menu **Kas** untuk tagihan dan laporan, **Layanan** untuk arisan & pembiayaan, atau **Dompet** untuk saldo Anda.`,
-          time: 'Baru saja',
+          text: isEn
+            ? `I understand your question about "${query}". You can open **Treasury** for bills and reports, **Services** for arisan & financing, or **Wallet** for your balance.`
+            : `Saya mengerti pertanyaan Anda seputar "${query}". Anda dapat membuka menu **Kas** untuk tagihan dan laporan, **Layanan** untuk arisan & pembiayaan, atau **Dompet** untuk saldo Anda.`,
+          time: justNow,
         }
       }
 
@@ -146,6 +160,7 @@ export default function AsistenAI() {
   }
 
   const handleAction = (action) => {
+    const justNow = isEn ? 'Just now' : 'Baru saja'
     if (action.type === 'bayar_iuran') {
       const ok = bayarIuranWajib(action.tagihanId, 'dompet')
       if (ok) {
@@ -154,8 +169,10 @@ export default function AsistenAI() {
           {
             id: `ai-notif-${Date.now()}`,
             sender: 'ai',
-            text: `Pembayaran tagihan berhasil! Saldo dompet Anda telah dipotong dan iuran tercatat lunas.`,
-            time: 'Baru saja',
+            text: isEn
+              ? 'Bill payment successful! Your wallet balance was deducted and the dues are marked as Paid.'
+              : 'Pembayaran tagihan berhasil! Saldo dompet Anda telah dipotong dan iuran tercatat lunas.',
+            time: justNow,
           }
         ])
       } else {
@@ -164,8 +181,10 @@ export default function AsistenAI() {
           {
             id: `ai-notif-${Date.now()}`,
             sender: 'ai',
-            text: `Saldo dompet tidak mencukupi. Silakan lakukan Top-Up dompet terlebih dahulu.`,
-            time: 'Baru saja',
+            text: isEn
+              ? 'Insufficient wallet balance. Please top up your wallet first.'
+              : 'Saldo dompet tidak mencukupi. Silakan lakukan Top-Up dompet terlebih dahulu.',
+            time: justNow,
           }
         ])
       }
@@ -178,17 +197,17 @@ export default function AsistenAI() {
     <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
       {/* Top Header */}
       <div className="bg-white px-5 py-3.5 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10 shadow-sm">
-        <button onClick={() => navigate(-1)} className="text-[#1A6B4A] active:scale-95 transition-transform" title="Kembali">
+        <button onClick={() => navigate(-1)} className="text-[#1A6B4A] active:scale-95 transition-transform" title={t('common.back')}>
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-[#111F1A] font-extrabold text-base">patuAI Asisten</h1>
+            <h1 className="text-[#111F1A] font-extrabold text-base">{t('ai.headerTitle')}</h1>
             <span className="text-[10px] font-bold bg-[#E6F4EE] text-[#1A6B4A] px-2 py-0.5 rounded-full">
-              Online
+              {t('ai.online')}
             </span>
           </div>
-          <p className="text-[11px] text-[#8FA89E]">Asisten Cerdas Keuangan & Gotong Royong</p>
+          <p className="text-[11px] text-[#8FA89E]">{t('ai.headerSubPage')}</p>
         </div>
         <div className="w-9 h-9 rounded-2xl bg-[#FEF3DC] border border-[#F5A623]/30 flex items-center justify-center p-1 shadow-sm">
           <NailongAvatar className="w-7 h-7" animated />
@@ -214,43 +233,46 @@ export default function AsistenAI() {
 
       {/* Chat Messages */}
       <div className="flex-1 p-4 space-y-3.5 overflow-y-auto">
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
-          >
+        {messages.map((m) => {
+          const msgText = m.id === 'm1' ? t('ai.greeting', { name: currentUser.nama }) : m.text
+          return (
             <div
-              className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed shadow-sm ${
-                m.sender === 'user'
-                  ? 'bg-[#1A6B4A] text-white rounded-tr-none'
-                  : 'bg-white text-[#111F1A] border border-[#E2EBE7] rounded-tl-none'
-              }`}
+              key={m.id}
+              className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
             >
-              <div className="space-y-1">
-                {m.text.split('\n').map((line, li) => (
-                  <p key={li} dangerouslySetInnerHTML={{
-                    __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                  }} />
-                ))}
-              </div>
-
-              {m.action && (
-                <div className="mt-3 pt-2.5 border-t border-[#E2EBE7]">
-                  <Button
-                    full
-                    size="sm"
-                    variant="primary"
-                    className="flex items-center justify-center gap-1.5"
-                    onClick={() => handleAction(m.action)}
-                  >
-                    <Zap className="w-3.5 h-3.5 stroke-[2.2]" /> {m.action.label}
-                  </Button>
+              <div
+                className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed shadow-sm ${
+                  m.sender === 'user'
+                    ? 'bg-[#1A6B4A] text-white rounded-tr-none'
+                    : 'bg-white text-[#111F1A] border border-[#E2EBE7] rounded-tl-none'
+                }`}
+              >
+                <div className="space-y-1">
+                  {msgText.split('\n').map((line, li) => (
+                    <p key={li} dangerouslySetInnerHTML={{
+                      __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    }} />
+                  ))}
                 </div>
-              )}
+
+                {m.action && (
+                  <div className="mt-3 pt-2.5 border-t border-[#E2EBE7]">
+                    <Button
+                      full
+                      size="sm"
+                      variant="primary"
+                      className="flex items-center justify-center gap-1.5"
+                      onClick={() => handleAction(m.action)}
+                    >
+                      <Zap className="w-3.5 h-3.5 stroke-[2.2]" /> {m.action.label}
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <span className="text-[10px] text-[#8FA89E] mt-1 px-1">{m.time}</span>
             </div>
-            <span className="text-[10px] text-[#8FA89E] mt-1 px-1">{m.time}</span>
-          </div>
-        ))}
+          )
+        })}
 
         {isTyping && (
           <div className="flex items-center gap-2 text-xs text-[#8FA89E] bg-white border border-[#E2EBE7] px-3.5 py-2 rounded-2xl rounded-tl-none w-36 shadow-sm">
@@ -279,15 +301,15 @@ export default function AsistenAI() {
           <div className="flex-1 bg-[#F4F7F5] border border-[#E2EBE7] rounded-2xl px-3.5 py-2 flex items-center gap-2 focus-within:border-[#1A6B4A]">
             <input
               type="text"
-              placeholder="Ketik pertanyaan untuk patuAI..."
+              placeholder={t('ai.inputPlaceholder')}
               value={inputPesan}
               onChange={e => setInputPesan(e.target.value)}
               className="w-full bg-transparent text-xs text-[#111F1A] focus:outline-none placeholder-[#8FA89E]"
             />
             <button
               type="button"
-              onClick={() => handleSend('Cek status iuran saya bulan ini')}
-              title="Input Suara AI"
+              onClick={() => handleSend(t('ai.prompt1Query'))}
+              title={t('ai.voiceTitle')}
               className="text-[#8FA89E] hover:text-[#1A6B4A] p-1 active:scale-90 transition-colors"
             >
               <Mic className="w-4 h-4 stroke-[2]" />

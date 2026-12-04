@@ -11,10 +11,12 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 export default function Arisan() {
   const navigate = useNavigate()
   const { arisan, kocokUndianArisan, bayarArisan } = useBankStore()
+  const { t, trText } = useI18n()
 
   const [showUndian, setShowUndian] = useState(false)
   const [spinning, setSpinning] = useState(false)
@@ -47,7 +49,7 @@ export default function Arisan() {
 
   const handleSetor = (nama) => {
     bayarArisan(nama)
-    setNotifBayar(`Setoran arisan atas nama ${nama} berhasil dibukukan!`)
+    setNotifBayar(t('arisan.depositSuccess', { name: nama }))
     setTimeout(() => setNotifBayar(''), 2000)
   }
 
@@ -58,11 +60,11 @@ export default function Arisan() {
         <button
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Arisan Digital Tarunesha</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('arisan.title')}</h1>
       </div>
 
       <div className="flex-1 px-4 py-4 flex flex-col gap-4">
@@ -76,12 +78,12 @@ export default function Arisan() {
         <Card className="p-5 bg-gradient-to-br from-[#1A6B4A] via-[#237c56] to-[#2D8B63] text-white shadow-lg">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-white/80 text-xs mb-1 font-semibold uppercase tracking-wider">Periode Berjalan</p>
-              <h2 className="text-white font-extrabold text-lg">{arisan.judul}</h2>
-              <p className="text-white/80 text-xs mt-0.5">{arisan.periode} · Setoran {rp(arisan.nominalSetoran)}/orang</p>
+              <p className="text-white/80 text-xs mb-1 font-semibold uppercase tracking-wider">{t('arisan.currentPeriod')}</p>
+              <h2 className="text-white font-extrabold text-lg">{trText(arisan.judul)}</h2>
+              <p className="text-white/80 text-xs mt-0.5">{trText(arisan.periode)} · {t('arisan.depositPerPerson', { amount: rp(arisan.nominalSetoran) })}</p>
             </div>
             <div className="text-right">
-              <p className="text-white/80 text-xs mb-1 font-semibold uppercase tracking-wider">Total Pot Dana</p>
+              <p className="text-white/80 text-xs mb-1 font-semibold uppercase tracking-wider">{t('arisan.totalPool')}</p>
               <p className="text-white font-extrabold text-2xl">{rp(arisan.pot)}</p>
             </div>
           </div>
@@ -89,7 +91,7 @@ export default function Arisan() {
           <div className="mt-4 pt-4 border-t border-white/20 flex items-center justify-between">
             <span className="text-xs text-white/90 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 stroke-[2]" />
-              {arisan.peserta.filter(p => p.lunas).length} dari {arisan.peserta.length} sudah setor
+              {t('arisan.paidCount', { paid: arisan.peserta.filter(p => p.lunas).length, total: arisan.peserta.length })}
             </span>
             <Button
               variant="accent"
@@ -98,7 +100,7 @@ export default function Arisan() {
               onClick={handleUndian}
             >
               <Dices className="w-4 h-4 stroke-[2]" />
-              Kocok Undian
+              {t('arisan.drawBtn')}
             </Button>
           </div>
         </Card>
@@ -107,7 +109,7 @@ export default function Arisan() {
         <div>
           <div className="flex items-center justify-between mb-2 px-1">
             <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">
-              Status Setoran Peserta ({arisan.peserta.length})
+              {t('arisan.participants', { count: arisan.peserta.length })}
             </p>
           </div>
 
@@ -119,11 +121,11 @@ export default function Arisan() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#111F1A] truncate">{p.nama}</p>
-                  <p className="text-[10px] text-[#8FA89E]">Setoran {rp(arisan.nominalSetoran)}</p>
+                  <p className="text-[10px] text-[#8FA89E]">{t('arisan.depositLabel', { amount: rp(arisan.nominalSetoran) })}</p>
                 </div>
                 {p.lunas ? (
                   <span className="text-xs font-bold text-[#1A6B4A] bg-[#E6F4EE] px-3 py-1 rounded-full flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5 stroke-[2.5]" /> Lunas
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" /> {t('common.paid')}
                   </span>
                 ) : (
                   <Button
@@ -131,7 +133,7 @@ export default function Arisan() {
                     variant="accent"
                     onClick={() => handleSetor(p.nama)}
                   >
-                    Setor Sekarang
+                    {t('arisan.depositNow')}
                   </Button>
                 )}
               </Card>
@@ -142,22 +144,22 @@ export default function Arisan() {
         {/* Pemenang Sebelumnya */}
         <div>
           <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
-            Riwayat Pemenang Undian
+            {t('arisan.winnerHistory')}
           </p>
           <Card className="overflow-hidden">
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-[#F4F7F5] border-b border-[#E2EBE7]">
-                  <th className="px-4 py-2.5 text-left text-[#4A6358] font-bold">Nama Pemenang</th>
-                  <th className="px-4 py-2.5 text-left text-[#4A6358] font-bold">Periode</th>
-                  <th className="px-4 py-2.5 text-right text-[#4A6358] font-bold">Pot Diterima</th>
+                  <th className="px-4 py-2.5 text-left text-[#4A6358] font-bold">{t('arisan.winnerName')}</th>
+                  <th className="px-4 py-2.5 text-left text-[#4A6358] font-bold">{t('arisan.period')}</th>
+                  <th className="px-4 py-2.5 text-right text-[#4A6358] font-bold">{t('arisan.potReceived')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2EBE7]">
                 {arisan.riwayatPemenang.map((pw, i) => (
                   <tr key={i} className="hover:bg-[#F9FAF9]">
                     <td className="px-4 py-3 text-[#111F1A] font-bold">{pw.nama}</td>
-                    <td className="px-4 py-3 text-[#4A6358]">{pw.bulan}</td>
+                    <td className="px-4 py-3 text-[#4A6358]">{trText(pw.bulan)}</td>
                     <td className="px-4 py-3 text-right text-[#1A6B4A] font-extrabold">
                       {typeof pw.jumlah === 'number' ? rp(pw.jumlah) : pw.jumlah}
                     </td>
@@ -180,7 +182,7 @@ export default function Arisan() {
             onClick={e => e.stopPropagation()}
           >
             <p className="text-[#4A6358] text-xs font-bold uppercase tracking-wider">
-              {spinning ? 'Mengundi Nama Pemenang...' : 'Pemenang Terpilih!'}
+              {spinning ? t('arisan.drawing') : t('arisan.selected')}
             </p>
 
             <div className="w-20 h-20 rounded-2xl bg-[#FEF3DC] flex items-center justify-center">
@@ -197,14 +199,14 @@ export default function Arisan() {
 
             {!spinning && winner && (
               <div className="text-center bg-[#E6F4EE] p-3 rounded-2xl w-full">
-                <p className="text-[#1A6B4A] font-bold text-sm">Selamat kepada {winner}!</p>
-                <p className="text-xs text-[#4A6358] mt-0.5">Berhak menerima dana pot sebesar <strong>{rp(arisan.pot)}</strong>.</p>
+                <p className="text-[#1A6B4A] font-bold text-sm">{t('arisan.congrats', { name: winner })}</p>
+                <p className="text-xs text-[#4A6358] mt-0.5">{t('arisan.wonPool')} <strong>{rp(arisan.pot)}</strong>.</p>
               </div>
             )}
 
             {!spinning && (
               <Button full size="md" variant="primary" onClick={() => setShowUndian(false)}>
-                Tutup & Simpan Hasil
+                {t('arisan.closeSave')}
               </Button>
             )}
           </div>

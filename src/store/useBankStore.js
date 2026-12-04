@@ -79,6 +79,33 @@ export const useBankStore = create(
       // --- USER & AUTH ---
       currentUser: PRESET_USERS.anggota,
 
+      // --- PENGATURAN & TAMPILAN ---
+      theme: 'light',
+      language: 'id',
+      pengingatIuranAktif: true,
+      notifikasiKegiatanAktif: true,
+
+      setTheme: (theme) => set({ theme: theme === 'dark' ? 'dark' : 'light' }),
+      toggleTheme: () => set((state) => ({
+        theme: state.theme === 'dark' ? 'light' : 'dark',
+      })),
+      setLanguage: (language) => {
+        const nextLang = language === 'en' ? 'en' : 'id'
+        if (typeof document !== 'undefined') document.documentElement.lang = nextLang
+        set({ language: nextLang })
+      },
+      toggleLanguage: () => set((state) => {
+        const nextLang = state.language === 'en' ? 'id' : 'en'
+        if (typeof document !== 'undefined') document.documentElement.lang = nextLang
+        return { language: nextLang }
+      }),
+      togglePengingatIuran: () => set((state) => ({
+        pengingatIuranAktif: !state.pengingatIuranAktif,
+      })),
+      toggleNotifikasiKegiatan: () => set((state) => ({
+        notifikasiKegiatanAktif: !state.notifikasiKegiatanAktif,
+      })),
+
       loginUserByPin: (enteredPin) => {
         // Cek PIN khusus masing-masing peran
         const matched = Object.values(PRESET_USERS).find(u => u.pin === enteredPin)
@@ -369,6 +396,47 @@ export const useBankStore = create(
           kasBulanIniMasuk: newKasMasuk,
           kasTransaksi: [newKasTrx, ...state.kasTransaksi],
         })
+      },
+
+      // KETUA: TAMBAH KEGIATAN WARGA
+      tambahKegiatan: (data) => {
+        const state = get()
+        if (state.currentUser?.peran !== 'Ketua') {
+          return { success: false, message: 'Hanya Ketua yang dapat menambah kegiatan warga.' }
+        }
+
+        const nama = (data?.nama || '').trim()
+        const panitia = (data?.panitia || '').trim() || 'Pengurus RT 05'
+        const target = Number(data?.target)
+
+        if (!nama || !Number.isFinite(target) || target <= 0) {
+          return { success: false, message: 'Nama kegiatan dan target RAB harus diisi dengan benar.' }
+        }
+
+        const kegiatanBaru = {
+          id: `kg-${Date.now()}`,
+          nama,
+          target,
+          terkumpul: 0,
+          rab: target,
+          realisasi: 0,
+          panitia,
+        }
+
+        const notifBaru = {
+          id: `n-${Date.now()}`,
+          judul: 'Kegiatan Warga Baru',
+          pesan: `Ketua menambahkan kegiatan "${nama}" dengan target RAB Rp ${target.toLocaleString('id-ID')}.`,
+          tgl: 'Baru saja',
+          dibaca: false,
+          link: '/layanan/kegiatan',
+        }
+
+        set({
+          kegiatanList: [kegiatanBaru, ...state.kegiatanList],
+          notifikasi: [notifBaru, ...state.notifikasi],
+        })
+        return { success: true, kegiatan: kegiatanBaru }
       },
 
       // IKUT PATUNGAN KEGIATAN
@@ -746,6 +814,12 @@ export const useBankStore = create(
     }),
     {
       name: 'patungan-bank-storage',
+      onRehydrateStorage: () => (state) => {
+        if (typeof document !== 'undefined' && state) {
+          document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light'
+          document.documentElement.lang = state.language === 'en' ? 'en' : 'id'
+        }
+      },
     }
   )
 )

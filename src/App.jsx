@@ -1,7 +1,9 @@
-import { Routes, Route } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import PhoneMockup from './components/PhoneMockup'
 import Layout from './components/Layout'
 import ErrorBoundary from './components/ErrorBoundary'
+import { useBankStore } from './store/useBankStore'
 
 // auth pages
 import Splash from './pages/auth/Splash'
@@ -36,6 +38,7 @@ import ScanQRIS from './pages/dompet/ScanQRIS'
 import Keamanan from './pages/profil/Keamanan'
 import Bantuan from './pages/profil/Bantuan'
 import SkorSaya from './pages/profil/SkorSaya'
+import Pengaturan from './pages/profil/Pengaturan'
 import Notifikasi from './pages/notifikasi/Notifikasi'
 
 // ai assistant page
@@ -48,6 +51,18 @@ import InputKasKeluar from './pages/pengurus/InputKasKeluar'
 import BantuanTunai from './pages/pengurus/BantuanTunai'
 
 export default function App() {
+  const theme = useBankStore((state) => state.theme)
+  const language = useBankStore((state) => state.language)
+
+  useEffect(() => {
+    const activeTheme = theme === 'dark' ? 'dark' : 'light'
+    document.documentElement.dataset.theme = activeTheme
+  }, [theme])
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'en' ? 'en' : 'id'
+  }, [language])
+
   return (
     <ErrorBoundary>
       <PhoneMockup>
@@ -92,6 +107,8 @@ export default function App() {
             <Route path="/profil/keamanan" element={<Keamanan />} />
             <Route path="/profil/bantuan" element={<Bantuan />} />
             <Route path="/profil/skor" element={<SkorSaya />} />
+            <Route path="/profil/pengaturan" element={<Pengaturan />} />
+            <Route path="/pengaturan" element={<Pengaturan />} />
             <Route path="/notifikasi" element={<Notifikasi />} />
 
             {/* Panel Pengurus Subpages */}
@@ -100,6 +117,9 @@ export default function App() {
             <Route path="/pengurus/kas-keluar" element={<InputKasKeluar />} />
             <Route path="/pengurus/bantuan-tunai" element={<BantuanTunai />} />
           </Route>
+
+          {/* Fallback agar halaman tidak pernah kosong bila URL tidak cocok */}
+          <Route path="*" element={<Navigate to="/beranda" replace />} />
         </Routes>
       </PhoneMockup>
     </ErrorBoundary>

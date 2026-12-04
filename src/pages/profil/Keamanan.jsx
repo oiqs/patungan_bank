@@ -4,10 +4,12 @@ import { ArrowLeft, ShieldCheck, KeyRound, Fingerprint, Smartphone, Lightbulb, X
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 export default function Keamanan() {
   const navigate = useNavigate()
   const { currentUser, toggleFingerprint, setPin } = useBankStore()
+  const { t } = useI18n()
 
   const [modalGantiPin, setModalGantiPin] = useState(false)
   const [pinLama, setPinLama] = useState('')
@@ -21,20 +23,20 @@ export default function Keamanan() {
     setPesanError('')
 
     if (pinLama !== currentUser.pin) {
-      setPesanError('PIN saat ini tidak sesuai!')
+      setPesanError(t('security.errWrongOld'))
       return
     }
     if (pinBaru.length !== 6 || !/^\d+$/.test(pinBaru)) {
-      setPesanError('PIN baru harus 6 digit angka!')
+      setPesanError(t('security.errLength'))
       return
     }
     if (pinBaru !== konfirmasiPin) {
-      setPesanError('Konfirmasi PIN baru tidak cocok!')
+      setPesanError(t('security.errMismatch'))
       return
     }
 
     setPin(pinBaru)
-    setSuksesMsg('PIN rahasia berhasil diperbarui!')
+    setSuksesMsg(t('security.successUpdated'))
     setTimeout(() => {
       setModalGantiPin(false)
       setPinLama('')
@@ -51,7 +53,7 @@ export default function Keamanan() {
         <button onClick={() => navigate(-1)} className="p-1 -ml-1 text-[#1A6B4A] active:scale-95 transition-transform">
           <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Keamanan & Privasi</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('security.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
@@ -61,14 +63,14 @@ export default function Keamanan() {
             <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div>
-            <p className="font-bold text-sm">Akun Terlindungi</p>
-            <p className="text-white/80 text-xs mt-0.5">PIN transaksi & otentikasi biometrik aktif</p>
+            <p className="font-bold text-sm">{t('security.protectedTitle')}</p>
+            <p className="text-white/80 text-xs mt-0.5">{t('security.protectedSub')}</p>
           </div>
         </div>
 
         {/* Pengaturan PIN & Biometrik */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">Otentikasi</p>
+          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">{t('security.authSection')}</p>
           <Card className="divide-y divide-[#E2EBE7]">
             {/* Ganti PIN */}
             <div className="p-4 flex items-center justify-between">
@@ -77,12 +79,12 @@ export default function Keamanan() {
                   <KeyRound className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#111F1A]">PIN 6 Digit</p>
-                  <p className="text-xs text-[#8FA89E]">Digunakan untuk konfirmasi transaksi</p>
+                  <p className="text-sm font-semibold text-[#111F1A]">{t('security.pinTitle')}</p>
+                  <p className="text-xs text-[#8FA89E]">{t('security.pinSub')}</p>
                 </div>
               </div>
               <Button size="sm" variant="outline" onClick={() => setModalGantiPin(true)}>
-                Ubah PIN
+                {t('security.changePin')}
               </Button>
             </div>
 
@@ -93,8 +95,8 @@ export default function Keamanan() {
                   <Fingerprint className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#111F1A]">Fingerprint / Biometrik</p>
-                  <p className="text-xs text-[#8FA89E]">Login cepat & otorisasi pembayaran</p>
+                  <p className="text-sm font-semibold text-[#111F1A]">{t('security.fingerprintTitle')}</p>
+                  <p className="text-xs text-[#8FA89E]">{t('security.fingerprintSub')}</p>
                 </div>
               </div>
               <button
@@ -115,7 +117,7 @@ export default function Keamanan() {
 
         {/* Perangkat Terdaftar */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">Perangkat Terhubung</p>
+          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">{t('security.connectedDevice')}</p>
           <Card className="p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A]">
@@ -124,9 +126,9 @@ export default function Keamanan() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-bold text-[#111F1A] truncate">{currentUser.perangkat}</p>
-                  <span className="text-[10px] bg-[#E6F4EE] text-[#1A6B4A] font-bold px-2 py-0.5 rounded-full">Aktif</span>
+                  <span className="text-[10px] bg-[#E6F4EE] text-[#1A6B4A] font-bold px-2 py-0.5 rounded-full">{t('security.activeBadge')}</span>
                 </div>
-                <p className="text-xs text-[#8FA89E] mt-0.5">Sesi aktif · Login terakhir 16 Nov 2026, 12:05</p>
+                <p className="text-xs text-[#8FA89E] mt-0.5">{t('security.lastLogin')}</p>
               </div>
             </div>
           </Card>
@@ -136,8 +138,8 @@ export default function Keamanan() {
         <div className="bg-[#FEF3DC] border border-[#F5A623]/30 rounded-2xl p-4 flex gap-3 items-start">
           <Lightbulb className="w-5 h-5 text-[#D97706] flex-shrink-0 mt-0.5 stroke-[2]" />
           <div className="text-xs text-[#7A5000] leading-relaxed">
-            <strong className="block mb-0.5">Tips Keamanan Tarunesha:</strong>
-            Jangan pernah membagikan 6 digit PIN Anda kepada siapa pun, termasuk pengurus RT atau bendahara. Setiap transaksi keuangan memiliki bukti referensi digital otomatis.
+            <strong className="block mb-0.5">{t('security.tipsTitle')}</strong>
+            {t('security.tipsDesc')}
           </div>
         </div>
       </div>
@@ -147,7 +149,7 @@ export default function Keamanan() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-[#111F1A]">Ubah PIN Transaksi</h3>
+              <h3 className="font-bold text-base text-[#111F1A]">{t('security.modalTitle')}</h3>
               <button onClick={() => setModalGantiPin(false)} className="text-[#8FA89E] hover:text-[#111F1A] p-1">
                 <X className="w-5 h-5 stroke-[2]" />
               </button>
@@ -167,39 +169,39 @@ export default function Keamanan() {
 
             <form onSubmit={handleSimpanPin} className="space-y-3">
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">PIN Saat Ini</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('security.currentPin')}</label>
                 <input
                   type="password"
                   maxLength={6}
                   value={pinLama}
                   onChange={(e) => setPinLama(e.target.value)}
-                  placeholder="6 digit PIN lama"
+                  placeholder={t('security.currentPinPlaceholder')}
                   className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#1A6B4A] bg-[#F4F7F5]"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">PIN Baru (6 Digit)</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('security.newPin')}</label>
                 <input
                   type="password"
                   maxLength={6}
                   value={pinBaru}
                   onChange={(e) => setPinBaru(e.target.value)}
-                  placeholder="6 digit PIN baru"
+                  placeholder={t('security.newPinPlaceholder')}
                   className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#1A6B4A] bg-[#F4F7F5]"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">Konfirmasi PIN Baru</label>
+                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('security.confirmPin')}</label>
                 <input
                   type="password"
                   maxLength={6}
                   value={konfirmasiPin}
                   onChange={(e) => setKonfirmasiPin(e.target.value)}
-                  placeholder="Ulangi PIN baru"
+                  placeholder={t('security.confirmPinPlaceholder')}
                   className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#1A6B4A] bg-[#F4F7F5]"
                   required
                 />
@@ -207,10 +209,10 @@ export default function Keamanan() {
 
               <div className="flex gap-2 pt-2">
                 <Button type="button" variant="outline" full onClick={() => setModalGantiPin(false)}>
-                  Batal
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" variant="primary" full>
-                  Simpan PIN
+                  {t('security.savePin')}
                 </Button>
               </div>
             </form>

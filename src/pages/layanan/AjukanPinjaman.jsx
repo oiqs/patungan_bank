@@ -15,10 +15,12 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 export default function AjukanPinjaman() {
   const navigate = useNavigate()
   const { currentUser, ajukanPinjamanBaru } = useBankStore()
+  const { t, trText } = useI18n()
 
   const [jenis, setJenis] = useState('Pertanian')
   const [nominal, setNominal] = useState(1000000)
@@ -59,11 +61,11 @@ export default function AjukanPinjaman() {
         <button
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Form Pengajuan Pembiayaan</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('loan.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
@@ -72,12 +74,12 @@ export default function AjukanPinjaman() {
             <div className="w-16 h-16 rounded-full bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] shadow-md animate-bounce">
               <CheckCircle2 className="w-10 h-10 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[#111F1A]">Pengajuan Berhasil Dikirim!</h2>
+            <h2 className="text-xl font-bold text-[#111F1A]">{t('loan.sentTitle')}</h2>
             <p className="text-xs text-[#4A6358] leading-relaxed max-w-xs">
-              Pengajuan pembiayaan Anda sebesar <strong>{rp(nominal)}</strong> telah masuk ke antrean verifikasi Bendahara dan Ketua Tarunesha.
+              {t('loan.sentDesc', { amount: rp(nominal) })}
             </p>
             <span className="text-xs text-[#1A6B4A] font-bold bg-[#E6F4EE] px-4 py-1.5 rounded-full">
-              Status: Menunggu Persetujuan
+              {t('loan.sentStatus')}
             </span>
           </div>
         ) : (
@@ -85,18 +87,18 @@ export default function AjukanPinjaman() {
             {/* Plafon Info */}
             <div className="bg-gradient-to-r from-[#1A6B4A] to-[#2D8B63] rounded-2xl p-4 text-white flex items-center justify-between">
               <div>
-                <p className="text-xs text-white/70 font-semibold">Plafon Maksimal Anda</p>
+                <p className="text-xs text-white/70 font-semibold">{t('loan.maxLimit')}</p>
                 <p className="text-xl font-extrabold mt-0.5">{rp(currentUser.plafonTersedia)}</p>
               </div>
               <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-bold">
-                Skor: {currentUser.skor}
+                {t('loan.scoreBadge', { score: currentUser.skor })}
               </span>
             </div>
 
             {/* Pilihan Jenis */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-2 px-1">
-                Pilih Sektor Usaha
+                {t('loan.sectorLabel')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
@@ -119,7 +121,7 @@ export default function AjukanPinjaman() {
                       <div className={item.color}>
                         <Icon className="w-6 h-6 stroke-[2]" />
                       </div>
-                      <span className="text-xs">{item.label}</span>
+                      <span className="text-xs">{trText(item.label)}</span>
                     </button>
                   )
                 })}
@@ -130,7 +132,7 @@ export default function AjukanPinjaman() {
             <div>
               <div className="flex justify-between items-center mb-1.5 px-1">
                 <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">
-                  Nominal Pengajuan
+                  {t('loan.amountLabel')}
                 </label>
                 <span className="text-base font-extrabold text-[#1A6B4A]">{rp(nominal)}</span>
               </div>
@@ -144,29 +146,29 @@ export default function AjukanPinjaman() {
                 className="w-full accent-[#1A6B4A] mb-2"
               />
               <div className="flex justify-between text-[10px] text-[#8FA89E] mb-3">
-                <span>Rp 300rb</span>
-                <span>Maks: {shortRp(currentUser.plafonTersedia)}</span>
+                <span>{shortRp(300000)}</span>
+                <span>{t('loan.maxPrefix', { amount: shortRp(currentUser.plafonTersedia) })}</span>
               </div>
             </div>
 
             {/* Pilihan Tenor */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
-                Jangka Waktu Cicilan (Tenor)
+                {t('loan.tenorLabel')}
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {[3, 6, 12].map(t => (
+                {[3, 6, 12].map(tn => (
                   <button
-                    key={t}
+                    key={tn}
                     type="button"
-                    onClick={() => setTenor(t)}
+                    onClick={() => setTenor(tn)}
                     className={`py-2.5 rounded-xl border text-xs font-bold transition-all ${
-                      tenor === t
+                      tenor === tn
                         ? 'bg-[#1A6B4A] text-white border-[#1A6B4A]'
                         : 'bg-white text-[#4A6358] border-[#E2EBE7]'
                     }`}
                   >
-                    {t} Bulan
+                    {tn} {t('common.months')}
                   </button>
                 ))}
               </div>
@@ -176,32 +178,32 @@ export default function AjukanPinjaman() {
             <div className="bg-[#FEF3DC] border border-[#F5A623]/30 rounded-2xl p-4 space-y-2">
               <p className="text-xs font-bold text-[#7A5000] flex items-center gap-1.5">
                 <Calculator className="w-4 h-4 stroke-[2]" />
-                Simulasi Pengembalian
+                {t('loan.simTitle')}
               </p>
               <div className="flex justify-between text-xs text-[#7A5000]">
-                <span>Cicilan per Bulan:</span>
-                <strong>{rp(cicilanPerBulan)} / bln</strong>
+                <span>{t('loan.monthlyInst')}</span>
+                <strong>{rp(cicilanPerBulan)} / {t('common.monthShort')}</strong>
               </div>
               <div className="flex justify-between text-xs text-[#7A5000]">
-                <span>Total Pengembalian:</span>
+                <span>{t('loan.totalReturn')}</span>
                 <strong>{rp(totalBayar)}</strong>
               </div>
               <div className="flex justify-between text-[11px] text-[#9A6A10]">
-                <span>Jasa Kas Gotong Royong:</span>
-                <span>1.5% per bulan</span>
+                <span>{t('loan.serviceLabel')}</span>
+                <span>{t('loan.serviceRate')}</span>
               </div>
             </div>
 
             {/* Tujuan Penggunaan */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Tujuan Penggunaan Modal
+                {t('loan.purposeLabel')}
               </label>
               <textarea
                 rows={3}
                 value={tujuan}
                 onChange={e => setTujuan(e.target.value)}
-                placeholder="Contoh: Pembelian bibit cabai, pupuk NPK 2 karung untuk lahan sawah blok kidul..."
+                placeholder={t('loan.purposePlaceholder')}
                 className="w-full border border-[#E2EBE7] rounded-2xl p-3.5 text-xs focus:outline-none focus:border-[#1A6B4A] bg-white leading-relaxed"
                 required
               />
@@ -210,7 +212,7 @@ export default function AjukanPinjaman() {
             {/* Unggah Foto Lahan / Kolam */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Upload Foto Lahan / Kolam Pendukung
+                {t('loan.photoLabel')}
               </label>
               <div className="border-2 border-dashed border-[#E2EBE7] rounded-2xl p-4 text-center bg-white flex flex-col items-center gap-2">
                 <div className="w-12 h-12 rounded-xl bg-[#F4F7F5] flex items-center justify-center text-[#4A6358]">
@@ -220,10 +222,10 @@ export default function AjukanPinjaman() {
                   {fotoLahan ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-[#1A6B4A] stroke-[2.5]" />
-                      <span>Foto lahan terlampir</span>
+                      <span>{t('loan.photoAttached')}</span>
                     </>
                   ) : (
-                    'Ambil foto lahan sawah / kolam usaha'
+                    t('loan.photoPrompt')
                   )}
                 </p>
                 <button
@@ -231,7 +233,7 @@ export default function AjukanPinjaman() {
                   onClick={() => setFotoLahan('foto_lahan_terverifikasi.jpg')}
                   className="text-xs text-[#1A6B4A] font-bold underline"
                 >
-                  {fotoLahan ? 'Ganti Foto' : '+ Pilih Foto Pendukung'}
+                  {fotoLahan ? t('loan.changePhoto') : t('loan.pickPhoto')}
                 </button>
               </div>
             </div>
@@ -239,7 +241,7 @@ export default function AjukanPinjaman() {
             {/* Penjamin */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Anggota Penjamin Warga
+                {t('loan.guarantorLabel')}
               </label>
               <select
                 value={penjamin}
@@ -262,7 +264,7 @@ export default function AjukanPinjaman() {
                 className="mt-0.5 rounded accent-[#1A6B4A] w-4 h-4"
               />
               <span className="text-xs text-[#4A6358] leading-relaxed">
-                Saya menyatakan data di atas benar dan bersedia mengembalikan pinjaman sesuai jadwal cicilan musyawarah.
+                {t('loan.agreeText')}
               </span>
             </label>
 
@@ -274,7 +276,7 @@ export default function AjukanPinjaman() {
               className="mt-2 flex items-center justify-center gap-2"
             >
               <Send className="w-4 h-4 stroke-[2]" />
-              Kirim Pengajuan Pinjaman
+              {t('loan.submitBtn')}
             </Button>
           </form>
         )}

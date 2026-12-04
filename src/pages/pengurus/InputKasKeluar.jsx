@@ -14,10 +14,12 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
+import { useI18n } from '../../lib/i18n'
 
 export default function InputKasKeluar() {
   const navigate = useNavigate()
   const { kasSaldo, inputKasKeluar } = useBankStore()
+  const { t, trRole, trText } = useI18n()
 
   const [keperluan, setKeperluan] = useState('')
   const [kategori, setKategori] = useState('Operasional')
@@ -40,7 +42,7 @@ export default function InputKasKeluar() {
       setKategori('Pemeliharaan')
       setKegiatanTerkait('Kas Umum RT 05')
       setFotoNota('Struk-Toko-Makmur-AI-Scan.jpg')
-      setAiDetectedInfo('Berhasil membaca nota fisik Toko Makmur Abadi! Nominal Rp 85.000 & item barang otomatis terisi (Akurasi 98.9%).')
+      setAiDetectedInfo(t('expense.ocrSuccess'))
     }, 1200)
   }
 
@@ -69,11 +71,11 @@ export default function InputKasKeluar() {
         <button
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] active:scale-95 transition-transform"
-          title="Kembali"
+          title={t('common.back')}
         >
           <ArrowLeft className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">Input Kas Keluar</h1>
+        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('expense.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
@@ -82,9 +84,9 @@ export default function InputKasKeluar() {
             <div className="w-16 h-16 rounded-full bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] shadow-md animate-bounce">
               <CheckCircle2 className="w-10 h-10 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[#111F1A]">Pengeluaran Kas Terbukukan!</h2>
+            <h2 className="text-xl font-bold text-[#111F1A]">{t('expense.successTitle')}</h2>
             <p className="text-xs text-[#4A6358] max-w-xs">
-              Pengeluaran sebesar <strong>{rp(Number(nominal))}</strong> untuk {keperluan} berhasil dibukukan dan memotong saldo kas Tarunesha.
+              {t('expense.successDesc', { amount: rp(Number(nominal)), purpose: keperluan })}
             </p>
           </div>
         ) : (
@@ -92,11 +94,11 @@ export default function InputKasKeluar() {
             {/* Saldo Kas Banner */}
             <div className="bg-gradient-to-r from-[#1A6B4A] to-[#2D8B63] rounded-2xl p-4 text-white flex items-center justify-between">
               <div>
-                <p className="text-xs text-white/70 font-semibold">Saldo Kas Tarunesha</p>
+                <p className="text-xs text-white/70 font-semibold">{t('expense.cashBalance')}</p>
                 <p className="text-2xl font-extrabold mt-0.5">{rp(kasSaldo)}</p>
               </div>
               <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-bold">
-                Bendahara
+                {trRole('Bendahara')}
               </span>
             </div>
 
@@ -108,8 +110,8 @@ export default function InputKasKeluar() {
                     <Sparkles className="w-4 h-4 stroke-[2]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#1A6B4A]">Fitur AI OCR Nota Otomatis</p>
-                    <p className="text-[11px] text-[#4A6358]">Foto nota warung, AI otomatis mengisi form</p>
+                    <p className="text-xs font-bold text-[#1A6B4A]">{t('expense.ocrTitle')}</p>
+                    <p className="text-[11px] text-[#4A6358]">{t('expense.ocrSub')}</p>
                   </div>
                 </div>
                 <button
@@ -119,14 +121,14 @@ export default function InputKasKeluar() {
                   className="bg-[#1A6B4A] hover:bg-[#237c56] text-white text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition-all shadow-sm flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <ScanLine className="w-3.5 h-3.5 stroke-[2]" />
-                  <span>{isScanningAI ? 'Scanning...' : 'Pindai AI'}</span>
+                  <span>{isScanningAI ? t('expense.scanning') : t('expense.scanBtn')}</span>
                 </button>
               </div>
 
               {isScanningAI && (
                 <div className="mt-3 flex items-center gap-2 text-xs text-[#1A6B4A] font-bold">
                   <Loader2 className="w-3.5 h-3.5 animate-spin stroke-[2]" />
-                  <span>AI sedang memproses & membaca teks nota belanja...</span>
+                  <span>{t('expense.ocrProcessing')}</span>
                 </div>
               )}
 
@@ -143,11 +145,11 @@ export default function InputKasKeluar() {
             {/* Keperluan */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Keperluan Pengeluaran
+                {t('expense.purposeLabel')}
               </label>
               <input
                 type="text"
-                placeholder="Contoh: Belanja Cat & Kuas Gapura RW"
+                placeholder={t('expense.purposePlaceholder')}
                 value={keperluan}
                 onChange={e => setKeperluan(e.target.value)}
                 className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-xs bg-white focus:outline-none focus:border-[#1A6B4A]"
@@ -158,7 +160,7 @@ export default function InputKasKeluar() {
             {/* Nominal */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Nominal Nota (Rp)
+                {t('expense.amountLabel')}
               </label>
               <input
                 type="number"
@@ -173,7 +175,7 @@ export default function InputKasKeluar() {
             {/* Kategori */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
-                Kategori Anggaran
+                {t('expense.categoryLabel')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {['Operasional', 'Pemeliharaan', 'Konsumsi'].map(k => (
@@ -187,7 +189,7 @@ export default function InputKasKeluar() {
                         : 'bg-white text-[#4A6358] border-[#E2EBE7]'
                     }`}
                   >
-                    {k}
+                    {trText(k)}
                   </button>
                 ))}
               </div>
@@ -196,7 +198,7 @@ export default function InputKasKeluar() {
             {/* Alokasi Kegiatan Terkait */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Alokasi Buku Kas Terkait
+                {t('expense.allocationLabel')}
               </label>
               <select
                 value={kegiatanTerkait}
@@ -212,7 +214,7 @@ export default function InputKasKeluar() {
             {/* Unggah Foto Struk */}
             <div>
               <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
-                Unggah Foto Struk / Nota Fisik
+                {t('expense.uploadLabel')}
               </label>
               <Card className="p-4 border-2 border-dashed border-[#E2EBE7] text-center flex flex-col items-center gap-2">
                 <div className="w-12 h-12 rounded-xl bg-[#F4F7F5] flex items-center justify-center text-[#4A6358]">
@@ -222,10 +224,10 @@ export default function InputKasKeluar() {
                   {fotoNota ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-[#1A6B4A] stroke-[2.5]" />
-                      <span>Foto struk terlampir ({fotoNota})</span>
+                      <span>{t('expense.receiptAttached', { file: fotoNota })}</span>
                     </>
                   ) : (
-                    'Wajib melampirkan foto nota pengeluaran'
+                    t('expense.receiptRequired')
                   )}
                 </p>
                 <button
@@ -233,7 +235,7 @@ export default function InputKasKeluar() {
                   onClick={() => setFotoNota('Struk-Toko-Makmur-Fisik.jpg')}
                   className="text-xs text-[#1A6B4A] font-bold underline"
                 >
-                  {fotoNota ? 'Ganti Foto' : '+ Ambil Foto Nota'}
+                  {fotoNota ? t('expense.changePhoto') : t('expense.takePhoto')}
                 </button>
               </Card>
             </div>
@@ -246,7 +248,7 @@ export default function InputKasKeluar() {
               className="mt-4 flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4 stroke-[2]" />
-              Simpan & Potong Saldo Kas
+              {t('expense.submitBtn')}
             </Button>
           </form>
         )}

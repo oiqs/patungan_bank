@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/Button'
+import { useI18n } from '../../lib/i18n'
 
 export default function Daftar() {
   const navigate = useNavigate()
+  const { t } = useI18n()
   const [nama, setNama] = useState('')
   const [hp, setHp] = useState('')
   const [kode, setKode] = useState('')
@@ -19,20 +21,20 @@ export default function Daftar() {
           onClick={() => navigate(-1)}
           className="text-[#1A6B4A] text-lg font-bold active:scale-95 transition-transform mb-3"
         >
-          ← Kembali
+          ← {t('common.back')}
         </button>
-        <h1 className="text-[#111F1A] text-2xl font-bold">Buat Akun</h1>
-        <p className="text-[#4A6358] text-sm">Bergabung dengan Tarunesha</p>
+        <h1 className="text-[#111F1A] text-2xl font-bold">{t('auth.createAccount')}</h1>
+        <p className="text-[#4A6358] text-sm">{t('auth.joinTarunesha')}</p>
       </div>
 
       {/* Form */}
       <div className="flex-1 px-5 py-6 flex flex-col gap-5">
         {/* Nama Lengkap */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-[#111F1A]">Nama Lengkap</label>
+          <label className="text-sm font-semibold text-[#111F1A]">{t('auth.fullName')}</label>
           <input
             type="text"
-            placeholder="Masukkan nama lengkap"
+            placeholder={t('auth.fullNamePlaceholder')}
             value={nama}
             onChange={e => setNama(e.target.value)}
             className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-[#1A6B4A] bg-white"
@@ -41,7 +43,7 @@ export default function Daftar() {
 
         {/* No. HP */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-[#111F1A]">No. HP</label>
+          <label className="text-sm font-semibold text-[#111F1A]">{t('auth.phoneLabel')}</label>
           <div className="flex items-center border border-[#E2EBE7] rounded-xl bg-white overflow-hidden focus-within:border-[#1A6B4A]">
             <span className="px-4 py-3.5 text-sm text-[#4A6358] font-semibold border-r border-[#E2EBE7]">+62</span>
             <input
@@ -56,15 +58,15 @@ export default function Daftar() {
 
         {/* Kode Undangan */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold text-[#111F1A]">Kode Undangan</label>
+          <label className="text-sm font-semibold text-[#111F1A]">{t('auth.inviteCode')}</label>
           <input
             type="text"
-            placeholder="Masukkan kode undangan"
+            placeholder={t('auth.inviteCodePlaceholder')}
             value={kode}
             onChange={e => setKode(e.target.value)}
             className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-[#1A6B4A] bg-white"
           />
-          <p className="text-xs text-[#8FA89E]">Minta kode undangan dari pengurus RT</p>
+          <p className="text-xs text-[#8FA89E]">{t('auth.inviteCodeHint')}</p>
         </div>
 
         {/* Checkbox */}
@@ -76,8 +78,9 @@ export default function Daftar() {
             className="mt-0.5 w-4 h-4 accent-[#1A6B4A] rounded"
           />
           <span className="text-sm text-[#4A6358]">
-            Saya menyetujui{' '}
-            <span className="text-[#1A6B4A] font-semibold">penggunaan data pribadi</span> sesuai ketentuan Tarunesha
+            {t('auth.agreePrefix')}{' '}
+            <span className="text-[#1A6B4A] font-semibold">{t('auth.agreeLink')}</span>{' '}
+            {t('auth.agreeSuffix')}
           </span>
         </label>
 
@@ -89,7 +92,7 @@ export default function Daftar() {
             disabled={!isValid}
             onClick={() => navigate('/otp')}
           >
-            Kirim OTP →
+            {t('auth.sendOtp')}
           </Button>
         </div>
       </div>

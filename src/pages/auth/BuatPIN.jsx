@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Lock, Fingerprint } from 'lucide-react'
 import Button from '../../components/Button'
+import { useI18n } from '../../lib/i18n'
 
 export default function BuatPIN() {
   const navigate = useNavigate()
+  const { t } = useI18n()
   const [pin, setPin] = useState(['', '', '', '', '', ''])
   const [fingerprint, setFingerprint] = useState(false)
 
@@ -35,8 +37,8 @@ export default function BuatPIN() {
         </div>
 
         <div className="text-center">
-          <h1 className="text-[#111F1A] text-2xl font-bold mb-1">Buat PIN Rahasia</h1>
-          <p className="text-[#4A6358] text-sm">PIN 6 digit digunakan untuk verifikasi transaksi</p>
+          <h1 className="text-[#111F1A] text-2xl font-bold mb-1">{t('auth.createPinTitle')}</h1>
+          <p className="text-[#4A6358] text-sm">{t('auth.createPinDesc')}</p>
         </div>
 
         {/* PIN Grid */}
@@ -63,8 +65,8 @@ export default function BuatPIN() {
               <Fingerprint className="w-6 h-6 stroke-[2]" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#111F1A]">Aktifkan Sidik Jari</p>
-              <p className="text-xs text-[#8FA89E]">Login lebih cepat & aman</p>
+              <p className="text-sm font-semibold text-[#111F1A]">{t('auth.enableFingerprint')}</p>
+              <p className="text-xs text-[#8FA89E]">{t('auth.fasterSaferLogin')}</p>
             </div>
           </div>
           <button
@@ -81,7 +83,7 @@ export default function BuatPIN() {
           onClick={() => navigate('/beranda')}
           className="max-w-xs"
         >
-          Simpan PIN & Lanjut
+          {t('auth.savePinContinue')}
         </Button>
       </div>
     </div>
