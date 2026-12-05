@@ -14,8 +14,6 @@ import {
   ChevronRight,
   ArrowDownLeft,
   ArrowUpRight,
-  Sun,
-  Moon,
   ReceiptText,
 } from 'lucide-react'
 import { rp, shortRp } from '../lib/format'
@@ -35,8 +33,6 @@ export default function Beranda() {
     tagihanIuran,
     transaksi,
     notifikasi,
-    theme,
-    toggleTheme,
   } = useBankStore()
   const { t, trRole, trText } = useI18n()
 
@@ -70,19 +66,6 @@ export default function Beranda() {
             <p className="text-white text-lg font-bold leading-tight mt-0.5">{currentUser.nama}</p>
           </div>
           <div className="flex gap-2 items-center">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white active:scale-90 transition-transform"
-              title={theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}
-              aria-label={theme === 'dark' ? t('common.switchToLight') : t('common.switchToDark')}
-            >
-              {theme === 'dark' ? (
-                <Sun aria-hidden="true" className="w-4 h-4 text-[#FDD280] stroke-[2]" />
-              ) : (
-                <Moon aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-              )}
-            </button>
             <button
               type="button"
               onClick={() => navigate('/notifikasi')}
