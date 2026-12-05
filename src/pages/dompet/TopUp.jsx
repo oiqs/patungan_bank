@@ -37,6 +37,7 @@ export default function TopUp() {
   const [nominal, setNominal] = useState(100000)
   const [customInput, setCustomInput] = useState('')
   const [salinStatus, setSalinStatus] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
   const [sukses, setSukses] = useState(false)
 
   const activeNominal = customInput ? Number(customInput) : nominal
@@ -48,7 +49,11 @@ export default function TopUp() {
   }
 
   const handleProsesTopUp = () => {
-    if (activeNominal < 10000) return
+    setErrorMsg('')
+    if (!activeNominal || activeNominal < 10000) {
+      setErrorMsg(lang === 'en' ? 'Minimum top-up amount is Rp 10,000.' : 'Nominal top-up minimal Rp 10.000.')
+      return
+    }
     topupDompet(activeNominal, selectedMetode.nama)
     setSukses(true)
     setTimeout(() => {
@@ -57,61 +62,72 @@ export default function TopUp() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Header */}
-      <div className="bg-white px-5 py-4 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10 shadow-xs">
+      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="text-[#1A6B4A] active:scale-95 transition-transform"
+          aria-label={t('common.back')}
           title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('topup.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('topup.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
         {sukses ? (
-          <div className="bg-white rounded-3xl p-8 text-center flex flex-col items-center gap-4 my-8 shadow-sm">
-            <div className="w-16 h-16 rounded-full bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] shadow-md animate-bounce">
-              <CheckCircle2 className="w-10 h-10 stroke-[2]" />
+          <Card className="p-8 text-center flex flex-col items-center gap-4 my-8">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+              <CheckCircle2 aria-hidden="true" className="w-10 h-10 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[#111F1A]">{t('topup.successTitle')}</h2>
-            <p className="text-xs text-[#4A6358]">
-              {t('topup.successDesc')} <strong>{rp(activeNominal)}</strong>.
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t('topup.successTitle')}</h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {t('topup.successDesc')} <strong className="font-num">{rp(activeNominal)}</strong>.
             </p>
-            <span className="text-xs text-[#1A6B4A] font-bold bg-[#E6F4EE] px-4 py-1.5 rounded-full">
+            <span className="font-num text-xs text-[var(--brand-ink)] font-bold bg-[var(--brand-soft)] px-4 py-1.5 rounded-lg">
               {t('topup.currentAfter', { amount: rp(dompetSaldo + activeNominal) })}
             </span>
-          </div>
+          </Card>
         ) : (
           <>
             {/* Saldo Saat Ini */}
-            <div className="bg-gradient-to-r from-[#0D4A33] to-[#1A6B4A] rounded-2xl p-4 text-white flex items-center justify-between">
+            <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-4 text-white flex items-center justify-between">
               <div>
-                <p className="text-xs text-white/70 font-semibold">{t('topup.currentBalance')}</p>
-                <p className="text-2xl font-extrabold mt-0.5">{rp(dompetSaldo)}</p>
+                <p className="text-xs text-[var(--hero-muted)] font-semibold">{t('topup.currentBalance')}</p>
+                <p className="font-num text-2xl font-extrabold mt-0.5">{rp(dompetSaldo)}</p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-white">
-                <Wallet className="w-6 h-6 stroke-[2]" />
+                <Wallet aria-hidden="true" className="w-6 h-6 stroke-[2]" />
               </div>
             </div>
 
+            {errorMsg && (
+              <div
+                role="alert"
+                className="bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger-ink)] text-xs font-bold p-3 rounded-xl text-center"
+              >
+                {errorMsg}
+              </div>
+            )}
+
             {/* Pilihan Nominal Cepat */}
             <div>
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+              <label htmlFor="topup-custom-nominal" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-2 px-1">
                 {t('topup.chooseAmount')}
-              </p>
+              </label>
               <div className="grid grid-cols-2 gap-2 mb-2">
                 {quickNominal.map((n) => (
                   <button
                     key={n}
                     type="button"
-                    onClick={() => { setNominal(n); setCustomInput('') }}
-                    className={`py-3 px-4 rounded-xl border text-sm font-bold transition-all ${
+                    onClick={() => { setNominal(n); setCustomInput(''); setErrorMsg('') }}
+                    className={`font-num min-h-[44px] py-3 px-4 rounded-xl border text-sm font-bold transition-colors ${
                       activeNominal === n && !customInput
-                        ? 'bg-[#1A6B4A] text-white border-[#1A6B4A] shadow-sm'
-                        : 'bg-white text-[#111F1A] border-[#E2EBE7]'
+                        ? 'bg-[var(--brand)] text-white border-[var(--brand)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                     }`}
                   >
                     {shortRp(n)}
@@ -119,45 +135,46 @@ export default function TopUp() {
                 ))}
               </div>
 
-              {/* Input Custom */}
               <input
+                id="topup-custom-nominal"
                 type="number"
                 placeholder={t('topup.customPlaceholder')}
                 value={customInput}
-                onChange={e => setCustomInput(e.target.value)}
-                className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-xs bg-white focus:outline-none focus:border-[#1A6B4A]"
+                onChange={e => { setCustomInput(e.target.value); setErrorMsg('') }}
+                className="font-num w-full min-h-[46px] border border-[var(--border-subtle)] rounded-xl px-4 py-3 text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] focus:border-[var(--brand)]"
               />
             </div>
 
             {/* Pilihan Metode Pembayaran */}
             <div>
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
                 {t('topup.methodLabel')}
               </p>
               <div className="space-y-2">
                 {metodeList.map((m) => {
                   const Icon = m.icon
+                  const isSelected = selectedMetode.id === m.id
                   return (
                     <Card
                       key={m.id}
                       onClick={() => setSelectedId(m.id)}
-                      className={`p-3.5 flex items-center gap-3 cursor-pointer transition-all ${
-                        selectedMetode.id === m.id
-                          ? 'border-2 border-[#1A6B4A] bg-[#E8F4EE]/40'
-                          : 'border border-[#E2EBE7]'
+                      className={`p-3.5 flex items-center gap-3 ${
+                        isSelected
+                          ? 'border-2 border-[var(--brand)] bg-[var(--brand-soft)]/50'
+                          : 'border border-[var(--border-subtle)]'
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF7F1] text-[#1A6B4A] flex items-center justify-center flex-shrink-0">
-                        <Icon className="w-5 h-5 stroke-[2]" />
+                      <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
+                        <Icon aria-hidden="true" className="w-5 h-5 stroke-[2]" />
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm font-bold text-[#111F1A]">{m.nama}</p>
-                        <p className="text-xs text-[#8FA89E] font-mono mt-0.5">{m.va}</p>
+                        <p className="text-sm font-bold text-[var(--text-primary)]">{m.nama}</p>
+                        <p className="font-num text-xs text-[var(--text-muted)] mt-0.5">{m.va}</p>
                       </div>
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                        selectedMetode.id === m.id ? 'border-[#1A6B4A] bg-[#1A6B4A]' : 'border-[#C0CCC8]'
+                        isSelected ? 'border-[var(--brand)] bg-[var(--brand)]' : 'border-[var(--border-strong)]'
                       }`}>
-                        {selectedMetode.id === m.id && <Check className="w-3 h-3 text-white stroke-[2.5]" />}
+                        {isSelected && <Check aria-hidden="true" className="w-3 h-3 text-white stroke-[2.5]" />}
                       </div>
                     </Card>
                   )
@@ -166,31 +183,32 @@ export default function TopUp() {
             </div>
 
             {/* Box Instruksi & Copy VA */}
-            <Card className="p-4 bg-white space-y-3">
-              <div className="flex items-center justify-between">
+            <Card className="p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs text-[#8FA89E]">{t('topup.payNumber', { name: selectedMetode.nama })}</p>
-                  <p className="text-sm font-mono font-bold text-[#111F1A] mt-0.5">{selectedMetode.va}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{t('topup.payNumber', { name: selectedMetode.nama })}</p>
+                  <p className="font-num text-sm font-bold text-[var(--text-primary)] mt-0.5">{selectedMetode.va}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={handleSalin}
-                  className="bg-[#F4F7F5] border border-[#E2EBE7] text-xs font-bold text-[#1A6B4A] px-3 py-1.5 rounded-lg active:scale-95 flex items-center gap-1"
+                  className="min-h-[44px] bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--brand-ink)] px-3.5 py-2 rounded-xl active:scale-95 flex items-center gap-1.5"
                 >
                   {salinStatus ? (
                     <>
-                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <Check aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>{t('topup.copied')}</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 stroke-[2]" />
+                      <Copy aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                       <span>{t('topup.copy')}</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="border-t border-[#E2EBE7] pt-2 text-[11px] text-[#4A6358] space-y-1">
+              <div className="border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-secondary)] space-y-1">
                 <p>{t('topup.step1')}</p>
                 <p>{t('topup.step2', { amount: rp(activeNominal) })}</p>
                 <p>{t('topup.step3')}</p>
@@ -203,13 +221,12 @@ export default function TopUp() {
                 variant="primary"
                 full
                 size="lg"
-                className="flex items-center justify-center gap-1.5"
                 onClick={handleProsesTopUp}
               >
-                <Zap className="w-4 h-4 stroke-[2.2]" />
-                {t('topup.confirmBtn')}
+                <Zap aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
+                <span>{t('topup.confirmBtn')}</span>
               </Button>
-              <p className="text-center text-[10px] text-[#8FA89E] mt-2">
+              <p className="text-center text-[11px] text-[var(--text-muted)] mt-2">
                 {t('topup.confirmHint')}
               </p>
             </div>

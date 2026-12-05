@@ -1,9 +1,22 @@
 export default function Card({ children, className = '', onClick }) {
+  const baseSurface =
+    'bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-[var(--shadow-card)]'
+
+  if (onClick) {
+    const widthRule = className.includes('flex-1') ? '' : 'w-full'
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`${widthRule} text-left ${baseSurface} hover:bg-[var(--bg-surface-hover)] active:scale-[0.985] transition-colors ${className}`}
+      >
+        {children}
+      </button>
+    )
+  }
+
   return (
-    <div
-      onClick={onClick}
-      className={`bg-white border border-[#E2EBE7] rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.06)] ${onClick ? 'cursor-pointer active:scale-[0.98] transition-transform' : ''} ${className}`}
-    >
+    <div className={`${baseSurface} ${className}`}>
       {children}
     </div>
   )

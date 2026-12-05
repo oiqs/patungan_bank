@@ -55,56 +55,58 @@ export default function AjukanPinjaman() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Header */}
-      <div className="bg-white px-5 py-4 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10 shadow-xs">
+      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="text-[#1A6B4A] active:scale-95 transition-transform"
+          aria-label={t('common.back')}
           title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('loan.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('loan.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
         {berhasil ? (
-          <div className="bg-white rounded-3xl p-8 text-center flex flex-col items-center gap-4 my-8 shadow-sm">
-            <div className="w-16 h-16 rounded-full bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] shadow-md animate-bounce">
-              <CheckCircle2 className="w-10 h-10 stroke-[2]" />
+          <Card className="p-8 text-center flex flex-col items-center gap-4 my-8">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+              <CheckCircle2 aria-hidden="true" className="w-10 h-10 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[#111F1A]">{t('loan.sentTitle')}</h2>
-            <p className="text-xs text-[#4A6358] leading-relaxed max-w-xs">
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t('loan.sentTitle')}</h2>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xs">
               {t('loan.sentDesc', { amount: rp(nominal) })}
             </p>
-            <span className="text-xs text-[#1A6B4A] font-bold bg-[#E6F4EE] px-4 py-1.5 rounded-full">
+            <span className="text-xs text-[var(--brand-ink)] font-bold bg-[var(--brand-soft)] px-4 py-1.5 rounded-lg">
               {t('loan.sentStatus')}
             </span>
-          </div>
+          </Card>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Plafon Info */}
-            <div className="bg-gradient-to-r from-[#1A6B4A] to-[#2D8B63] rounded-2xl p-4 text-white flex items-center justify-between">
+            <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-4 text-white flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs text-white/70 font-semibold">{t('loan.maxLimit')}</p>
-                <p className="text-xl font-extrabold mt-0.5">{rp(currentUser.plafonTersedia)}</p>
+                <p className="text-xs text-[var(--hero-muted)] font-semibold">{t('loan.maxLimit')}</p>
+                <p className="font-num text-xl font-extrabold mt-0.5">{rp(currentUser.plafonTersedia)}</p>
               </div>
-              <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-bold">
+              <span className="font-num text-xs bg-white/15 border border-white/20 px-3 py-1 rounded-lg font-bold">
                 {t('loan.scoreBadge', { score: currentUser.skor })}
               </span>
             </div>
 
             {/* Pilihan Jenis */}
             <div>
-              <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-2 px-1">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-2 px-1">
                 {t('loan.sectorLabel')}
-              </label>
+              </p>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: 'Pertanian', icon: Sprout, color: 'text-[#1A6B4A]' },
-                  { label: 'Perikanan', icon: Waves, color: 'text-[#2B6CB0]' },
-                  { label: 'Pribadi/Darurat', icon: AlertCircle, color: 'text-[#E84040]' },
+                  { label: 'Pertanian', icon: Sprout, color: 'text-[var(--brand-ink)]' },
+                  { label: 'Perikanan', icon: Waves, color: 'text-[var(--accent-ink)]' },
+                  { label: 'Pribadi/Darurat', icon: AlertCircle, color: 'text-[var(--danger-ink)]' },
                 ].map(item => {
                   const Icon = item.icon
                   return (
@@ -112,14 +114,14 @@ export default function AjukanPinjaman() {
                       key={item.label}
                       type="button"
                       onClick={() => setJenis(item.label)}
-                      className={`p-3 rounded-2xl border-2 flex flex-col items-center gap-1.5 text-center transition-all ${
+                      className={`p-3 rounded-xl border-2 flex flex-col items-center gap-1.5 text-center transition-colors ${
                         jenis === item.label
-                          ? 'border-[#1A6B4A] bg-[#E8F4EE] font-bold text-[#1A6B4A]'
-                          : 'border-[#E2EBE7] bg-white text-[#4A6358]'
+                          ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-bold text-[var(--brand-ink)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                       }`}
                     >
                       <div className={item.color}>
-                        <Icon className="w-6 h-6 stroke-[2]" />
+                        <Icon aria-hidden="true" className="w-6 h-6 stroke-[2]" />
                       </div>
                       <span className="text-xs">{trText(item.label)}</span>
                     </button>
@@ -128,24 +130,25 @@ export default function AjukanPinjaman() {
               </div>
             </div>
 
-            {/* Nominal Slider & Preset */}
+            {/* Nominal Slider */}
             <div>
               <div className="flex justify-between items-center mb-1.5 px-1">
-                <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">
+                <label htmlFor="loan-nominal-range" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                   {t('loan.amountLabel')}
                 </label>
-                <span className="text-base font-extrabold text-[#1A6B4A]">{rp(nominal)}</span>
+                <span className="font-num text-base font-extrabold text-[var(--brand-ink)]">{rp(nominal)}</span>
               </div>
               <input
+                id="loan-nominal-range"
                 type="range"
                 min={300000}
                 max={currentUser.plafonTersedia}
                 step={100000}
                 value={nominal}
                 onChange={e => setNominal(Number(e.target.value))}
-                className="w-full accent-[#1A6B4A] mb-2"
+                className="w-full accent-[var(--brand)] mb-2"
               />
-              <div className="flex justify-between text-[10px] text-[#8FA89E] mb-3">
+              <div className="font-num flex justify-between text-[11px] text-[var(--text-muted)] mb-3">
                 <span>{shortRp(300000)}</span>
                 <span>{t('loan.maxPrefix', { amount: shortRp(currentUser.plafonTersedia) })}</span>
               </div>
@@ -153,19 +156,19 @@ export default function AjukanPinjaman() {
 
             {/* Pilihan Tenor */}
             <div>
-              <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5 px-1">
                 {t('loan.tenorLabel')}
-              </label>
+              </p>
               <div className="grid grid-cols-3 gap-2">
                 {[3, 6, 12].map(tn => (
                   <button
                     key={tn}
                     type="button"
                     onClick={() => setTenor(tn)}
-                    className={`py-2.5 rounded-xl border text-xs font-bold transition-all ${
+                    className={`font-num min-h-[44px] py-2.5 rounded-xl border text-xs font-bold transition-colors ${
                       tenor === tn
-                        ? 'bg-[#1A6B4A] text-white border-[#1A6B4A]'
-                        : 'bg-white text-[#4A6358] border-[#E2EBE7]'
+                        ? 'bg-[var(--brand)] text-white border-[var(--brand)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                     }`}
                   >
                     {tn} {t('common.months')}
@@ -175,20 +178,20 @@ export default function AjukanPinjaman() {
             </div>
 
             {/* Ringkasan Simulasi */}
-            <div className="bg-[#FEF3DC] border border-[#F5A623]/30 rounded-2xl p-4 space-y-2">
-              <p className="text-xs font-bold text-[#7A5000] flex items-center gap-1.5">
-                <Calculator className="w-4 h-4 stroke-[2]" />
+            <div className="bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-2xl p-4 space-y-2">
+              <p className="text-xs font-bold text-[var(--accent-ink)] flex items-center gap-1.5">
+                <Calculator aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 {t('loan.simTitle')}
               </p>
-              <div className="flex justify-between text-xs text-[#7A5000]">
+              <div className="flex justify-between text-xs text-[var(--text-primary)]">
                 <span>{t('loan.monthlyInst')}</span>
-                <strong>{rp(cicilanPerBulan)} / {t('common.monthShort')}</strong>
+                <strong className="font-num">{rp(cicilanPerBulan)} / {t('common.monthShort')}</strong>
               </div>
-              <div className="flex justify-between text-xs text-[#7A5000]">
+              <div className="flex justify-between text-xs text-[var(--text-primary)]">
                 <span>{t('loan.totalReturn')}</span>
-                <strong>{rp(totalBayar)}</strong>
+                <strong className="font-num">{rp(totalBayar)}</strong>
               </div>
-              <div className="flex justify-between text-[11px] text-[#9A6A10]">
+              <div className="flex justify-between text-[11px] text-[var(--accent-ink)]">
                 <span>{t('loan.serviceLabel')}</span>
                 <span>{t('loan.serviceRate')}</span>
               </div>
@@ -196,32 +199,33 @@ export default function AjukanPinjaman() {
 
             {/* Tujuan Penggunaan */}
             <div>
-              <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
+              <label htmlFor="loan-purpose-input" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1 px-1">
                 {t('loan.purposeLabel')}
               </label>
               <textarea
+                id="loan-purpose-input"
                 rows={3}
                 value={tujuan}
                 onChange={e => setTujuan(e.target.value)}
                 placeholder={t('loan.purposePlaceholder')}
-                className="w-full border border-[#E2EBE7] rounded-2xl p-3.5 text-xs focus:outline-none focus:border-[#1A6B4A] bg-white leading-relaxed"
+                className="w-full border border-[var(--border-subtle)] rounded-xl p-3.5 text-xs focus:border-[var(--brand)] bg-[var(--bg-surface)] text-[var(--text-primary)] leading-relaxed"
                 required
               />
             </div>
 
             {/* Unggah Foto Lahan / Kolam */}
             <div>
-              <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1 px-1">
                 {t('loan.photoLabel')}
-              </label>
-              <div className="border-2 border-dashed border-[#E2EBE7] rounded-2xl p-4 text-center bg-white flex flex-col items-center gap-2">
-                <div className="w-12 h-12 rounded-xl bg-[#F4F7F5] flex items-center justify-center text-[#4A6358]">
-                  <Camera className="w-6 h-6 stroke-[1.8]" />
+              </p>
+              <div className="border-2 border-dashed border-[var(--border-subtle)] rounded-2xl p-4 text-center bg-[var(--bg-surface)] flex flex-col items-center gap-2">
+                <div className="w-12 h-12 rounded-xl bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-secondary)]">
+                  <Camera aria-hidden="true" className="w-6 h-6 stroke-[1.8]" />
                 </div>
-                <p className="text-xs font-semibold text-[#4A6358] flex items-center gap-1">
+                <p className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1">
                   {fotoLahan ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#1A6B4A] stroke-[2.5]" />
+                      <Check aria-hidden="true" className="w-3.5 h-3.5 text-[var(--brand-ink)] stroke-[2.5]" />
                       <span>{t('loan.photoAttached')}</span>
                     </>
                   ) : (
@@ -231,7 +235,7 @@ export default function AjukanPinjaman() {
                 <button
                   type="button"
                   onClick={() => setFotoLahan('foto_lahan_terverifikasi.jpg')}
-                  className="text-xs text-[#1A6B4A] font-bold underline"
+                  className="min-h-[40px] px-3 text-xs text-[var(--brand-ink)] font-bold underline"
                 >
                   {fotoLahan ? t('loan.changePhoto') : t('loan.pickPhoto')}
                 </button>
@@ -240,13 +244,14 @@ export default function AjukanPinjaman() {
 
             {/* Penjamin */}
             <div>
-              <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
+              <label htmlFor="loan-guarantor-select" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1 px-1">
                 {t('loan.guarantorLabel')}
               </label>
               <select
+                id="loan-guarantor-select"
                 value={penjamin}
                 onChange={e => setPenjamin(e.target.value)}
-                className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-xs bg-white text-[#111F1A] focus:outline-none focus:border-[#1A6B4A]"
+                className="w-full min-h-[46px] border border-[var(--border-subtle)] rounded-xl px-4 py-3 text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] focus:border-[var(--brand)]"
               >
                 <option value="Siti Rahayu (RT 05)">Siti Rahayu (RT 05)</option>
                 <option value="Ahmad Fauzi (RT 05)">Ahmad Fauzi (RT 05)</option>
@@ -256,14 +261,15 @@ export default function AjukanPinjaman() {
             </div>
 
             {/* Checkbox Persetujuan */}
-            <label className="flex items-start gap-2.5 px-1 cursor-pointer">
+            <label htmlFor="loan-agree-check" className="flex items-start gap-3 px-1 min-h-[44px] py-1">
               <input
+                id="loan-agree-check"
                 type="checkbox"
                 checked={setujuSyarat}
                 onChange={e => setSetujuSyarat(e.target.checked)}
-                className="mt-0.5 rounded accent-[#1A6B4A] w-4 h-4"
+                className="mt-0.5 rounded accent-[var(--brand)] w-5 h-5 flex-shrink-0"
               />
-              <span className="text-xs text-[#4A6358] leading-relaxed">
+              <span className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 {t('loan.agreeText')}
               </span>
             </label>
@@ -272,11 +278,11 @@ export default function AjukanPinjaman() {
               type="submit"
               variant="primary"
               full
+              size="lg"
               disabled={!setujuSyarat || !tujuan.trim()}
-              className="mt-2 flex items-center justify-center gap-2"
             >
-              <Send className="w-4 h-4 stroke-[2]" />
-              {t('loan.submitBtn')}
+              <Send aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <span>{t('loan.submitBtn')}</span>
             </Button>
           </form>
         )}

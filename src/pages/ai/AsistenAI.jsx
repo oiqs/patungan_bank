@@ -38,7 +38,7 @@ export default function AsistenAI() {
       sender: 'ai',
       text: '',
       time: '12:00',
-    }
+    },
   ])
 
   const chatEndRef = useRef(null)
@@ -96,8 +96,8 @@ export default function AsistenAI() {
             id: `ai-${Date.now()}`,
             sender: 'ai',
             text: isEn
-              ? `All of your mandatory dues have been **Paid**. Keep up your mutual aid consistency! ⭐`
-              : `Alhamdulillah! Seluruh tagihan iuran wajib Anda telah **Lunas**. Pertahankan kedisiplinan gotong royong ini ya! ⭐`,
+              ? 'All of your mandatory dues have been **Paid**.'
+              : 'Seluruh tagihan iuran wajib Anda telah **Lunas**.',
             time: justNow,
           }
         }
@@ -106,8 +106,8 @@ export default function AsistenAI() {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `Official Tarunesha RT 05 cash summary today:\n• **Net Cash Balance:** ${rp(kasSaldo)}\n• **Monthly Income:** +${rp(kasBulanIniMasuk)}\n• **Receipted Expenses:** -${rp(kasBulanIniKeluar)}\n\nFull financial reports are transparently accessible to all residents.`
-            : `Ringkasan kas resmi Tarunesha RT 05 per hari ini:\n• **Saldo Kas Bersih:** ${rp(kasSaldo)}\n• **Kas Masuk Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Kas Keluar Nota:** -${rp(kasBulanIniKeluar)}\n\nLaporan keuangan lengkap dapat diakses secara transparan oleh seluruh warga.`,
+            ? `Tarunesha RT 05 cash summary (demo ledger):\n• **Net Cash Balance:** ${rp(kasSaldo)}\n• **Monthly Income:** +${rp(kasBulanIniMasuk)}\n• **Receipted Expenses:** -${rp(kasBulanIniKeluar)}`
+            : `Ringkasan kas Tarunesha RT 05 (data demo):\n• **Saldo Kas Bersih:** ${rp(kasSaldo)}\n• **Kas Masuk Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Kas Keluar Nota:** -${rp(kasBulanIniKeluar)}`,
           action: {
             type: 'link',
             url: '/kas/laporan',
@@ -120,8 +120,8 @@ export default function AsistenAI() {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `Your reputation score is **${currentUser.skor}/100** (Limit: ${rp(currentUser.plafonTersedia)}).\n\nLoan simulation for Rp 1,500,000 over 6 months:\n• Mutual cash service fee: 1.5%/month\n• Estimated installment: **Rp 272,500 / month**.\nSimple application with no collateral—only a resident guarantor.`
-            : `Skor reputasi Anda adalah **${currentUser.skor}/100** (Plafon: ${rp(currentUser.plafonTersedia)}).\n\nSimulasi Pinjaman Modal Rp 1.500.000 tenor 6 bulan:\n• Bunga jasa gotong royong: 1.5%/bulan\n• Estimasi cicilan: **Rp 272.500 / bulan**.\nPengajuan mudah tanpa agunan sertifikat, cukup penjamin sesama warga Tarunesha.`,
+            ? `Your reputation score is **${currentUser.skor}/100** (Limit: ${rp(currentUser.plafonTersedia)}).\n\nLoan simulation for Rp 1,500,000 over 6 months:\n• Mutual cash service fee: 1.5%/month\n• Estimated installment: **Rp 272,500 / month**.`
+            : `Skor reputasi Anda adalah **${currentUser.skor}/100** (Plafon: ${rp(currentUser.plafonTersedia)}).\n\nSimulasi Pinjaman Modal Rp 1.500.000 tenor 6 bulan:\n• Bunga jasa gotong royong: 1.5%/bulan\n• Estimasi cicilan: **Rp 272.500 / bulan**.`,
           action: {
             type: 'link',
             url: '/layanan/ajukan-pinjaman',
@@ -134,8 +134,8 @@ export default function AsistenAI() {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `**${trText(arisan.judul)}** Info:\n• Period: ${trText(arisan.periode)}\n• Total Pool: **${rp(arisan.pot)}**\n• Previous winner: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}\n\nDigital draws can be run transparently live!`
-            : `Informasi **${arisan.judul}**:\n• Periode: ${arisan.periode}\n• Total Pot Terkumpul: **${rp(arisan.pot)}**\n• Pemenang sebelumnya: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}\n\nUndian transparan dapat dikocok langsung secara digital!`,
+            ? `**${trText(arisan.judul)}** Info:\n• Period: ${trText(arisan.periode)}\n• Total Pool: **${rp(arisan.pot)}**\n• Previous winner: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}`
+            : `Informasi **${arisan.judul}**:\n• Periode: ${arisan.periode}\n• Total Pot Terkumpul: **${rp(arisan.pot)}**\n• Pemenang sebelumnya: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}`,
           action: {
             type: 'link',
             url: '/layanan/arisan',
@@ -156,7 +156,7 @@ export default function AsistenAI() {
 
       setIsTyping(false)
       setMessages(prev => [...prev, aiReply])
-    }, 700)
+    }, 600)
   }
 
   const handleAction = (action) => {
@@ -173,7 +173,7 @@ export default function AsistenAI() {
               ? 'Bill payment successful! Your wallet balance was deducted and the dues are marked as Paid.'
               : 'Pembayaran tagihan berhasil! Saldo dompet Anda telah dipotong dan iuran tercatat lunas.',
             time: justNow,
-          }
+          },
         ])
       } else {
         setMessages(prev => [
@@ -185,7 +185,7 @@ export default function AsistenAI() {
               ? 'Insufficient wallet balance. Please top up your wallet first.'
               : 'Saldo dompet tidak mencukupi. Silakan lakukan Top-Up dompet terlebih dahulu.',
             time: justNow,
-          }
+          },
         ])
       }
     } else if (action.type === 'link') {
@@ -194,37 +194,44 @@ export default function AsistenAI() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Top Header */}
-      <div className="bg-white px-5 py-3.5 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10 shadow-sm">
-        <button onClick={() => navigate(-1)} className="text-[#1A6B4A] active:scale-95 transition-transform" title={t('common.back')}>
-          <ArrowLeft className="w-5 h-5 stroke-[2]" />
+      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label={t('common.back')}
+          title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+        >
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
         </button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-[#111F1A] font-extrabold text-base">{t('ai.headerTitle')}</h1>
-            <span className="text-[10px] font-bold bg-[#E6F4EE] text-[#1A6B4A] px-2 py-0.5 rounded-full">
+            <h1 className="text-[var(--text-primary)] font-extrabold text-base">{t('ai.headerTitle')}</h1>
+            <span className="text-[11px] font-bold bg-[var(--brand-soft)] text-[var(--brand-ink)] px-2 py-0.5 rounded-md">
               {t('ai.online')}
             </span>
           </div>
-          <p className="text-[11px] text-[#8FA89E]">{t('ai.headerSubPage')}</p>
+          <p className="text-[11px] text-[var(--text-muted)]">{t('ai.headerSubPage')}</p>
         </div>
-        <div className="w-9 h-9 rounded-2xl bg-[#FEF3DC] border border-[#F5A623]/30 flex items-center justify-center p-1 shadow-sm">
+        <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center p-1">
           <NailongAvatar className="w-7 h-7" animated />
         </div>
       </div>
 
       {/* Prompts Bar */}
-      <div className="bg-white px-4 py-2.5 border-b border-[#E2EBE7] flex gap-2 overflow-x-auto no-scrollbar">
+      <div className="bg-[var(--bg-surface)] px-4 py-2.5 border-b border-[var(--border-subtle)] flex gap-2 overflow-x-auto no-scrollbar">
         {quickPrompts.map((p, i) => {
           const Icon = p.icon
           return (
             <button
               key={i}
+              type="button"
               onClick={() => handleSend(p.query)}
-              className="px-3 py-1.5 rounded-full bg-[#EBF7F1] hover:bg-[#d8efe3] text-[#1A6B4A] text-xs font-bold whitespace-nowrap active:scale-95 transition-transform border border-[#1A6B4A]/15 flex items-center gap-1.5 flex-shrink-0"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-ink)] text-xs font-bold whitespace-nowrap active:scale-95 transition-colors border border-[var(--border-subtle)] flex items-center gap-1.5 flex-shrink-0"
             >
-              <Icon className="w-3.5 h-3.5 stroke-[2]" />
+              <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               {p.label}
             </button>
           )
@@ -241,48 +248,56 @@ export default function AsistenAI() {
               className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed shadow-sm ${
+                className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed ${
                   m.sender === 'user'
-                    ? 'bg-[#1A6B4A] text-white rounded-tr-none'
-                    : 'bg-white text-[#111F1A] border border-[#E2EBE7] rounded-tl-none'
+                    ? 'bg-[var(--brand)] text-white rounded-tr-sm'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-tl-sm'
                 }`}
               >
                 <div className="space-y-1">
                   {msgText.split('\n').map((line, li) => (
-                    <p key={li} dangerouslySetInnerHTML={{
-                      __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                    }} />
+                    <p
+                      key={li}
+                      dangerouslySetInnerHTML={{
+                        __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'),
+                      }}
+                    />
                   ))}
                 </div>
 
                 {m.action && (
-                  <div className="mt-3 pt-2.5 border-t border-[#E2EBE7]">
+                  <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
                     <Button
                       full
                       size="sm"
                       variant="primary"
-                      className="flex items-center justify-center gap-1.5"
                       onClick={() => handleAction(m.action)}
                     >
-                      <Zap className="w-3.5 h-3.5 stroke-[2.2]" /> {m.action.label}
+                      <Zap aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
+                      <span>{m.action.label}</span>
                     </Button>
                   </div>
                 )}
               </div>
-              <span className="text-[10px] text-[#8FA89E] mt-1 px-1">{m.time}</span>
+              <span className="text-[11px] text-[var(--text-muted)] mt-1 px-1">{m.time}</span>
             </div>
           )
         })}
 
         {isTyping && (
-          <div className="flex items-center gap-2 text-xs text-[#8FA89E] bg-white border border-[#E2EBE7] px-3.5 py-2 rounded-2xl rounded-tl-none w-36 shadow-sm">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 text-xs text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3.5 py-2.5 rounded-2xl rounded-tl-sm w-fit"
+          >
             <NailongAvatar className="w-4 h-4" animated />
-            <span className="font-bold text-[#1A6B4A]">patuAI</span>
-            <span className="flex gap-1 items-center">
-              <span className="w-1.5 h-1.5 bg-[#1A6B4A] rounded-full animate-bounce" />
-              <span className="w-1.5 h-1.5 bg-[#1A6B4A] rounded-full animate-bounce [animation-delay:0.2s]" />
-              <span className="w-1.5 h-1.5 bg-[#1A6B4A] rounded-full animate-bounce [animation-delay:0.4s]" />
+            <span className="font-bold text-[var(--brand-ink)]">patuAI</span>
+            <span className="flex gap-1 items-center" aria-hidden="true">
+              <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce" />
+              <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce [animation-delay:0.2s]" />
+              <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce [animation-delay:0.4s]" />
             </span>
+            <span className="sr-only">{isEn ? 'typing...' : 'menulis...'}</span>
           </div>
         )}
 
@@ -290,7 +305,7 @@ export default function AsistenAI() {
       </div>
 
       {/* Input Form */}
-      <div className="fixed bottom-0 inset-x-0 max-w-md mx-auto p-3 bg-white border-t border-[#E2EBE7] z-20">
+      <div className="fixed bottom-0 inset-x-0 max-w-md mx-auto p-3 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] z-20">
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -298,29 +313,35 @@ export default function AsistenAI() {
           }}
           className="flex items-center gap-2"
         >
-          <div className="flex-1 bg-[#F4F7F5] border border-[#E2EBE7] rounded-2xl px-3.5 py-2 flex items-center gap-2 focus-within:border-[#1A6B4A]">
+          <div className="flex-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-1.5 flex items-center gap-2 focus-within:border-[var(--brand)]">
+            <label htmlFor="ai-page-input" className="sr-only">
+              {t('ai.inputPlaceholder')}
+            </label>
             <input
+              id="ai-page-input"
               type="text"
               placeholder={t('ai.inputPlaceholder')}
               value={inputPesan}
               onChange={e => setInputPesan(e.target.value)}
-              className="w-full bg-transparent text-xs text-[#111F1A] focus:outline-none placeholder-[#8FA89E]"
+              className="w-full min-h-[36px] bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)]"
             />
             <button
               type="button"
               onClick={() => handleSend(t('ai.prompt1Query'))}
+              aria-label={t('ai.voiceTitle')}
               title={t('ai.voiceTitle')}
-              className="text-[#8FA89E] hover:text-[#1A6B4A] p-1 active:scale-90 transition-colors"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--brand-ink)] active:scale-95 transition-colors"
             >
-              <Mic className="w-4 h-4 stroke-[2]" />
+              <Mic aria-hidden="true" className="w-4 h-4 stroke-[2]" />
             </button>
           </div>
           <button
             type="submit"
             disabled={!inputPesan.trim()}
-            className="w-10 h-10 rounded-2xl bg-[#1A6B4A] disabled:opacity-40 text-white flex items-center justify-center active:scale-90 transition-transform shadow-md"
+            aria-label="Kirim pesan"
+            className="w-11 h-11 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-45 text-white flex items-center justify-center active:scale-95 transition-colors flex-shrink-0"
           >
-            <Send className="w-4 h-4 stroke-[2]" />
+            <Send aria-hidden="true" className="w-4 h-4 stroke-[2]" />
           </button>
         </form>
       </div>

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import Card from '../components/Card'
 import Button from '../components/Button'
+import Modal from '../components/Modal'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
 
@@ -37,7 +38,7 @@ export default function Profil() {
   const [telpEdit, setTelpEdit] = useState(currentUser.telepon)
 
   const unreadCount = notifikasi.filter(n => !n.dibaca).length
-  const lunasCount = tagihanIuran.filter(t => t.status === 'lunas').length
+  const lunasCount = tagihanIuran.filter(item => item.status === 'lunas').length
 
   const handleSimpanEdit = (e) => {
     e.preventDefault()
@@ -49,24 +50,28 @@ export default function Profil() {
     <div className="w-full">
 
       {/* ── HEADER ── */}
-      <div className="bg-[#F4F7F5] pt-12 pb-3 px-5 flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">{t('profil.title')}</h1>
+      <div className="bg-[var(--bg-canvas)] pt-12 pb-3 px-5 flex items-center justify-between">
+        <h1 className="text-xl font-extrabold text-[var(--text-primary)] tracking-tight">{t('profil.title')}</h1>
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => navigate('/profil/pengaturan')}
-            className="w-9 h-9 rounded-full bg-white border border-[#E2EBE7] flex items-center justify-center text-[#111F1A] active:scale-90 transition-transform shadow-xs"
+            className="w-9 h-9 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-transform shadow-xs"
             title={t('profil.settings')}
+            aria-label={t('profil.settings')}
           >
-            <Settings className="w-4 h-4 stroke-[2]" />
+            <Settings aria-hidden="true" className="w-4 h-4 stroke-[2]" />
           </button>
           <button
+            type="button"
             onClick={() => navigate('/notifikasi')}
-            className="relative w-9 h-9 rounded-full bg-white border border-[#E2EBE7] flex items-center justify-center text-[#111F1A] active:scale-90 transition-transform shadow-xs"
+            className="relative w-9 h-9 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-transform shadow-xs"
             title={t('beranda.notifications')}
+            aria-label={t('beranda.notifications')}
           >
-            <Bell className="w-4 h-4 stroke-[2]" />
+            <Bell aria-hidden="true" className="w-4 h-4 stroke-[2]" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[#E84040] rounded-full border-2 border-white" />
+              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-[var(--danger)] rounded-full border-2 border-[var(--bg-surface)]" />
             )}
           </button>
         </div>
@@ -77,204 +82,220 @@ export default function Profil() {
         {/* ── PROFILE CARD ── */}
         <Card className="p-5">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#1A6B4A] to-[#4DB87F] flex items-center justify-center shadow-[0_4px_12px_rgba(26,107,74,0.3)] flex-shrink-0 text-white">
-              <User className="w-8 h-8 stroke-[2]" />
+            <div className="w-16 h-16 rounded-2xl bg-[var(--brand)] flex items-center justify-center flex-shrink-0 text-white">
+              <User aria-hidden="true" className="w-8 h-8 stroke-[2]" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-lg font-extrabold text-[#111F1A] tracking-tight truncate">{currentUser.nama}</p>
-              <p className="text-xs text-[#8FA89E] mt-0.5">{currentUser.telepon}</p>
+              <p className="text-lg font-extrabold text-[var(--text-primary)] tracking-tight truncate">{currentUser.nama}</p>
+              <p className="font-num text-xs text-[var(--text-muted)] mt-0.5">{currentUser.telepon}</p>
               <div className="flex items-center gap-2 mt-2">
-                <span className="inline-flex items-center gap-1 bg-[#E6F4EE] text-[#1A6B4A] text-[11px] font-bold px-2.5 py-1 rounded-full">
-                  <Check className="w-3 h-3 stroke-[2.5]" /> {trRole(currentUser.peran)} · RT 05
+                <span className="inline-flex items-center gap-1 bg-[var(--brand-soft)] text-[var(--brand-ink)] text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                  <Check aria-hidden="true" className="w-3 h-3 stroke-[2.5]" /> {trRole(currentUser.peran)} · RT 05
                 </span>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => {
                 setNamaEdit(currentUser.nama)
                 setTelpEdit(currentUser.telepon)
                 setModalEdit(true)
               }}
-              className="w-8 h-8 rounded-lg bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#4A6358] flex-shrink-0 active:scale-90 transition-colors"
+              className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] flex-shrink-0 active:scale-95 transition-colors"
               title={t('profil.editProfile')}
+              aria-label={t('profil.editProfile')}
             >
-              <Pencil className="w-3.5 h-3.5 stroke-[2]" />
+              <Pencil aria-hidden="true" className="w-4 h-4 stroke-[2]" />
             </button>
           </div>
         </Card>
 
         {/* ── STATS STRIP ── */}
-        <div className="grid grid-cols-3 divide-x divide-[#E2EBE7] bg-white border border-[#E2EBE7] rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
-          <div
+        <div className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl overflow-hidden shadow-[var(--shadow-card)]">
+          <button
+            type="button"
             onClick={() => navigate('/profil/skor')}
-            className="flex flex-col items-center py-4 cursor-pointer hover:bg-[#F9FAF9]"
+            className="flex flex-col items-center py-4 hover:bg-[var(--bg-surface-hover)] transition-colors"
           >
-            <p className="text-xl font-extrabold text-[#111F1A]">{currentUser.skor}</p>
-            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">{t('profil.myScore')}</p>
-          </div>
-          <div
+            <p className="font-num text-xl font-extrabold text-[var(--text-primary)]">{currentUser.skor}</p>
+            <p className="text-[11px] text-[var(--text-muted)] font-semibold mt-0.5">{t('profil.myScore')}</p>
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('/kas')}
-            className="flex flex-col items-center py-4 cursor-pointer hover:bg-[#F9FAF9]"
+            className="flex flex-col items-center py-4 hover:bg-[var(--bg-surface-hover)] transition-colors"
           >
-            <p className="text-xl font-extrabold text-[#111F1A]">{lunasCount}/{tagihanIuran.length}</p>
-            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">{t('profil.paidDues')}</p>
-          </div>
-          <div
+            <p className="font-num text-xl font-extrabold text-[var(--text-primary)]">{lunasCount}/{tagihanIuran.length}</p>
+            <p className="text-[11px] text-[var(--text-muted)] font-semibold mt-0.5">{t('profil.paidDues')}</p>
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('/layanan')}
-            className="flex flex-col items-center py-4 cursor-pointer hover:bg-[#F9FAF9]"
+            className="flex flex-col items-center py-4 hover:bg-[var(--bg-surface-hover)] transition-colors"
           >
-            <p className="text-xl font-extrabold text-[#111F1A]">{pinjamanList.length}</p>
-            <p className="text-[10px] text-[#8FA89E] font-semibold mt-0.5">{t('profil.loans')}</p>
-          </div>
+            <p className="font-num text-xl font-extrabold text-[var(--text-primary)]">{pinjamanList.length}</p>
+            <p className="text-[11px] text-[var(--text-muted)] font-semibold mt-0.5">{t('profil.loans')}</p>
+          </button>
         </div>
 
         {/* ── MENU SECTIONS ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('profil.accountSecurity')}
           </p>
-          <Card className="divide-y divide-[#F4F7F5]">
+          <Card className="divide-y divide-[var(--border-subtle)] overflow-hidden">
             <button
-              onClick={() => setModalEdit(true)}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              type="button"
+              onClick={() => {
+                setNamaEdit(currentUser.nama)
+                setTelpEdit(currentUser.telepon)
+                setModalEdit(true)
+              }}
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#E6F4EE] text-[#1A6B4A] rounded-xl flex items-center justify-center flex-shrink-0">
-                <User className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <User aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.personalData')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{trText(currentUser.alamat)}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('profil.personalData')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{trText(currentUser.alamat)}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
             <button
+              type="button"
               onClick={() => navigate('/profil/keamanan')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#E8EEF9] text-[#2B6CB0] rounded-xl flex items-center justify-center flex-shrink-0">
-                <ShieldCheck className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.accountSecurityItem')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.accountSecuritySub')}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('profil.accountSecurityItem')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.accountSecuritySub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
-            {/* Akses Pengurus */}
             <button
+              type="button"
               onClick={() => navigate('/pengurus')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors bg-[#E6F4EE]/30"
+              className="w-full flex items-center gap-3 p-4 text-left bg-[var(--brand-soft)]/60 hover:bg-[var(--brand-soft)] transition-colors"
             >
-              <div className="w-9 h-9 bg-gradient-to-br from-[#0D4A33] to-[#1A6B4A] text-[#F5A623] rounded-xl flex items-center justify-center flex-shrink-0">
-                <ShieldCheck className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--hero-start)] text-[#F4BC52] rounded-xl flex items-center justify-center flex-shrink-0">
+                <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-[#111F1A]">{t('profil.adminAccess')}</p>
-                  <span className="text-[10px] bg-[#F5A623] text-[#111F1A] font-extrabold px-1.5 py-0.5 rounded-full">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{t('profil.adminAccess')}</p>
+                  <span className="text-[10px] bg-[var(--accent)] text-[var(--accent-on)] font-extrabold px-2 py-0.5 rounded-md">
                     {trRole(currentUser?.peran || 'Pengurus')}
                   </span>
                 </div>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.adminAccessSub')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.adminAccessSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#1A6B4A] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
             </button>
 
             <button
+              type="button"
               onClick={() => navigate('/notifikasi')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#FEF3DC] text-[#B7791F] rounded-xl flex items-center justify-center flex-shrink-0">
-                <Bell className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--accent-soft)] text-[var(--accent-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <Bell aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.notifTitle')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.notifSub')}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('profil.notifTitle')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.notifSub')}</p>
               </div>
               {unreadCount > 0 && (
-                <span className="bg-[#E84040] text-white text-[10px] font-bold px-2 py-0.5 rounded-full mr-1">
+                <span className="font-num bg-[var(--danger)] text-white text-[11px] font-bold px-2 py-0.5 rounded-md mr-1">
                   {unreadCount}
                 </span>
               )}
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
             <button
+              type="button"
               onClick={() => navigate('/profil/pengaturan')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#E6F4EE] text-[#1A6B4A] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
                 {theme === 'dark' ? (
-                  <Moon className="w-4 h-4 stroke-[2]" />
+                  <Moon aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 ) : (
-                  <Sun className="w-4 h-4 stroke-[2]" />
+                  <Sun aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.settings')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('profil.settings')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
                   {t('profil.settingsSub', {
                     theme: theme === 'dark' ? t('common.darkMode') : t('common.lightMode'),
                     lang: lang === 'en' ? 'English' : 'Indonesia',
                   })}
                 </p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
           </Card>
         </div>
 
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('profil.helpInfo')}
           </p>
-          <Card className="divide-y divide-[#F4F7F5]">
+          <Card className="divide-y divide-[var(--border-subtle)] overflow-hidden">
             <button
+              type="button"
               onClick={() => navigate('/profil/skor')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#E6F4EE] text-[#1A6B4A] rounded-xl flex items-center justify-center flex-shrink-0">
-                <Award className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <Award aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.eligibilityScore')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.eligibilityScoreSub')}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('profil.eligibilityScore')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.eligibilityScoreSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
             <button
+              type="button"
               onClick={() => navigate('/profil/bantuan')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#EEE8F9] text-[#7C3AED] rounded-xl flex items-center justify-center flex-shrink-0">
-                <HelpCircle className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <HelpCircle aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('profil.helpContact')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.helpContactSub')}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('profil.helpContact')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.helpContactSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 if (confirm(t('profil.logoutConfirm'))) {
                   navigate('/login')
                 }
               }}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#FAEAEA] rounded-xl flex items-center justify-center flex-shrink-0 text-[#E84040]">
-                <LogOut className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--danger-soft)] rounded-xl flex items-center justify-center flex-shrink-0 text-[var(--danger-ink)]">
+                <LogOut aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#E84040]">{t('profil.logout')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('profil.logoutSub')}</p>
+                <p className="text-sm font-semibold text-[var(--danger-ink)]">{t('profil.logout')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.logoutSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#E84040] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--danger-ink)] stroke-[2]" />
             </button>
           </Card>
         </div>
@@ -282,73 +303,84 @@ export default function Profil() {
         {/* Tombol Reset Data Demo */}
         <div className="pt-2 text-center">
           <button
+            type="button"
             onClick={() => {
               if (confirm(t('profil.resetConfirm'))) {
                 resetStateKeAwal()
               }
             }}
-            className="text-xs text-[#8FA89E] hover:text-[#1A6B4A] underline active:text-[#111F1A] transition-colors"
+            className="min-h-[44px] px-3 text-xs text-[var(--text-muted)] hover:text-[var(--brand-ink)] underline transition-colors"
           >
             {t('profil.resetDemo')}
           </button>
         </div>
 
         {/* Disclaimer */}
-        <p className="text-center text-[10px] text-[#8FA89E] leading-relaxed pb-4 px-4">
+        <p className="text-center text-[11px] text-[var(--text-muted)] leading-relaxed pb-4 px-4">
           {t('profil.disclaimer')}
         </p>
 
       </div>
 
       {/* MODAL EDIT DATA DIRI */}
-      {modalEdit && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-[#111F1A]">{t('profil.editModalTitle')}</h3>
-              <button
-                onClick={() => setModalEdit(false)}
-                className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors"
-              >
-                <X className="w-4 h-4 stroke-[2]" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSimpanEdit} className="space-y-3">
-              <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('auth.fullName')}</label>
-                <input
-                  type="text"
-                  value={namaEdit}
-                  onChange={e => setNamaEdit(e.target.value)}
-                  className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">{t('profil.phoneNumber')}</label>
-                <input
-                  type="text"
-                  value={telpEdit}
-                  onChange={e => setTelpEdit(e.target.value)}
-                  className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A]"
-                  required
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <Button type="button" variant="outline" full onClick={() => setModalEdit(false)}>
-                  {t('common.cancel')}
-                </Button>
-                <Button type="submit" variant="primary" full>
-                  {t('profil.saveChanges')}
-                </Button>
-              </div>
-            </form>
-          </div>
+      <Modal
+        isOpen={modalEdit}
+        onClose={() => setModalEdit(false)}
+        labelledBy="modal-edit-profil-title"
+      >
+        <div className="flex items-center justify-between">
+          <h3 id="modal-edit-profil-title" className="font-bold text-base text-[var(--text-primary)]">
+            {t('profil.editModalTitle')}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setModalEdit(false)}
+            aria-label={t('common.close')}
+            className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleSimpanEdit} className="space-y-3">
+          <div>
+            <label htmlFor="profil-edit-nama" className="text-xs text-[var(--text-secondary)] font-semibold block mb-1">
+              {t('auth.fullName')}
+            </label>
+            <input
+              id="profil-edit-nama"
+              type="text"
+              value={namaEdit}
+              onChange={e => setNamaEdit(e.target.value)}
+              className="w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)]"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="profil-edit-telp" className="text-xs text-[var(--text-secondary)] font-semibold block mb-1">
+              {t('profil.phoneNumber')}
+            </label>
+            <input
+              id="profil-edit-telp"
+              type="text"
+              value={telpEdit}
+              onChange={e => setTelpEdit(e.target.value)}
+              className="font-num w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)]"
+              required
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <Button type="button" variant="outline" full onClick={() => setModalEdit(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" variant="primary" full>
+              {t('profil.saveChanges')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

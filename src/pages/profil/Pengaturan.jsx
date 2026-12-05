@@ -32,23 +32,25 @@ export default function Pengaturan() {
   const isDark = theme === 'dark'
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Header */}
-      <div className="bg-white px-5 py-4 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10">
+      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="p-1 -ml-1 text-[#1A6B4A] active:scale-95 transition-transform"
+          aria-label={t('common.back')}
           title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('settings.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('settings.title')}</h1>
       </div>
 
       <div className="p-4 space-y-5">
         {/* ── TAMPILAN APLIKASI ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('settings.appearance')}
           </p>
           <Card className="p-4 space-y-4">
@@ -57,32 +59,32 @@ export default function Pengaturan() {
               <button
                 type="button"
                 onClick={() => setTheme('light')}
-                className={`p-3 rounded-2xl border-2 text-left transition-all active:scale-[0.98] ${
+                aria-pressed={!isDark}
+                className={`p-3 rounded-2xl border-2 text-left transition-colors active:scale-[0.98] ${
                   !isDark
-                    ? 'border-[#1A6B4A] bg-[#E6F4EE]/50'
-                    : 'border-[#E2EBE7] hover:border-[#8FA89E]'
+                    ? 'border-[var(--brand-ink)] bg-[var(--brand-soft)]'
+                    : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)]'
                 }`}
               >
-                {/* Mini Preview Terang (tetap terang di semua mode) */}
                 <div
                   className="w-full h-16 rounded-xl p-2 mb-2.5 border flex flex-col justify-between"
-                  style={{ backgroundColor: '#F4F7F5', borderColor: '#E2EBE7' }}
+                  style={{ backgroundColor: '#F6F4EF', borderColor: '#DDD8CC' }}
                 >
-                  <div className="h-2.5 w-12 rounded" style={{ backgroundColor: '#1A6B4A' }} />
+                  <div className="h-2.5 w-12 rounded" style={{ backgroundColor: '#165B40' }} />
                   <div className="space-y-1">
                     <div className="h-2 w-full rounded" style={{ backgroundColor: '#FFFFFF' }} />
-                    <div className="h-2 w-2/3 rounded" style={{ backgroundColor: '#D5E2DC' }} />
+                    <div className="h-2 w-2/3 rounded" style={{ backgroundColor: '#DDD8CC' }} />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sun className="w-4 h-4 text-[#F5A623] stroke-[2]" />
-                    <span className="text-xs font-bold text-[#111F1A]">{t('settings.light')}</span>
+                    <Sun aria-hidden="true" className="w-4 h-4 text-[var(--accent-ink)] stroke-[2]" />
+                    <span className="text-xs font-bold text-[var(--text-primary)]">{t('settings.light')}</span>
                   </div>
                   {!isDark && (
-                    <span className="w-4 h-4 rounded-full bg-[#1A6B4A] text-white flex items-center justify-center">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    <span className="w-4 h-4 rounded-full bg-[var(--brand)] text-white flex items-center justify-center">
+                      <Check aria-hidden="true" className="w-2.5 h-2.5 stroke-[3]" />
                     </span>
                   )}
                 </div>
@@ -92,32 +94,32 @@ export default function Pengaturan() {
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
-                className={`p-3 rounded-2xl border-2 text-left transition-all active:scale-[0.98] ${
+                aria-pressed={isDark}
+                className={`p-3 rounded-2xl border-2 text-left transition-colors active:scale-[0.98] ${
                   isDark
-                    ? 'border-[#4DB87F] bg-[#E6F4EE]/50'
-                    : 'border-[#E2EBE7] hover:border-[#8FA89E]'
+                    ? 'border-[var(--brand-ink)] bg-[var(--brand-soft)]'
+                    : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)]'
                 }`}
               >
-                {/* Mini Preview Gelap (tetap gelap di semua mode) */}
                 <div
                   className="w-full h-16 rounded-xl p-2 mb-2.5 border flex flex-col justify-between"
-                  style={{ backgroundColor: '#0D1512', borderColor: '#23352E' }}
+                  style={{ backgroundColor: '#0E1612', borderColor: '#2A4036' }}
                 >
-                  <div className="h-2.5 w-12 rounded" style={{ backgroundColor: '#4DB87F' }} />
+                  <div className="h-2.5 w-12 rounded" style={{ backgroundColor: '#66D49B' }} />
                   <div className="space-y-1">
-                    <div className="h-2 w-full rounded" style={{ backgroundColor: '#14211C' }} />
-                    <div className="h-2 w-2/3 rounded" style={{ backgroundColor: '#23352E' }} />
+                    <div className="h-2 w-full rounded" style={{ backgroundColor: '#15221C' }} />
+                    <div className="h-2 w-2/3 rounded" style={{ backgroundColor: '#2A4036' }} />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Moon className="w-4 h-4 text-[#1A6B4A] stroke-[2]" />
-                    <span className="text-xs font-bold text-[#111F1A]">{t('settings.dark')}</span>
+                    <Moon aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
+                    <span className="text-xs font-bold text-[var(--text-primary)]">{t('settings.dark')}</span>
                   </div>
                   {isDark && (
-                    <span className="w-4 h-4 rounded-full bg-[#1A6B4A] text-white flex items-center justify-center">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    <span className="w-4 h-4 rounded-full bg-[var(--brand)] text-white flex items-center justify-center">
+                      <Check aria-hidden="true" className="w-2.5 h-2.5 stroke-[3]" />
                     </span>
                   )}
                 </div>
@@ -125,23 +127,25 @@ export default function Pengaturan() {
             </div>
 
             {/* Toggle Cepat Mode Gelap */}
-            <div className="pt-3 border-t border-[#F4F7F5] flex items-center justify-between gap-3">
+            <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-[#111F1A]">{t('settings.darkMode')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.darkMode')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
                   {isDark ? t('settings.darkModeActiveDesc') : t('settings.darkModeInactiveDesc')}
                 </p>
               </div>
               <button
                 type="button"
+                role="switch"
+                aria-checked={isDark}
                 onClick={toggleTheme}
                 aria-label={t('settings.darkMode')}
                 className={`w-12 h-7 rounded-full p-1 transition-colors flex-shrink-0 ${
-                  isDark ? 'bg-[#1A6B4A]' : 'bg-[#C0CCC8]'
+                  isDark ? 'bg-[var(--brand)]' : 'bg-[var(--border-strong)]'
                 }`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
+                  className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${
                     isDark ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -152,53 +156,53 @@ export default function Pengaturan() {
 
         {/* ── BAHASA / LANGUAGE ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('settings.languageSection')}
           </p>
-          <Card className="divide-y divide-[#F4F7F5]">
+          <Card className="divide-y divide-[var(--border-subtle)] overflow-hidden">
             <button
               type="button"
               onClick={() => setLanguage('id')}
-              className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#E6F4EE] text-[#1A6B4A] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                   ID
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111F1A]">{t('settings.langId')}</p>
-                  <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.langIdSub')}</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.langId')}</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.langIdSub')}</p>
                 </div>
               </div>
               {lang === 'id' ? (
-                <span className="w-5 h-5 rounded-full bg-[#1A6B4A] text-white flex items-center justify-center flex-shrink-0">
-                  <Check className="w-3 h-3 stroke-[3]" />
+                <span className="w-5 h-5 rounded-full bg-[var(--brand)] text-white flex items-center justify-center flex-shrink-0">
+                  <Check aria-hidden="true" className="w-3 h-3 stroke-[3]" />
                 </span>
               ) : (
-                <span className="w-5 h-5 rounded-full border border-[#C0CCC8] flex-shrink-0" />
+                <span className="w-5 h-5 rounded-full border border-[var(--border-strong)] flex-shrink-0" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#E8EEF9] text-[#2B6CB0] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--bg-subtle)] text-[var(--text-primary)] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                   EN
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111F1A]">{t('settings.langEn')}</p>
-                  <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.langEnSub')}</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.langEn')}</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.langEnSub')}</p>
                 </div>
               </div>
               {lang === 'en' ? (
-                <span className="w-5 h-5 rounded-full bg-[#1A6B4A] text-white flex items-center justify-center flex-shrink-0">
-                  <Check className="w-3 h-3 stroke-[3]" />
+                <span className="w-5 h-5 rounded-full bg-[var(--brand)] text-white flex items-center justify-center flex-shrink-0">
+                  <Check aria-hidden="true" className="w-3 h-3 stroke-[3]" />
                 </span>
               ) : (
-                <span className="w-5 h-5 rounded-full border border-[#C0CCC8] flex-shrink-0" />
+                <span className="w-5 h-5 rounded-full border border-[var(--border-strong)] flex-shrink-0" />
               )}
             </button>
           </Card>
@@ -206,30 +210,32 @@ export default function Pengaturan() {
 
         {/* ── PREFERENSI NOTIFIKASI ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('settings.notifPrefs')}
           </p>
-          <Card className="divide-y divide-[#F4F7F5]">
+          <Card className="divide-y divide-[var(--border-subtle)] overflow-hidden">
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#FEF3DC] text-[#B7791F] flex items-center justify-center flex-shrink-0">
-                  <Bell className="w-4 h-4 stroke-[2]" />
+                <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-ink)] flex items-center justify-center flex-shrink-0">
+                  <Bell aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111F1A]">{t('settings.duesReminder')}</p>
-                  <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.duesReminderSub')}</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.duesReminder')}</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.duesReminderSub')}</p>
                 </div>
               </div>
               <button
                 type="button"
+                role="switch"
+                aria-checked={pengingatIuranAktif}
                 onClick={togglePengingatIuran}
                 aria-label={t('settings.duesReminder')}
                 className={`w-12 h-7 rounded-full p-1 transition-colors flex-shrink-0 ${
-                  pengingatIuranAktif ? 'bg-[#1A6B4A]' : 'bg-[#C0CCC8]'
+                  pengingatIuranAktif ? 'bg-[var(--brand)]' : 'bg-[var(--border-strong)]'
                 }`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
+                  className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${
                     pengingatIuranAktif ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -238,24 +244,26 @@ export default function Pengaturan() {
 
             <div className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#E6F4EE] text-[#1A6B4A] flex items-center justify-center flex-shrink-0">
-                  <Calendar className="w-4 h-4 stroke-[2]" />
+                <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
+                  <Calendar aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111F1A]">{t('settings.activityNews')}</p>
-                  <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.activityNewsSub')}</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.activityNews')}</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.activityNewsSub')}</p>
                 </div>
               </div>
               <button
                 type="button"
+                role="switch"
+                aria-checked={notifikasiKegiatanAktif}
                 onClick={toggleNotifikasiKegiatan}
                 aria-label={t('settings.activityNews')}
                 className={`w-12 h-7 rounded-full p-1 transition-colors flex-shrink-0 ${
-                  notifikasiKegiatanAktif ? 'bg-[#1A6B4A]' : 'bg-[#C0CCC8]'
+                  notifikasiKegiatanAktif ? 'bg-[var(--brand)]' : 'bg-[var(--border-strong)]'
                 }`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
+                  className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${
                     notifikasiKegiatanAktif ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -266,38 +274,38 @@ export default function Pengaturan() {
 
         {/* ── KEAMANAN & BANTUAN ── */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('settings.others')}
           </p>
-          <Card className="divide-y divide-[#F4F7F5]">
+          <Card className="divide-y divide-[var(--border-subtle)] overflow-hidden">
             <button
               type="button"
               onClick={() => navigate('/profil/keamanan')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#E8EEF9] text-[#2B6CB0] rounded-xl flex items-center justify-center flex-shrink-0">
-                <ShieldCheck className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('settings.securityPin')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.securityPinSub')}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.securityPin')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.securityPinSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/profil/bantuan')}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#EEE8F9] text-[#7C3AED] rounded-xl flex items-center justify-center flex-shrink-0">
-                <HelpCircle className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <HelpCircle aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#111F1A]">{t('settings.helpAbout')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.helpAboutSub')}</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.helpAbout')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.helpAboutSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#C0CCC8] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
             <button
@@ -307,16 +315,16 @@ export default function Pengaturan() {
                   resetStateKeAwal()
                 }
               }}
-              className="w-full flex items-center gap-3 p-4 text-left active:bg-[#F4F7F5] transition-colors"
+              className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[#FAEAEA] text-[#E84040] rounded-xl flex items-center justify-center flex-shrink-0">
-                <RotateCcw className="w-4 h-4 stroke-[2]" />
+              <div className="w-9 h-9 bg-[var(--danger-soft)] text-[var(--danger-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <RotateCcw aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#E84040]">{t('settings.resetData')}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5">{t('settings.resetDataSub')}</p>
+                <p className="text-sm font-semibold text-[var(--danger-ink)]">{t('settings.resetData')}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('settings.resetDataSub')}</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#E84040] stroke-[2]" />
+              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--danger-ink)] stroke-[2]" />
             </button>
           </Card>
         </div>

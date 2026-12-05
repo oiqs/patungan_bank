@@ -37,16 +37,24 @@ export default function AIAssistantModal({ isOpen, onClose }) {
       sender: 'ai',
       text: '',
       time: '',
-    }
+    },
   ])
 
   const chatEndRef = useRef(null)
 
   useEffect(() => {
-    if (isOpen) {
-      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }
+    if (!isOpen) return
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isOpen, isTyping])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
@@ -99,8 +107,8 @@ export default function AIAssistantModal({ isOpen, onClose }) {
             id: `ai-${Date.now()}`,
             sender: 'ai',
             text: isEn
-              ? `Great news! All of your mandatory dues are currently **Paid** (100% on track). Keep up your great reputation score! ⭐`
-              : `Kabar baik! Seluruh tagihan iuran wajib Anda hingga saat ini sudah **Lunas** (100% disiplin). Pertahankan skor reputasi Anda ya! ⭐`,
+              ? 'All of your mandatory dues are currently **Paid** (100% on track).'
+              : 'Seluruh tagihan iuran wajib Anda hingga saat ini sudah **Lunas** (100% disiplin).',
             time: justNow,
           }
         }
@@ -109,8 +117,8 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `Real-time Tarunesha RT 05 treasury summary:\n• **Total Cash Balance:** ${rp(kasSaldo)}\n• **Monthly Income:** +${rp(kasBulanIniMasuk)}\n• **Receipted Expenses:** -${rp(kasBulanIniKeluar)}\n\nThis report is transparent and monitored by all residents.`
-            : `Berikut ringkasan kas Tarunesha RT 05 real-time:\n• **Total Saldo Kas:** ${rp(kasSaldo)}\n• **Pemasukan Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Pengeluaran Nota:** -${rp(kasBulanIniKeluar)}\n\nLaporan ini bersifat transparan dan diawasi bersama seluruh warga.`,
+            ? `Tarunesha RT 05 treasury summary (demo ledger):\n• **Total Cash Balance:** ${rp(kasSaldo)}\n• **Monthly Income:** +${rp(kasBulanIniMasuk)}\n• **Receipted Expenses:** -${rp(kasBulanIniKeluar)}`
+            : `Berikut ringkasan kas Tarunesha RT 05 (data demo):\n• **Total Saldo Kas:** ${rp(kasSaldo)}\n• **Pemasukan Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Pengeluaran Nota:** -${rp(kasBulanIniKeluar)}`,
           action: {
             type: 'link',
             url: '/kas/laporan',
@@ -123,8 +131,8 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `Your reputation score is **${currentUser.skor}/100** with a financing limit up to **${rp(currentUser.plafonTersedia)}**.\n\nExample simulation for Rp 1,000,000 capital (6-month tenor):\n• Principal + mutual fee (1.5%/mo): **Rp 181,600 / month**.\nYou can apply online by attaching a photo of your business/farm.`
-            : `Skor reputasi Anda adalah **${currentUser.skor}/100** dengan plafon pembiayaan hingga **${rp(currentUser.plafonTersedia)}**.\n\nContoh simulasi modal tani Rp 1.000.000 (tenor 6 bulan):\n• Cicilan pokok + jasa gotong royong (1.5%/bln): **Rp 181.600 / bulan**.\nPengajuan bisa diajukan langsung secara online dengan melampirkan foto lahan.`,
+            ? `Your reputation score is **${currentUser.skor}/100** with a financing limit up to **${rp(currentUser.plafonTersedia)}**.\n\nExample simulation for Rp 1,000,000 capital (6-month tenor):\n• Principal + mutual fee (1.5%/mo): **Rp 181,600 / month**.`
+            : `Skor reputasi Anda adalah **${currentUser.skor}/100** dengan plafon pembiayaan hingga **${rp(currentUser.plafonTersedia)}**.\n\nContoh simulasi modal tani Rp 1.000.000 (tenor 6 bulan):\n• Cicilan pokok + jasa gotong royong (1.5%/bln): **Rp 181.600 / bulan**.`,
           action: {
             type: 'link',
             url: '/layanan/ajukan-pinjaman',
@@ -138,8 +146,8 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `**${trText(arisan.judul)} (${trText(arisan.periode)})**:\n• Current pool: **${rp(arisan.pot)}**\n• Payment status: ${lunasCount} of ${arisan.peserta.length} participants have paid.\nThe draw is ready to be run at the RT 05 meeting!`
-            : `**${arisan.judul} (${arisan.periode})**:\n• Total pot saat ini: **${rp(arisan.pot)}**\n• Status setoran: ${lunasCount} dari ${arisan.peserta.length} peserta sudah menyetor.\nUndian putaran ini siap dikocok saat rapat warga RT 05!`,
+            ? `**${trText(arisan.judul)} (${trText(arisan.periode)})**:\n• Current pool: **${rp(arisan.pot)}**\n• Payment status: ${lunasCount} of ${arisan.peserta.length} participants have paid.`
+            : `**${arisan.judul} (${arisan.periode})**:\n• Total pot saat ini: **${rp(arisan.pot)}**\n• Status setoran: ${lunasCount} dari ${arisan.peserta.length} peserta sudah menyetor.`,
           action: {
             type: 'link',
             url: '/layanan/arisan',
@@ -152,7 +160,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `I understood your question about "${query}". You can check the **Treasury** menu for dues & reports, **Services** for arisan & loans, or **Wallet** for your Tarunesha Pay balance.`
+            ? `I understood your question about "${query}". You can check **Treasury** for dues & reports, **Services** for arisan & loans, or **Wallet** for your Tarunesha Pay balance.`
             : `Saya memahami pertanyaan Anda tentang "${query}". Anda dapat mengecek menu **Kas** untuk iuran & laporan, menu **Layanan** untuk arisan & pinjaman modal, atau **Dompet** untuk saldo Tarunesha Pay.`,
           time: justNow,
         }
@@ -160,7 +168,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
 
       setIsTyping(false)
       setMessages(prev => [...prev, aiReply])
-    }, 800)
+    }, 600)
   }
 
   const handleAction = (action) => {
@@ -177,7 +185,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
               ? 'Dues payment processed! Your wallet balance was deducted and the bill is now Paid.'
               : 'Pembayaran iuran berhasil diproses! Saldo dompet otomatis dipotong dan status tagihan sekarang Lunas.',
             time: justNow,
-          }
+          },
         ])
       } else {
         setMessages(prev => [
@@ -189,7 +197,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
               ? 'Your wallet balance is insufficient to pay this bill. Please top up in the Wallet menu first.'
               : 'Saldo dompet Anda tidak cukup untuk membayar tagihan. Silakan top-up terlebih dahulu di menu Dompet.',
             time: justNow,
-          }
+          },
         ])
       }
     } else if (action.type === 'link') {
@@ -199,42 +207,52 @@ export default function AIAssistantModal({ isOpen, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end justify-center sm:items-center p-0 sm:p-4 animate-fade-in">
-      <div className="bg-[#F4F7F5] w-full max-w-md h-[88vh] sm:h-[650px] rounded-t-[32px] sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
-        
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end justify-center sm:items-center p-0 sm:p-4 animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[var(--bg-canvas)] w-full max-w-md h-[88vh] sm:h-[650px] rounded-t-[28px] sm:rounded-2xl border border-[var(--border-subtle)] flex flex-col overflow-hidden shadow-2xl animate-slide-up"
+      >
         {/* Header Asisten AI */}
-        <div className="bg-gradient-to-r from-[#0D4A33] via-[#1A6B4A] to-[#2D8B63] px-5 py-4 text-white flex items-center justify-between shadow-md">
+        <div className="bg-[var(--hero-start)] px-5 py-4 text-white flex items-center justify-between border-b border-white/15">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center p-1 shadow-inner">
+            <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center p-1">
               <NailongAvatar className="w-7 h-7" animated />
             </div>
             <div>
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-extrabold text-sm">{t('ai.headerTitle')}</h3>
-                <span className="w-2 h-2 rounded-full bg-[#4DB87F] animate-pulse" />
-              </div>
-              <p className="text-[11px] text-white/80">{t('ai.headerSubModal')}</p>
+              <h3 id="ai-modal-title" className="font-extrabold text-sm text-white">
+                {t('ai.headerTitle')}
+              </h3>
+              <p className="text-[11px] text-[var(--hero-muted)]">{t('ai.headerSubModal')}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-90 transition-transform"
+            aria-label={t('common.close')}
+            className="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white active:scale-95 transition-colors"
           >
-            <X className="w-4 h-4 stroke-[2]" />
+            <X aria-hidden="true" className="w-5 h-5 stroke-[2]" />
           </button>
         </div>
 
         {/* Quick Prompts Chips */}
-        <div className="bg-white px-4 py-2.5 border-b border-[#E2EBE7] flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="bg-[var(--bg-surface)] px-4 py-2.5 border-b border-[var(--border-subtle)] flex gap-2 overflow-x-auto no-scrollbar">
           {quickPrompts.map((p, i) => {
             const Icon = p.icon
             return (
               <button
                 key={i}
+                type="button"
                 onClick={() => handleSend(p.query)}
-                className="px-3 py-1.5 rounded-full bg-[#EBF7F1] hover:bg-[#d8efe3] text-[#1A6B4A] text-xs font-bold whitespace-nowrap active:scale-95 transition-transform border border-[#1A6B4A]/15 flex items-center gap-1.5 flex-shrink-0"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-ink)] text-xs font-bold whitespace-nowrap active:scale-95 transition-colors border border-[var(--border-subtle)] flex items-center gap-1.5 flex-shrink-0"
               >
-                <Icon className="w-3.5 h-3.5 stroke-[2]" />
+                <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                 {p.label}
               </button>
             )
@@ -252,48 +270,54 @@ export default function AIAssistantModal({ isOpen, onClose }) {
                 className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed shadow-sm ${
+                  className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-[#1A6B4A] text-white rounded-tr-none'
-                      : 'bg-white text-[#111F1A] border border-[#E2EBE7] rounded-tl-none'
+                      ? 'bg-[var(--brand)] text-white rounded-tr-sm'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-tl-sm'
                   }`}
                 >
-                  {/* Parse basic markdown bolding & newlines */}
                   <div className="space-y-1">
                     {msgText.split('\n').map((line, li) => (
-                      <p key={li} dangerouslySetInnerHTML={{
-                        __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                      }} />
+                      <p
+                        key={li}
+                        dangerouslySetInnerHTML={{
+                          __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'),
+                        }}
+                      />
                     ))}
                   </div>
 
-                  {/* Optional Action Button inside Message */}
                   {m.action && (
-                    <div className="mt-3 pt-2.5 border-t border-[#E2EBE7]">
+                    <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
                       <button
+                        type="button"
                         onClick={() => handleAction(m.action)}
-                        className="w-full py-2 px-3 bg-[#1A6B4A] hover:bg-[#237c56] text-white font-bold rounded-xl text-xs active:scale-95 transition-transform flex items-center justify-center gap-1.5 shadow-sm"
+                        className="w-full min-h-[44px] py-2 px-3 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white font-bold rounded-xl text-xs active:scale-[0.98] transition-colors flex items-center justify-center gap-1.5"
                       >
-                        <Zap className="w-3.5 h-3.5 stroke-[2.2]" /> {m.action.label}
+                        <Zap aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" /> {m.action.label}
                       </button>
                     </div>
                   )}
                 </div>
-                <span className="text-[10px] text-[#8FA89E] mt-1 px-1">{msgTime}</span>
+                <span className="text-[11px] text-[var(--text-muted)] mt-1 px-1">{msgTime}</span>
               </div>
             )
           })}
 
-          {/* AI Typing indicator */}
           {isTyping && (
-            <div className="flex items-center gap-2 text-xs text-[#8FA89E] bg-white border border-[#E2EBE7] px-3.5 py-2 rounded-2xl rounded-tl-none w-36 shadow-sm">
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-2 text-xs text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3.5 py-2.5 rounded-2xl rounded-tl-sm w-fit"
+            >
               <NailongAvatar className="w-4 h-4" animated />
-              <span className="font-bold text-[#1A6B4A]">patuAI</span>
-              <span className="flex gap-1 items-center">
-                <span className="w-1.5 h-1.5 bg-[#1A6B4A] rounded-full animate-bounce" />
-                <span className="w-1.5 h-1.5 bg-[#1A6B4A] rounded-full animate-bounce [animation-delay:0.2s]" />
-                <span className="w-1.5 h-1.5 bg-[#1A6B4A] rounded-full animate-bounce [animation-delay:0.4s]" />
+              <span className="font-bold text-[var(--brand-ink)]">patuAI</span>
+              <span className="flex gap-1 items-center" aria-hidden="true">
+                <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce" />
+                <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce [animation-delay:0.2s]" />
+                <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce [animation-delay:0.4s]" />
               </span>
+              <span className="sr-only">{isEn ? 'typing...' : 'menulis...'}</span>
             </div>
           )}
 
@@ -301,7 +325,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 bg-white border-t border-[#E2EBE7]">
+        <div className="p-3 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)]">
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -309,36 +333,41 @@ export default function AIAssistantModal({ isOpen, onClose }) {
             }}
             className="flex items-center gap-2"
           >
-            <div className="flex-1 bg-[#F4F7F5] border border-[#E2EBE7] rounded-2xl px-3.5 py-2 flex items-center gap-2 focus-within:border-[#1A6B4A]">
+            <div className="flex-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-1.5 flex items-center gap-2 focus-within:border-[var(--brand)]">
+              <label htmlFor="ai-modal-input" className="sr-only">
+                {t('ai.inputPlaceholder')}
+              </label>
               <input
+                id="ai-modal-input"
                 type="text"
                 placeholder={t('ai.inputPlaceholder')}
                 value={inputPesan}
                 onChange={e => setInputPesan(e.target.value)}
-                className="w-full bg-transparent text-xs text-[#111F1A] focus:outline-none placeholder-[#8FA89E]"
+                className="w-full min-h-[36px] bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)]"
               />
               <button
                 type="button"
                 onClick={() => handleSend(t('ai.prompt2Query'))}
+                aria-label={t('ai.voiceTitle')}
                 title={t('ai.voiceTitle')}
-                className="text-[#8FA89E] hover:text-[#1A6B4A] p-1 active:scale-90 transition-colors"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--brand-ink)] active:scale-95 transition-colors"
               >
-                <Mic className="w-4 h-4 stroke-[2]" />
+                <Mic aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </button>
             </div>
             <button
               type="submit"
               disabled={!inputPesan.trim()}
-              className="w-10 h-10 rounded-2xl bg-[#1A6B4A] disabled:opacity-40 text-white flex items-center justify-center active:scale-90 transition-transform shadow-md"
+              aria-label="Kirim pesan"
+              className="w-11 h-11 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-45 text-white flex items-center justify-center active:scale-95 transition-colors flex-shrink-0"
             >
-              <Send className="w-4 h-4 stroke-[2]" />
+              <Send aria-hidden="true" className="w-4 h-4 stroke-[2]" />
             </button>
           </form>
-          <p className="text-[10px] text-center text-[#8FA89E] mt-1.5">
+          <p className="text-[11px] text-center text-[var(--text-muted)] mt-1.5">
             {t('ai.poweredBy')}
           </p>
         </div>
-
       </div>
     </div>
   )

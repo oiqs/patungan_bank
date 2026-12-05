@@ -36,13 +36,18 @@ function QRPattern() {
     [1,1,1,1,1,1,1,0,0,1,0,0,1,1,0,1,0,1,0],
   ]
   return (
-    <div className="inline-grid gap-0" style={{ gridTemplateColumns: `repeat(${pattern[0].length}, 1fr)` }}>
+    <div
+      role="img"
+      aria-label="Kode QRIS Patungan Bank RT 05"
+      className="inline-grid gap-0"
+      style={{ gridTemplateColumns: `repeat(${pattern[0].length}, 1fr)` }}
+    >
       {pattern.map((row, ri) =>
         row.map((cell, ci) => (
           <div
             key={`${ri}-${ci}`}
             className="w-3.5 h-3.5"
-            style={{ backgroundColor: cell ? '#111F1A' : '#FFFFFF' }}
+            style={{ backgroundColor: cell ? '#16231D' : '#FFFFFF' }}
           />
         ))
       )}
@@ -67,8 +72,8 @@ export default function PembayaranQRIS() {
 
   useEffect(() => {
     if (seconds <= 0) return
-    const t = setInterval(() => setSeconds(s => s - 1), 1000)
-    return () => clearInterval(t)
+    const timer = setInterval(() => setSeconds(s => s - 1), 1000)
+    return () => clearInterval(timer)
   }, [seconds])
 
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -80,83 +85,91 @@ export default function PembayaranQRIS() {
         judul: targetTagihan.judul,
         nominal: targetTagihan.nominal,
         metode: 'QRIS Nasional (BCA/GoPay/OVO)',
-      }
+      },
     })
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-20">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-20">
       {/* Header */}
-      <div className="bg-[#111F1A] px-5 py-4 flex items-center justify-between">
+      <div className="bg-[var(--hero-start)] px-5 py-3 flex items-center justify-between">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="text-white active:scale-95 transition-transform"
+          aria-label={t('common.back')}
           title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
         </button>
         <h1 className="text-white font-bold text-base">{t('qris.title')}</h1>
-        <span className="text-white/60 text-xs">RT 05</span>
+        <span className="text-[var(--hero-muted)] text-xs font-semibold">RT 05</span>
       </div>
 
       <div className="flex-1 flex flex-col items-center px-6 py-6 gap-5">
         {/* Nominal */}
         <div className="text-center">
-          <p className="text-[#4A6358] text-xs font-semibold mb-0.5">{trText(targetTagihan.judul)}</p>
-          <p className="text-[#111F1A] text-4xl font-extrabold">{rp(targetTagihan.nominal)}</p>
-          <p className="text-[11px] text-[#8FA89E] mt-1">{t('qris.nmid')}</p>
+          <p className="text-[var(--text-secondary)] text-xs font-semibold mb-0.5">{trText(targetTagihan.judul)}</p>
+          <p className="font-num text-[var(--text-primary)] text-4xl font-extrabold">{rp(targetTagihan.nominal)}</p>
+          <p className="font-num text-[11px] text-[var(--text-muted)] mt-1">{t('qris.nmid')} (Demo)</p>
         </div>
 
         {/* QR Box */}
-        <div className="bg-white rounded-3xl p-5 shadow-lg border border-[#E2EBE7] flex flex-col items-center gap-3">
+        <div className="bg-[var(--bg-surface)] rounded-2xl p-5 border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#E84040]">QRIS</span>
-            <span className="text-xs text-[#8FA89E]">|</span>
-            <span className="text-[10px] text-[#4A6358] font-bold tracking-widest uppercase">{t('qris.officialPay')}</span>
+            <span className="text-xs font-bold text-[var(--danger-ink)]">QRIS</span>
+            <span className="text-xs text-[var(--text-muted)]">|</span>
+            <span className="text-[11px] text-[var(--text-secondary)] font-bold tracking-wider uppercase">{t('qris.officialPay')}</span>
           </div>
-          <div className="p-3 border-2 border-[#E2EBE7] rounded-2xl bg-white keep-white shadow-inner">
+          <div className="p-3 border-2 border-[var(--border-subtle)] rounded-xl bg-white">
             <QRPattern />
           </div>
-          <p className="text-xs font-bold text-[#111F1A]">{t('qris.merchantName')}</p>
+          <p className="text-xs font-bold text-[var(--text-primary)]">{t('qris.merchantName')}</p>
         </div>
 
         {/* Countdown */}
-        <div className={`text-center px-6 py-2.5 rounded-full ${seconds < 60 ? 'bg-red-50 text-[#E84040]' : 'bg-[#E6F4EE] text-[#1A6B4A]'}`}>
-          <p className="font-extrabold text-base flex items-center justify-center gap-1.5">
-            <Clock className="w-4 h-4 stroke-[2]" />
+        <div className={`text-center px-6 py-2.5 rounded-xl border ${
+          seconds < 60
+            ? 'bg-[var(--danger-soft)] text-[var(--danger-ink)] border-[var(--danger-border)]'
+            : 'bg-[var(--brand-soft)] text-[var(--brand-ink)] border-[var(--border-subtle)]'
+        }`}>
+          <p className="font-num font-extrabold text-base flex items-center justify-center gap-1.5">
+            <Clock aria-hidden="true" className="w-4 h-4 stroke-[2]" />
             <span>{fmt(seconds)}</span>
           </p>
-          <p className="text-[10px] opacity-80">{t('qris.countdownHint')}</p>
+          <p className="text-[11px] font-medium">{t('qris.countdownHint')}</p>
         </div>
 
-        {/* Status Animation */}
-        <div className="flex items-center gap-2 text-[#4A6358] text-xs font-medium">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#F5A623] animate-pulse" />
-          {t('qris.waiting')}
+        {/* Status */}
+        <div className="flex items-center gap-2 text-[var(--text-secondary)] text-xs font-semibold">
+          <Clock aria-hidden="true" className="w-4 h-4 text-[var(--accent-ink)] stroke-[2]" />
+          <span>{t('qris.waiting')}</span>
         </div>
 
         {/* Actions */}
         <div className="flex gap-2.5 w-full">
           <button
+            type="button"
             onClick={() => {
               setTersimpan(true)
               setTimeout(() => setTersimpan(false), 2000)
             }}
-            className="flex-1 py-3 border border-[#E2EBE7] rounded-2xl text-xs font-bold text-[#4A6358] bg-white active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            className="flex-1 min-h-[44px] py-3 border border-[var(--border-subtle)] rounded-xl text-xs font-bold text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] active:scale-[0.98] transition-colors flex items-center justify-center gap-1.5"
           >
             {tersimpan ? (
               <>
-                <Check className="w-3.5 h-3.5 text-[#1A6B4A] stroke-[2.5]" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5 text-[var(--brand-ink)] stroke-[2.5]" />
                 <span>{t('qris.saved')}</span>
               </>
             ) : (
               <>
-                <Download className="w-3.5 h-3.5 stroke-[2]" />
+                <Download aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                 <span>{t('qris.saveQr')}</span>
               </>
             )}
           </button>
           <button
+            type="button"
             onClick={() => {
               if (navigator.share) {
                 navigator.share({ title: t('qris.shareTitle'), text: t('qris.shareText') })
@@ -164,26 +177,25 @@ export default function PembayaranQRIS() {
                 alert(t('qris.linkCopied'))
               }
             }}
-            className="flex-1 py-3 border border-[#E2EBE7] rounded-2xl text-xs font-bold text-[#4A6358] bg-white active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            className="flex-1 min-h-[44px] py-3 border border-[var(--border-subtle)] rounded-xl text-xs font-bold text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] active:scale-[0.98] transition-colors flex items-center justify-center gap-1.5"
           >
-            <Share2 className="w-3.5 h-3.5 stroke-[2]" />
+            <Share2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
             <span>{t('qris.share')}</span>
           </button>
         </div>
 
-        {/* Simulasi Trigger (Untuk demo wireframe & alur interaktif) */}
+        {/* Simulasi Trigger */}
         <div className="w-full pt-2">
           <Button
             variant="primary"
             full
             size="lg"
-            className="flex items-center justify-center gap-1.5"
             onClick={handleSimulasiBayarBerhasil}
           >
-            <Zap className="w-4 h-4 stroke-[2.2]" />
-            {t('qris.simulateBtn')}
+            <Zap aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
+            <span>{t('qris.simulateBtn')}</span>
           </Button>
-          <p className="text-[10px] text-center text-[#8FA89E] mt-1.5">
+          <p className="text-[11px] text-center text-[var(--text-muted)] mt-1.5">
             {t('qris.simulateHint')}
           </p>
         </div>

@@ -29,16 +29,15 @@ export default function BuatPIN() {
   const isFull = pin.every(d => d !== '')
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12">
       <div className="flex-1 flex flex-col items-center px-6 py-10 gap-6">
-        {/* Lock icon */}
-        <div className="w-16 h-16 rounded-2xl bg-[#E6F4EE] text-[#1A6B4A] flex items-center justify-center shadow-md animate-bounce">
-          <Lock className="w-8 h-8 stroke-[2]" />
+        <div className="w-16 h-16 rounded-2xl bg-[var(--brand-soft)] border border-[var(--border-subtle)] text-[var(--brand-ink)] flex items-center justify-center">
+          <Lock aria-hidden="true" className="w-8 h-8 stroke-[2]" />
         </div>
 
         <div className="text-center">
-          <h1 className="text-[#111F1A] text-2xl font-bold mb-1">{t('auth.createPinTitle')}</h1>
-          <p className="text-[#4A6358] text-sm">{t('auth.createPinDesc')}</p>
+          <h1 className="text-[var(--text-primary)] text-2xl font-bold mb-1">{t('auth.createPinTitle')}</h1>
+          <p className="text-[var(--text-secondary)] text-sm">{t('auth.createPinDesc')}</p>
         </div>
 
         {/* PIN Grid */}
@@ -48,32 +47,45 @@ export default function BuatPIN() {
               key={i}
               id={`pin-${i}`}
               type="password"
+              inputMode="numeric"
+              aria-label={`Digit PIN ${i + 1}`}
               maxLength={1}
               value={digit}
               onChange={e => handleChange(e.target.value, i)}
               onKeyDown={e => handleKeyDown(e, i)}
-              className="w-full aspect-square text-center text-2xl font-bold border-2 rounded-xl bg-white focus:outline-none focus:border-[#1A6B4A] transition-colors"
-              style={{ borderColor: digit ? '#1A6B4A' : '#E2EBE7' }}
+              className={`w-full aspect-square text-center text-2xl font-bold border-2 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors ${
+                digit ? 'border-[var(--brand)]' : 'border-[var(--border-subtle)]'
+              }`}
             />
           ))}
         </div>
 
         {/* Fingerprint Toggle */}
-        <div className="flex items-center justify-between w-full max-w-xs bg-white border border-[#E2EBE7] rounded-2xl px-4 py-4 shadow-xs">
+        <div className="flex items-center justify-between w-full max-w-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl px-4 py-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EBF7F1] flex items-center justify-center text-[#1A6B4A]">
-              <Fingerprint className="w-6 h-6 stroke-[2]" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+              <Fingerprint aria-hidden="true" className="w-6 h-6 stroke-[2]" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#111F1A]">{t('auth.enableFingerprint')}</p>
-              <p className="text-xs text-[#8FA89E]">{t('auth.fasterSaferLogin')}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">{t('auth.enableFingerprint')}</p>
+              <p className="text-xs text-[var(--text-muted)]">{t('auth.fasterSaferLogin')}</p>
             </div>
           </div>
           <button
+            type="button"
+            role="switch"
+            aria-checked={fingerprint}
+            aria-label={t('auth.enableFingerprint')}
             onClick={() => setFingerprint(f => !f)}
-            className={`w-12 h-6 rounded-full transition-colors active:scale-95 ${fingerprint ? 'bg-[#1A6B4A]' : 'bg-[#E2EBE7]'}`}
+            className={`w-12 h-7 rounded-full p-1 transition-colors flex-shrink-0 ${
+              fingerprint ? 'bg-[var(--brand)]' : 'bg-[var(--border-strong)]'
+            }`}
           >
-            <div className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${fingerprint ? 'translate-x-6' : 'translate-x-0.5'}`} />
+            <div
+              className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${
+                fingerprint ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
           </button>
         </div>
 

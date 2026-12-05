@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Sparkles, Target, Award } from 'lucide-react'
+import { ArrowLeft, Target, Award } from 'lucide-react'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp } from '../../lib/format'
@@ -24,48 +24,55 @@ export default function SkorSaya() {
   ]
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Header */}
-      <div className="bg-white px-5 py-4 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="p-1 -ml-1 text-[#1A6B4A] active:scale-95 transition-transform">
-          <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
+      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          aria-label={t('common.back')}
+          title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+        >
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('score.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('score.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
         {/* Score Hero Card */}
-        <div className="bg-gradient-to-br from-[#1A6B4A] via-[#2D8B63] to-[#4DB87F] rounded-3xl p-6 text-white text-center shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mt-6 -mr-6 w-32 h-32 bg-white/10 rounded-full blur-xl" />
+        <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-6 text-white text-center relative overflow-hidden">
+          <p className="text-xs uppercase tracking-wider text-[var(--hero-muted)] font-semibold mb-2">{t('score.indexTitle')}</p>
 
-          <p className="text-xs uppercase tracking-widest text-white/70 font-semibold mb-2">{t('score.indexTitle')}</p>
-
-          <div className="w-24 h-24 rounded-full bg-white/15 border-4 border-white/50 mx-auto flex flex-col items-center justify-center my-3 backdrop-blur-sm shadow-inner">
-            <span className="text-3xl font-extrabold leading-none">{currentUser.skor}</span>
-            <span className="text-[10px] text-white/80 font-bold tracking-wider mt-0.5">{t('score.outOf100')}</span>
+          <div className="w-24 h-24 rounded-2xl bg-[var(--hero-surface)] border-2 border-white/40 mx-auto flex flex-col items-center justify-center my-3">
+            <span className="font-num text-3xl font-extrabold leading-none">{currentUser.skor}</span>
+            <span className="text-[11px] text-[var(--hero-muted)] font-bold tracking-wider mt-1">{t('score.outOf100')}</span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 bg-white/20 text-white font-bold text-xs px-3.5 py-1 rounded-full mb-3">
-            <Award className="w-3.5 h-3.5 stroke-[2.2]" />
+          <span className="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg mb-3">
+            <Award aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>{t('score.category')}</span>
           </span>
 
-          <div className="bg-white/10 rounded-2xl p-3 border border-white/20 mt-2">
-            <p className="text-xs text-white/80">{t('score.activeLimit')}</p>
-            <p className="text-xl font-extrabold text-white mt-0.5">{rp(currentUser.plafonTersedia)}</p>
+          <div className="bg-[var(--hero-surface)] rounded-xl p-3 border border-[var(--hero-border)] mt-2">
+            <p className="text-xs text-[var(--hero-muted)]">{t('score.activeLimit')}</p>
+            <p className="font-num text-xl font-extrabold text-white mt-0.5">{rp(currentUser.plafonTersedia)}</p>
           </div>
         </div>
 
-        {/* AI CREDIT SCORING INSIGHT */}
-        <div className="bg-[#EBF7F1] border border-[#1A6B4A]/30 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#1A6B4A] stroke-[2.2]" />
-            <p className="text-xs font-bold text-[#1A6B4A] uppercase tracking-wider">{t('score.aiTitle')}</p>
+        {/* CREDIT SCORING INSIGHT */}
+        <div className="bg-[var(--brand-soft)] border border-[var(--border-subtle)] rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Award aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2.2]" />
+              <p className="text-xs font-bold text-[var(--brand-ink)] uppercase tracking-wider">{t('score.aiTitle')}</p>
+            </div>
+            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Demo</span>
           </div>
-          <p className="text-xs text-[#4A6358] leading-relaxed" dangerouslySetInnerHTML={{ __html: t('score.aiDesc') }} />
-          <div className="bg-white p-3 rounded-xl border border-[#4DB87F]/40 flex items-center justify-between text-xs">
-            <span className="text-[#1A6B4A] font-bold">{t('score.aiRecLabel')}</span>
-            <span className="bg-[#E6F4EE] text-[#1A6B4A] font-bold px-2 py-0.5 rounded-full text-[11px]">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed" dangerouslySetInnerHTML={{ __html: t('score.aiDesc') }} />
+          <div className="bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs">
+            <span className="text-[var(--brand-ink)] font-bold">{t('score.aiRecLabel')}</span>
+            <span className="bg-[var(--brand-soft)] text-[var(--brand-ink)] font-bold px-2.5 py-1 rounded-md text-[11px]">
               {t('score.aiRecBadge')}
             </span>
           </div>
@@ -73,32 +80,38 @@ export default function SkorSaya() {
 
         {/* Rincian Faktor Penilaian */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-3 px-1">{t('score.factorsSection')}</p>
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3 px-1">
+            {t('score.factorsSection')}
+          </p>
           <div className="space-y-2.5">
             {faktorList.map((f, i) => (
               <Card key={i} className="p-4">
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div>
-                    <p className="text-sm font-bold text-[#111F1A]">{f.nama}</p>
-                    <span className="text-[10px] text-[#8FA89E] font-semibold">{t('score.weight', { w: f.bobot })}</span>
+                    <p className="text-sm font-bold text-[var(--text-primary)]">{f.nama}</p>
+                    <span className="font-num text-[11px] text-[var(--text-muted)] font-semibold">{t('score.weight', { w: f.bobot })}</span>
                   </div>
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                    f.skor >= 90 ? 'bg-[#E6F4EE] text-[#1A6B4A]' : f.skor >= 75 ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'
+                  <span className={`font-num text-xs font-bold px-2.5 py-1 rounded-lg ${
+                    f.skor >= 90
+                      ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)]'
+                      : f.skor >= 75
+                        ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                        : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                   }`}>
                     {f.skor} · {f.status}
                   </span>
                 </div>
 
-                <div className="w-full h-2 bg-[#E2EBE7] rounded-full overflow-hidden my-2">
+                <div className="w-full h-2 bg-[var(--bg-subtle)] rounded-full overflow-hidden my-2">
                   <div
                     className={`h-full rounded-full transition-all ${
-                      f.skor >= 90 ? 'bg-[#1A6B4A]' : f.skor >= 75 ? 'bg-[#2D8B63]' : 'bg-[#F5A623]'
+                      f.skor >= 75 ? 'bg-[var(--brand)]' : 'bg-[var(--accent)]'
                     }`}
                     style={{ width: `${f.skor}%` }}
                   />
                 </div>
 
-                <p className="text-xs text-[#4A6358] leading-relaxed">{f.desc}</p>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{f.desc}</p>
               </Card>
             ))}
           </div>
@@ -106,16 +119,18 @@ export default function SkorSaya() {
 
         {/* Saran Peningkatan Plafon */}
         <div>
-          <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-3 px-1">{t('score.tipsSection')}</p>
-          <Card className="p-4 space-y-3 border-l-4 border-l-[#F5A623]">
+          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3 px-1">
+            {t('score.tipsSection')}
+          </p>
+          <Card className="p-4 space-y-3">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#FEF3DC] flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Target className="w-5 h-5 text-[#D97706] stroke-[2]" />
+              <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Target aria-hidden="true" className="w-5 h-5 text-[var(--accent-ink)] stroke-[2]" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#111F1A]">{t('score.targetLimit')}</p>
-                <p className="text-xs text-[#4A6358] mt-1 leading-relaxed" dangerouslySetInnerHTML={{ __html: t('score.boostIntro') }} />
-                <ul className="text-xs text-[#4A6358] list-disc list-inside mt-2 space-y-1">
+                <p className="text-sm font-bold text-[var(--text-primary)]">{t('score.targetLimit')}</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed" dangerouslySetInnerHTML={{ __html: t('score.boostIntro') }} />
+                <ul className="text-xs text-[var(--text-secondary)] list-disc list-inside mt-2 space-y-1">
                   <li>{t('score.tip1')}</li>
                   <li>{t('score.tip2')}</li>
                   <li>{t('score.tip3')}</li>

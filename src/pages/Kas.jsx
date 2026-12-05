@@ -6,39 +6,40 @@ import {
   AlertCircle,
   Gift,
   HeartHandshake,
-  Sparkles,
   ArrowDownLeft,
   ArrowUpRight,
   FileText,
   X,
   Wallet,
   QrCode,
-  ArrowRight,
+  ChevronRight,
+  ReceiptText,
 } from 'lucide-react'
 import { rp, shortRp } from '../lib/format'
 import Card from '../components/Card'
 import Button from '../components/Button'
+import Modal from '../components/Modal'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
 
 const StatusPill = ({ status, t }) => {
   if (status === 'lunas') {
     return (
-      <span className="bg-[#E6F4EE] text-[#1A6B4A] text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
-        <Check className="w-3 h-3 stroke-[2.5]" /> {t('common.paid')}
+      <span className="bg-[var(--brand-soft)] text-[var(--brand-ink)] text-[11px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap inline-flex items-center gap-1">
+        <Check aria-hidden="true" className="w-3 h-3 stroke-[2.5]" /> {t('common.paid')}
       </span>
     )
   }
   if (status === 'pending') {
     return (
-      <span className="bg-[#FEF3DC] text-[#A05C00] text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
-        <Clock className="w-3 h-3 stroke-[2.2]" /> {t('common.pending')}
+      <span className="bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap inline-flex items-center gap-1">
+        <Clock aria-hidden="true" className="w-3 h-3 stroke-[2.2]" /> {t('common.pending')}
       </span>
     )
   }
   return (
-    <span className="bg-[#FDEAEA] text-[#E84040] text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1">
-      <AlertCircle className="w-3 h-3 stroke-[2.2]" /> {status === 'telat' ? t('common.overdue') : t('common.unpaid')}
+    <span className="bg-[var(--danger-soft)] text-[var(--danger-ink)] text-[11px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap inline-flex items-center gap-1">
+      <AlertCircle aria-hidden="true" className="w-3 h-3 stroke-[2.2]" /> {status === 'telat' ? t('common.overdue') : t('common.unpaid')}
     </span>
   )
 }
@@ -48,6 +49,8 @@ export default function Kas() {
   const {
     tagihanIuran,
     kasTransaksi,
+    kasBulanIniMasuk,
+    kasBulanIniKeluar,
     dompetSaldo,
     bayarIuranWajib,
     bayarIuranSukarela,
@@ -57,13 +60,10 @@ export default function Kas() {
   const tabs = [t('kas.tab0'), t('kas.tab1'), t('kas.tab2'), t('kas.tab3'), t('kas.tab4')]
 
   const [activeTab, setActiveTab] = useState(0)
-
-  // State untuk modal bayar iuran wajib
   const [modalBayar, setModalBayar] = useState(null)
   const [bayarNotif, setBayarNotif] = useState('')
   const [bayarOk, setBayarOk] = useState(false)
 
-  // State untuk form iuran sukarela
   const [sukarelaNominal, setSukarelaNominal] = useState('')
   const [sukarelaTujuan, setSukarelaTujuan] = useState('Kas Umum')
   const [sukarelaCatatan, setSukarelaCatatan] = useState('')
@@ -71,6 +71,9 @@ export default function Kas() {
 
   const lunasCount = tagihanIuran.filter(d => d.status === 'lunas').length
   const belumCount = tagihanIuran.filter(d => d.status !== 'lunas').length
+  const kasMasukList = kasTransaksi.filter(k => k.jenis === 'masuk')
+  const kasKeluarList = kasTransaksi.filter(k => k.jenis === 'keluar')
+  const surplusBulan = kasBulanIniMasuk - kasBulanIniKeluar
 
   const handleEksekusiBayarDompet = (tagihanId) => {
     const success = bayarIuranWajib(tagihanId, 'dompet')
@@ -105,24 +108,27 @@ export default function Kas() {
     <div className="w-full">
 
       {/* ── HEADER ── */}
-      <div className="bg-[#F4F7F5] pt-12 pb-2 px-5">
-        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">{t('kas.title')}</h1>
-        <p className="text-xs text-[#8FA89E] mt-0.5">{t('kas.subtitle')}</p>
+      <div className="bg-[var(--bg-canvas)] pt-12 pb-2 px-5">
+        <h1 className="text-xl font-extrabold text-[var(--text-primary)] tracking-tight">{t('kas.title')}</h1>
+        <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('kas.subtitle')}</p>
       </div>
 
       {/* ── TAB SCROLL ── */}
-      <div className="flex gap-2 px-4 py-3 overflow-x-auto no-scrollbar">
-        {tabs.map((t, i) => (
+      <div role="tablist" aria-label={t('kas.title')} className="flex gap-2 px-4 py-3 overflow-x-auto no-scrollbar">
+        {tabs.map((tabLabel, i) => (
           <button
-            key={t}
+            key={tabLabel}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === i}
             onClick={() => setActiveTab(i)}
-            className={`whitespace-nowrap text-xs font-bold px-4 py-2 rounded-full transition-all flex-shrink-0 ${
+            className={`whitespace-nowrap min-h-[44px] text-xs font-bold px-4 py-2 rounded-xl transition-colors flex-shrink-0 ${
               activeTab === i
-                ? 'bg-[#1A6B4A] text-white shadow-[0_4px_12px_rgba(26,107,74,0.3)]'
-                : 'bg-white border border-[#E2EBE7] text-[#4A6358]'
+                ? 'bg-[var(--brand)] text-white'
+                : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
             }`}
           >
-            {t}
+            {tabLabel}
           </button>
         ))}
       </div>
@@ -132,38 +138,38 @@ export default function Kas() {
         {/* ════ TAB 0: IURAN WAJIB ════ */}
         {activeTab === 0 && (
           <div className="space-y-3">
-            {/* Summary pills */}
             <div className="grid grid-cols-3 gap-2">
               <Card className="p-3">
-                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">{t('common.paid')}</p>
-                <p className="text-base font-extrabold text-[#1A6B4A]">{lunasCount} {t('common.monthShort')}</p>
+                <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-wider mb-1">{t('common.paid')}</p>
+                <p className="font-num text-base font-extrabold text-[var(--brand-ink)]">{lunasCount} {t('common.monthShort')}</p>
               </Card>
               <Card className="p-3">
-                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">{t('common.unpaid')}</p>
-                <p className="text-base font-extrabold text-[#E84040]">{belumCount} {t('common.monthShort')}</p>
+                <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-wider mb-1">{t('common.unpaid')}</p>
+                <p className="font-num text-base font-extrabold text-[var(--danger-ink)]">{belumCount} {t('common.monthShort')}</p>
               </Card>
               <Card className="p-3">
-                <p className="text-[10px] text-[#8FA89E] font-semibold uppercase tracking-wider mb-1">{t('kas.collected')}</p>
-                <p className="text-base font-extrabold text-[#111F1A]">{shortRp(lunasCount * 10000)}</p>
+                <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-wider mb-1">{t('kas.collected')}</p>
+                <p className="font-num text-base font-extrabold text-[var(--text-primary)]">{shortRp(lunasCount * 10000)}</p>
               </Card>
             </div>
 
-            {/* List */}
             <div className="space-y-2.5">
               {tagihanIuran.map((item) => (
                 <Card key={item.id} className="p-4 flex items-center gap-3">
-                  <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center flex-shrink-0 ${
-                    item.telat ? 'bg-[#FDEAEA]' : 'bg-[#F4F7F5]'
+                  <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center flex-shrink-0 border ${
+                    item.telat
+                      ? 'bg-[var(--danger-soft)] border-[var(--danger-border)]'
+                      : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)]'
                   }`}>
-                    <span className={`text-[11px] font-bold uppercase ${item.telat ? 'text-[#E84040]' : 'text-[#4A6358]'}`}>
+                    <span className={`text-[11px] font-bold uppercase ${item.telat ? 'text-[var(--danger-ink)]' : 'text-[var(--text-secondary)]'}`}>
                       {trText(item.bln)}
                     </span>
-                    <span className="text-[9px] text-[#8FA89E]">{item.thn}</span>
+                    <span className="font-num text-[10px] text-[var(--text-muted)]">{item.thn}</span>
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(item.judul)}</p>
-                    <p className="text-xs text-[#8FA89E] mt-0.5">
+                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{trText(item.judul)}</p>
+                    <p className="font-num text-xs text-[var(--text-muted)] mt-0.5">
                       {rp(item.nominal)} · {item.status === 'lunas' ? t('common.paid') : `${t('common.dueDate')}: ${trText(item.jatuhTempo)}`}
                     </p>
                   </div>
@@ -183,20 +189,19 @@ export default function Kas() {
               ))}
             </div>
 
-            {/* Shortcut ke Iuran Sukarela */}
             <Card
               onClick={() => setActiveTab(1)}
-              className="p-4 flex items-center gap-4 cursor-pointer hover:bg-[#F9FAF9] transition-all"
+              className="p-4 flex items-center gap-4"
             >
-              <div className="w-11 h-11 bg-[#FEF3DC] text-[#B7791F] rounded-xl flex items-center justify-center flex-shrink-0">
-                <Gift className="w-5 h-5 stroke-[2]" />
+              <div className="w-11 h-11 bg-[var(--accent-soft)] text-[var(--accent-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+                <Gift aria-hidden="true" className="w-5 h-5 stroke-[2]" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-bold text-[#111F1A]">{t('kas.voluntaryTitle')}</p>
-                <p className="text-xs text-[#8FA89E]">{t('kas.voluntarySub')}</p>
+                <p className="text-sm font-bold text-[var(--text-primary)]">{t('kas.voluntaryTitle')}</p>
+                <p className="text-xs text-[var(--text-muted)]">{t('kas.voluntarySub')}</p>
               </div>
-              <span className="text-[#1A6B4A] font-bold text-sm flex items-center gap-1">
-                {t('common.open')} <ArrowRight className="w-4 h-4 stroke-[2]" />
+              <span className="text-[var(--brand-ink)] font-bold text-sm flex items-center gap-1">
+                {t('common.open')} <ChevronRight aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </span>
             </Card>
           </div>
@@ -205,40 +210,40 @@ export default function Kas() {
         {/* ════ TAB 1: IURAN SUKARELA ════ */}
         {activeTab === 1 && (
           <div className="space-y-4">
-            <div className="bg-[#FEF3DC] border border-[#F5A623]/30 rounded-2xl p-4 text-xs text-[#7A5000] leading-relaxed flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[#F5A623]/20 text-[#7A5000] flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Gift className="w-4 h-4 stroke-[2]" />
+            <div className="bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-2xl p-4 text-xs text-[var(--accent-ink)] leading-relaxed flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/20 text-[var(--accent-ink)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Gift aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div>
                 <strong className="block font-bold text-sm mb-1">{t('kas.voluntaryBannerTitle')}</strong>
-                {t('kas.voluntaryBannerDesc')}
+                <span className="text-[var(--text-primary)]">{t('kas.voluntaryBannerDesc')}</span>
               </div>
             </div>
 
             {sukarelaSukses ? (
-              <div className="bg-white rounded-2xl p-6 text-center border border-[#E2EBE7]">
-                <div className="w-12 h-12 rounded-full bg-[#E6F4EE] text-[#1A6B4A] flex items-center justify-center mx-auto mb-2">
-                  <HeartHandshake className="w-6 h-6 stroke-[2]" />
+              <Card className="p-6 text-center">
+                <div className="w-12 h-12 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center mx-auto mb-2">
+                  <HeartHandshake aria-hidden="true" className="w-6 h-6 stroke-[2]" />
                 </div>
-                <p className="font-bold text-[#111F1A] mt-2">{t('kas.voluntaryThanks')}</p>
-                <p className="text-xs text-[#4A6358] mt-1">{t('kas.voluntarySaved')}</p>
-              </div>
+                <p className="font-bold text-[var(--text-primary)] mt-2">{t('kas.voluntaryThanks')}</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">{t('kas.voluntarySaved')}</p>
+              </Card>
             ) : (
               <form onSubmit={handleKirimSukarela} className="space-y-4">
                 <div>
-                  <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
+                  <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5 px-1">
                     {t('kas.chooseAllocation')}
-                  </label>
+                  </p>
                   <div className="grid grid-cols-3 gap-2">
                     {['Kas Umum', 'Kegiatan', 'Dana Sosial'].map(alokasi => (
                       <button
                         key={alokasi}
                         type="button"
                         onClick={() => setSukarelaTujuan(alokasi)}
-                        className={`py-2.5 rounded-xl border text-xs font-bold transition-all ${
+                        className={`min-h-[44px] py-2.5 rounded-xl border text-xs font-bold transition-colors ${
                           sukarelaTujuan === alokasi
-                            ? 'border-[#1A6B4A] bg-[#E8F4EE] text-[#1A6B4A]'
-                            : 'border-[#E2EBE7] bg-white text-[#4A6358]'
+                            ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-ink)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                         }`}
                       >
                         {trText(alokasi)}
@@ -248,7 +253,7 @@ export default function Kas() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1.5 px-1">
+                  <label htmlFor="kas-sukarela-nominal" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5 px-1">
                     {t('kas.voluntaryAmount')}
                   </label>
                   <div className="grid grid-cols-3 gap-2 mb-2">
@@ -257,10 +262,10 @@ export default function Kas() {
                         key={nom}
                         type="button"
                         onClick={() => setSukarelaNominal(nom.toString())}
-                        className={`py-2 rounded-xl border text-xs font-semibold ${
+                        className={`font-num min-h-[44px] py-2 rounded-xl border text-xs font-semibold transition-colors ${
                           sukarelaNominal === nom.toString()
-                            ? 'bg-[#1A6B4A] text-white border-[#1A6B4A]'
-                            : 'bg-white text-[#111F1A] border-[#E2EBE7]'
+                            ? 'bg-[var(--brand)] text-white border-[var(--brand)]'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                         }`}
                       >
                         {shortRp(nom)}
@@ -268,31 +273,33 @@ export default function Kas() {
                     ))}
                   </div>
                   <input
+                    id="kas-sukarela-nominal"
                     type="number"
                     placeholder={t('kas.voluntaryPlaceholder')}
                     value={sukarelaNominal}
                     onChange={e => setSukarelaNominal(e.target.value)}
-                    className="w-full border border-[#E2EBE7] rounded-xl px-4 py-3 text-sm font-bold bg-white focus:outline-none focus:border-[#1A6B4A]"
+                    className="font-num w-full min-h-[46px] border border-[var(--border-subtle)] rounded-xl px-4 py-3 text-sm font-bold bg-[var(--bg-surface)] text-[var(--text-primary)] focus:border-[var(--brand)]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest block mb-1 px-1">
+                  <label htmlFor="kas-sukarela-catatan" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1 px-1">
                     {t('kas.optionalNote')}
                   </label>
                   <input
+                    id="kas-sukarela-catatan"
                     type="text"
                     placeholder={t('kas.optionalNotePlaceholder')}
                     value={sukarelaCatatan}
                     onChange={e => setSukarelaCatatan(e.target.value)}
-                    className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-white focus:outline-none focus:border-[#1A6B4A]"
+                    className="w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] focus:border-[var(--brand)]"
                   />
                 </div>
 
-                <Button type="submit" variant="primary" full size="lg" className="flex items-center justify-center gap-1.5">
-                  <Sparkles className="w-4 h-4 stroke-[2]" />
-                  {t('kas.sendDonation')}
+                <Button type="submit" variant="primary" full size="lg">
+                  <HeartHandshake aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                  <span>{t('kas.sendDonation')}</span>
                 </Button>
               </form>
             )}
@@ -303,29 +310,34 @@ export default function Kas() {
         {activeTab === 2 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">{t('kas.recordedIncome')}</p>
-              <span className="text-xs text-[#1A6B4A] font-bold">{t('kas.realtime')}</span>
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">{t('kas.recordedIncome')}</p>
+              <span className="text-xs text-[var(--brand-ink)] font-bold">Buku Kas</span>
             </div>
             <Card>
-              {kasTransaksi
-                .filter(k => k.jenis === 'masuk')
-                .map((item, i, arr) => (
+              {kasMasukList.length === 0 ? (
+                <div className="p-6 text-center flex flex-col items-center gap-2">
+                  <ReceiptText aria-hidden="true" className="w-8 h-8 text-[var(--text-muted)] stroke-[1.6]" />
+                  <p className="text-xs text-[var(--text-secondary)]">Belum ada pemasukan kas tercatat.</p>
+                </div>
+              ) : (
+                kasMasukList.map((item, i, arr) => (
                   <div
                     key={item.id || i}
-                    className={`p-4 flex items-center gap-3 ${i < arr.length - 1 ? 'border-b border-[#F4F7F5]' : ''}`}
+                    className={`p-4 flex items-center gap-3 ${i < arr.length - 1 ? 'border-b border-[var(--border-subtle)]' : ''}`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A]">
-                      <ArrowDownLeft className="w-5 h-5 stroke-[2.2]" />
+                    <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+                      <ArrowDownLeft aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(item.judul)}</p>
-                      <p className="text-xs text-[#8FA89E]">{trText(item.tgl)} · {t('common.by')}: {trText(item.oleh)}</p>
+                      <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{trText(item.judul)}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{trText(item.tgl)} · {t('common.by')}: {trText(item.oleh)}</p>
                     </div>
-                    <p className="text-sm font-bold text-[#1A6B4A]">
+                    <p className="font-num text-sm font-bold text-[var(--brand-ink)]">
                       +{rp(item.nominal)}
                     </p>
                   </div>
-                ))}
+                ))
+              )}
             </Card>
           </div>
         )}
@@ -334,36 +346,41 @@ export default function Kas() {
         {activeTab === 3 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">{t('kas.receiptRequired')}</p>
-              <span className="text-xs text-[#E84040] font-bold">{t('kas.jointlyMonitored')}</span>
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">{t('kas.receiptRequired')}</p>
+              <span className="text-xs text-[var(--danger-ink)] font-bold">{t('kas.jointlyMonitored')}</span>
             </div>
             <Card>
-              {kasTransaksi
-                .filter(k => k.jenis === 'keluar')
-                .map((item, i, arr) => (
+              {kasKeluarList.length === 0 ? (
+                <div className="p-6 text-center flex flex-col items-center gap-2">
+                  <ReceiptText aria-hidden="true" className="w-8 h-8 text-[var(--text-muted)] stroke-[1.6]" />
+                  <p className="text-xs text-[var(--text-secondary)]">Belum ada pengeluaran kas tercatat.</p>
+                </div>
+              ) : (
+                kasKeluarList.map((item, i, arr) => (
                   <div
                     key={item.id || i}
-                    className={`p-4 flex items-center gap-3 ${i < arr.length - 1 ? 'border-b border-[#F4F7F5]' : ''}`}
+                    className={`p-4 flex items-center gap-3 ${i < arr.length - 1 ? 'border-b border-[var(--border-subtle)]' : ''}`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#FAEAEA] flex items-center justify-center text-[#E84040]">
-                      <ArrowUpRight className="w-5 h-5 stroke-[2.2]" />
+                    <div className="w-10 h-10 rounded-xl bg-[var(--danger-soft)] flex items-center justify-center text-[var(--danger-ink)]">
+                      <ArrowUpRight aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-[#111F1A] truncate">{trText(item.judul)}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-[#8FA89E]">{trText(item.tgl)}</span>
+                      <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{trText(item.judul)}</p>
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span className="text-xs text-[var(--text-muted)]">{trText(item.tgl)}</span>
                         {item.nota && (
-                          <span className="text-[10px] bg-[#E2EBE7] text-[#4A6358] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
-                            <FileText className="w-3 h-3 stroke-[2]" /> {item.nota}
+                          <span className="text-[11px] bg-[var(--bg-subtle)] text-[var(--text-secondary)] px-2 py-0.5 rounded-md font-semibold inline-flex items-center gap-1">
+                            <FileText aria-hidden="true" className="w-3 h-3 stroke-[2]" /> {item.nota}
                           </span>
                         )}
                       </div>
                     </div>
-                    <p className="text-sm font-bold text-[#E84040]">
+                    <p className="font-num text-sm font-bold text-[var(--danger-ink)]">
                       -{rp(item.nominal)}
                     </p>
                   </div>
-                ))}
+                ))
+              )}
             </Card>
           </div>
         )}
@@ -371,11 +388,11 @@ export default function Kas() {
         {/* ════ TAB 4: LAPORAN ════ */}
         {activeTab === 4 && (
           <div className="space-y-4">
-            <div className="bg-gradient-to-r from-[#1A6B4A] to-[#2D8B63] rounded-2xl p-5 text-white flex items-center justify-between">
+            <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-5 text-white flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs text-white/70 font-semibold uppercase tracking-wider">{t('kas.officialReport')}</p>
+                <p className="text-xs text-[var(--hero-muted)] font-semibold uppercase tracking-wider">{t('kas.officialReport')}</p>
                 <h3 className="text-lg font-extrabold mt-1">{t('kas.cashbook2026')}</h3>
-                <p className="text-xs text-white/80 mt-1">{t('kas.pdfDownloadable')}</p>
+                <p className="text-xs text-[var(--hero-muted)] mt-1">{t('kas.pdfDownloadable')}</p>
               </div>
               <Button
                 variant="accent"
@@ -387,18 +404,20 @@ export default function Kas() {
             </div>
 
             <Card className="p-4 space-y-3">
-              <p className="text-sm font-bold text-[#111F1A]">{t('kas.monthlySummary')}</p>
-              <div className="flex justify-between text-xs text-[#4A6358] py-1 border-b border-[#E2EBE7]">
+              <p className="text-sm font-bold text-[var(--text-primary)]">{t('kas.monthlySummary')}</p>
+              <div className="flex justify-between text-xs text-[var(--text-secondary)] py-1.5 border-b border-[var(--border-subtle)]">
                 <span>{t('kas.totalIncome')}</span>
-                <strong className="text-[#1A6B4A]">+{rp(650000)}</strong>
+                <strong className="font-num text-[var(--brand-ink)]">+{rp(kasBulanIniMasuk)}</strong>
               </div>
-              <div className="flex justify-between text-xs text-[#4A6358] py-1 border-b border-[#E2EBE7]">
+              <div className="flex justify-between text-xs text-[var(--text-secondary)] py-1.5 border-b border-[var(--border-subtle)]">
                 <span>{t('kas.totalExpense')}</span>
-                <strong className="text-[#E84040]">-{rp(320000)}</strong>
+                <strong className="font-num text-[var(--danger-ink)]">-{rp(kasBulanIniKeluar)}</strong>
               </div>
-              <div className="flex justify-between text-xs text-[#111F1A] font-bold py-1">
+              <div className="flex justify-between text-xs text-[var(--text-primary)] font-bold py-1.5">
                 <span>{t('kas.netSurplus')}</span>
-                <strong className="text-[#1A6B4A] font-extrabold">{rp(330000)}</strong>
+                <strong className={`font-num font-extrabold ${surplusBulan >= 0 ? 'text-[var(--brand-ink)]' : 'text-[var(--danger-ink)]'}`}>
+                  {rp(surplusBulan)}
+                </strong>
               </div>
             </Card>
           </div>
@@ -407,82 +426,93 @@ export default function Kas() {
       </div>
 
       {/* ── MODAL PILIHAN PEMBAYARAN IURAN WAJIB ── */}
-      {modalBayar && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
+      <Modal
+        isOpen={!!modalBayar}
+        onClose={() => setModalBayar(null)}
+        labelledBy="modal-bayar-title"
+      >
+        {modalBayar && (
+          <>
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-[#111F1A]">{trText(modalBayar.judul)}</h3>
+              <h3 id="modal-bayar-title" className="font-bold text-base text-[var(--text-primary)]">
+                {trText(modalBayar.judul)}
+              </h3>
               <button
+                type="button"
                 onClick={() => setModalBayar(null)}
-                className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors"
+                aria-label={t('common.close')}
+                className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
-                <X className="w-4 h-4 stroke-[2]" />
+                <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </button>
             </div>
 
-            <div className="bg-[#F4F7F5] rounded-2xl p-4 text-center">
-              <p className="text-xs text-[#8FA89E]">{t('kas.totalBill')}</p>
-              <p className="text-2xl font-extrabold text-[#111F1A] mt-0.5">{rp(modalBayar.nominal)}</p>
-              <p className="text-[11px] text-[#4A6358] mt-1">{t('common.dueDate')}: {trText(modalBayar.jatuhTempo)}</p>
+            <div className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-2xl p-4 text-center">
+              <p className="text-xs text-[var(--text-muted)]">{t('kas.totalBill')}</p>
+              <p className="font-num text-2xl font-extrabold text-[var(--text-primary)] mt-0.5">{rp(modalBayar.nominal)}</p>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">{t('common.dueDate')}: {trText(modalBayar.jatuhTempo)}</p>
             </div>
 
             {bayarNotif && (
-              <div className={`p-3 rounded-xl text-xs font-bold text-center ${
-                bayarOk ? 'bg-green-50 text-[#1A6B4A]' : 'bg-red-50 text-[#E84040]'
-              }`}>
+              <div
+                role="status"
+                className={`p-3 rounded-xl text-xs font-bold text-center border ${
+                  bayarOk
+                    ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] border-[var(--border-subtle)]'
+                    : 'bg-[var(--danger-soft)] text-[var(--danger-ink)] border-[var(--danger-border)]'
+                }`}
+              >
                 {bayarNotif}
               </div>
             )}
 
             <div className="space-y-2">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest px-1">{t('kas.chooseMethod')}</p>
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider px-1">{t('kas.chooseMethod')}</p>
 
-              {/* Bayar via Dompet */}
               <button
                 type="button"
                 onClick={() => handleEksekusiBayarDompet(modalBayar.id)}
-                className="w-full p-3.5 bg-white border border-[#E2EBE7] hover:border-[#1A6B4A] rounded-2xl flex items-center justify-between text-left active:scale-98 transition-all shadow-sm"
+                className="w-full min-h-[56px] p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--brand)] rounded-xl flex items-center justify-between text-left active:scale-[0.99] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A]">
-                    <Wallet className="w-5 h-5 stroke-[2]" />
+                  <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+                    <Wallet aria-hidden="true" className="w-5 h-5 stroke-[2]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#111F1A]">{t('kas.payWallet')}</p>
-                    <p className="text-[10px] text-[#8FA89E]">{t('kas.yourBalance')}: {rp(dompetSaldo)}</p>
+                    <p className="text-xs font-bold text-[var(--text-primary)]">{t('kas.payWallet')}</p>
+                    <p className="font-num text-[11px] text-[var(--text-muted)]">{t('kas.yourBalance')}: {rp(dompetSaldo)}</p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#1A6B4A]">{t('kas.payDirect')}</span>
+                <span className="text-xs font-bold text-[var(--brand-ink)]">{t('kas.payDirect')}</span>
               </button>
 
-              {/* Bayar via QRIS */}
               <button
                 type="button"
                 onClick={() => {
                   setModalBayar(null)
-                  navigate('/kas/qris')
+                  navigate(`/kas/qris?id=${modalBayar.id}`)
                 }}
-                className="w-full p-3.5 bg-white border border-[#E2EBE7] hover:border-[#1A6B4A] rounded-2xl flex items-center justify-between text-left active:scale-98 transition-all shadow-sm"
+                className="w-full min-h-[56px] p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--brand)] rounded-xl flex items-center justify-between text-left active:scale-[0.99] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#EBF7F1] flex items-center justify-center text-[#1A6B4A]">
-                    <QrCode className="w-5 h-5 stroke-[2]" />
+                  <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+                    <QrCode aria-hidden="true" className="w-5 h-5 stroke-[2]" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#111F1A]">{t('kas.scanDynamicQris')}</p>
-                    <p className="text-[10px] text-[#8FA89E]">{t('kas.qrisProviders')}</p>
+                    <p className="text-xs font-bold text-[var(--text-primary)]">{t('kas.scanDynamicQris')}</p>
+                    <p className="text-[11px] text-[var(--text-muted)]">{t('kas.qrisProviders')}</p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#1A6B4A]">{t('kas.showQr')}</span>
+                <span className="text-xs font-bold text-[var(--brand-ink)]">{t('kas.showQr')}</span>
               </button>
             </div>
 
             <Button variant="ghost" size="sm" onClick={() => setModalBayar(null)}>
               {t('common.close')}
             </Button>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   )
 }

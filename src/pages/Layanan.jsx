@@ -9,8 +9,7 @@ import {
   Calendar,
   HeartHandshake,
   Calculator,
-  ArrowRight,
-  TrendingUp,
+  ChevronRight,
 } from 'lucide-react'
 import { rp, shortRp } from '../lib/format'
 import Card from '../components/Card'
@@ -29,9 +28,9 @@ export default function Layanan() {
   const { t, trText, trStatus } = useI18n()
 
   const jenisPinjaman = [
-    { icon: Sprout, label: trText('Pertanian'), color: 'text-[#1A6B4A]' },
-    { icon: Waves, label: trText('Perikanan'), color: 'text-[#2B6CB0]' },
-    { icon: AlertCircle, label: trText('Pribadi/Darurat'), color: 'text-[#E84040]' },
+    { icon: Sprout, label: trText('Pertanian'), color: 'text-[var(--brand-ink)]' },
+    { icon: Waves, label: trText('Perikanan'), color: 'text-[var(--accent-ink)]' },
+    { icon: AlertCircle, label: trText('Pribadi/Darurat'), color: 'text-[var(--danger-ink)]' },
   ]
 
   const [jenis, setJenis] = useState(0)
@@ -44,28 +43,28 @@ export default function Layanan() {
 
   const layananMenu = [
     {
-      icon: Users, label: 'Arisan Digital', bg: 'bg-[#FEF3DC]', color: 'text-[#B7791F]',
+      icon: Users, label: 'Arisan Digital', bg: 'bg-[var(--accent-soft)]', color: 'text-[var(--accent-ink)]',
       desc: t('layanan.arisanDesc'),
       badge: t('layanan.arisanBadge'),
-      to: '/layanan/arisan'
+      to: '/layanan/arisan',
     },
     {
-      icon: Landmark, label: t('layanan.financingTitle'), bg: 'bg-[#E8EEF9]', color: 'text-[#2B6CB0]',
+      icon: Landmark, label: t('layanan.financingTitle'), bg: 'bg-[var(--brand-soft)]', color: 'text-[var(--brand-ink)]',
       desc: t('layanan.financingDesc'),
       badge: t('layanan.activeBadge', { count: pinjamanList.length }),
-      to: '/layanan/ajukan-pinjaman'
+      to: '/layanan/ajukan-pinjaman',
     },
     {
-      icon: Calendar, label: t('layanan.kegiatanTitle'), bg: 'bg-[#E6F4EE]', color: 'text-[#1A6B4A]',
+      icon: Calendar, label: t('layanan.kegiatanTitle'), bg: 'bg-[var(--bg-subtle)]', color: 'text-[var(--text-primary)]',
       desc: t('layanan.kegiatanDesc'),
       badge: t('layanan.eventBadge', { count: kegiatanList.length }),
-      to: '/layanan/kegiatan'
+      to: '/layanan/kegiatan',
     },
     {
-      icon: HeartHandshake, label: t('layanan.sosialTitle'), bg: 'bg-[#FAEAEA]', color: 'text-[#C53030]',
+      icon: HeartHandshake, label: t('layanan.sosialTitle'), bg: 'bg-[var(--danger-soft)]', color: 'text-[var(--danger-ink)]',
       desc: t('layanan.sosialDesc'),
       badge: t('layanan.openBadge'),
-      to: '/layanan/kegiatan'
+      to: '/layanan/kegiatan',
     },
   ]
 
@@ -86,9 +85,9 @@ export default function Layanan() {
     <div className="w-full">
 
       {/* ── HEADER ── */}
-      <div className="bg-[#F4F7F5] pt-12 pb-2 px-5">
-        <h1 className="text-xl font-extrabold text-[#111F1A] tracking-tight">{t('layanan.title')}</h1>
-        <p className="text-xs text-[#8FA89E] mt-0.5">{t('layanan.subtitle')}</p>
+      <div className="bg-[var(--bg-canvas)] pt-12 pb-2 px-5">
+        <h1 className="text-xl font-extrabold text-[var(--text-primary)] tracking-tight">{t('layanan.title')}</h1>
+        <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('layanan.subtitle')}</p>
       </div>
 
       <div className="px-4 mt-3 space-y-5 pb-20">
@@ -101,20 +100,22 @@ export default function Layanan() {
               <Card
                 key={l.label}
                 onClick={() => navigate(l.to)}
-                className="p-4 cursor-pointer active:scale-95 transition-transform hover:shadow-md"
+                className="p-4 flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between mb-2.5">
                   <div className={`w-11 h-11 ${l.bg} ${l.color} rounded-xl flex items-center justify-center`}>
-                    <Icon className="w-5 h-5 stroke-[2]" />
+                    <Icon aria-hidden="true" className="w-5 h-5 stroke-[2]" />
                   </div>
                   {l.badge && (
-                    <span className="text-[10px] font-bold bg-[#E6F4EE] text-[#1A6B4A] px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-bold bg-[var(--brand-soft)] text-[var(--brand-ink)] px-2 py-0.5 rounded-md">
                       {l.badge}
                     </span>
                   )}
                 </div>
-                <p className="text-sm font-bold text-[#111F1A]">{l.label}</p>
-                <p className="text-xs text-[#8FA89E] mt-0.5 leading-relaxed">{l.desc}</p>
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{l.label}</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">{l.desc}</p>
+                </div>
               </Card>
             )
           })}
@@ -123,37 +124,39 @@ export default function Layanan() {
         {/* ── PEMBIAYAAN SECTION ── */}
         <div>
           <div className="flex items-center justify-between mb-2.5 px-1">
-            <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest">{t('layanan.revolving')}</p>
+            <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">{t('layanan.revolving')}</p>
             <button
+              type="button"
               onClick={() => navigate('/layanan/ajukan-pinjaman')}
-              className="text-xs font-bold text-[#1A6B4A]"
+              className="min-h-[36px] text-xs font-bold text-[var(--brand-ink)] hover:underline"
             >
               {t('layanan.applyLoan')}
             </button>
           </div>
 
           {/* Score card */}
-          <div
+          <button
+            type="button"
             onClick={() => navigate('/profil/skor')}
-            className="bg-gradient-to-r from-[#1A6B4A] to-[#4DB87F] rounded-2xl p-4 flex items-center gap-4 mb-3 shadow-[0_4px_16px_rgba(26,107,74,0.3)] cursor-pointer active:scale-98 transition-transform"
+            className="w-full text-left bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-4 flex items-center gap-4 mb-3 active:scale-[0.99] transition-transform"
           >
-            <div className="w-16 h-16 rounded-full bg-white/15 border-2 border-white/40 flex flex-col items-center justify-center flex-shrink-0">
-              <span className="text-xl font-extrabold text-white leading-none">{currentUser.skor}</span>
-              <span className="text-[9px] text-white/70 font-semibold mt-0.5">{t('layanan.scoreLabel')}</span>
+            <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/30 flex flex-col items-center justify-center flex-shrink-0">
+              <span className="font-num text-xl font-extrabold text-white leading-none">{currentUser.skor}</span>
+              <span className="text-[10px] text-[var(--hero-muted)] font-semibold mt-0.5">{t('layanan.scoreLabel')}</span>
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between">
                 <p className="text-white font-bold text-sm">{t('layanan.yourScore')}</p>
-                <span className="text-[10px] text-white/80 font-bold flex items-center gap-0.5">
-                  {t('layanan.details')} <ArrowRight className="w-3 h-3 stroke-[2]" />
+                <span className="text-[11px] text-[var(--hero-muted)] font-bold flex items-center gap-0.5">
+                  {t('layanan.details')} <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                 </span>
               </div>
-              <p className="text-white/70 text-xs">{t('layanan.availableLimit')}</p>
-              <span className="inline-block bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mt-1.5">
+              <p className="text-[var(--hero-muted)] text-xs">{t('layanan.availableLimit')}</p>
+              <span className="font-num inline-block bg-white/15 border border-white/25 text-white text-xs font-bold px-3 py-1 rounded-lg mt-1.5">
                 {shortRp(currentUser.plafonTersedia)}
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Jenis selector */}
           <div className="flex gap-2 mb-3">
@@ -162,17 +165,18 @@ export default function Layanan() {
               return (
                 <button
                   key={j.label}
+                  type="button"
                   onClick={() => setJenis(i)}
-                  className={`flex-1 flex flex-col items-center gap-1.5 py-2.5 rounded-xl border-2 transition-all text-sm ${
+                  className={`flex-1 min-h-[56px] flex flex-col items-center gap-1.5 py-2.5 rounded-xl border-2 transition-colors ${
                     jenis === i
-                      ? 'border-[#1A6B4A] bg-[#E8F4EE] font-bold'
-                      : 'border-[#E2EBE7] bg-white'
+                      ? 'border-[var(--brand)] bg-[var(--brand-soft)] font-bold'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                   }`}
                 >
                   <div className={j.color}>
-                    <Icon className="w-5 h-5 stroke-[2]" />
+                    <Icon aria-hidden="true" className="w-5 h-5 stroke-[2]" />
                   </div>
-                  <span className="text-[11px] font-semibold text-[#4A6358]">{j.label}</span>
+                  <span className="text-[11px] font-semibold text-[var(--text-secondary)]">{j.label}</span>
                 </button>
               )
             })}
@@ -180,22 +184,23 @@ export default function Layanan() {
 
           {/* Simulasi */}
           <Card className="p-4">
-            <p className="text-sm font-bold text-[#111F1A] mb-2 flex items-center gap-1.5">
-              <Calculator className="w-4 h-4 text-[#1A6B4A] stroke-[2]" />
+            <label htmlFor="simulasi-nominal-range" className="text-sm font-bold text-[var(--text-primary)] mb-2 flex items-center gap-1.5">
+              <Calculator aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
               {t('layanan.simTitle')}
-            </p>
-            <p className="text-2xl font-extrabold text-[#1A6B4A] mb-2">{rp(nominal)}</p>
+            </label>
+            <p className="font-num text-2xl font-extrabold text-[var(--brand-ink)] mb-2">{rp(nominal)}</p>
 
             <input
+              id="simulasi-nominal-range"
               type="range"
               min={200000}
               max={currentUser.plafonTersedia}
               step={100000}
               value={nominal}
               onChange={e => setNominal(+e.target.value)}
-              className="w-full mb-1 accent-[#1A6B4A]"
+              className="w-full mb-1 accent-[var(--brand)]"
             />
-            <div className="flex justify-between text-[10px] text-[#8FA89E] mb-3">
+            <div className="font-num flex justify-between text-[11px] text-[var(--text-muted)] mb-3">
               <span>{shortRp(200000)}</span><span>{shortRp(currentUser.plafonTersedia)}</span>
             </div>
 
@@ -204,11 +209,12 @@ export default function Layanan() {
               {[3, 6, 12].map((tn) => (
                 <button
                   key={tn}
+                  type="button"
                   onClick={() => setTenor(tn)}
-                  className={`flex-1 py-2 rounded-full text-xs font-bold border-2 transition-all ${
+                  className={`font-num flex-1 min-h-[44px] py-2 rounded-xl text-xs font-bold border transition-colors ${
                     tenor === tn
-                      ? 'border-[#1A6B4A] bg-[#E8F4EE] text-[#1A6B4A]'
-                      : 'border-[#E2EBE7] bg-white text-[#4A6358]'
+                      ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-ink)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {tn} {t('common.months')}
@@ -223,9 +229,9 @@ export default function Layanan() {
                 { label: t('layanan.totalPay'), val: shortRp(cicilan * tenor) },
                 { label: t('layanan.serviceFee'), val: `1.5%/${t('common.monthShort')}` },
               ].map((r) => (
-                <div key={r.label} className="bg-[#F4F7F5] rounded-xl p-2.5 text-center">
-                  <p className="text-[10px] text-[#8FA89E] font-semibold mb-0.5">{r.label}</p>
-                  <p className="text-xs font-extrabold text-[#111F1A]">{r.val}</p>
+                <div key={r.label} className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl p-2.5 text-center">
+                  <p className="text-[11px] text-[var(--text-muted)] font-semibold mb-0.5">{r.label}</p>
+                  <p className="font-num text-xs font-extrabold text-[var(--text-primary)]">{r.val}</p>
                 </div>
               ))}
             </div>
@@ -233,25 +239,28 @@ export default function Layanan() {
             <Button
               variant="primary"
               full
-              className="flex items-center justify-center gap-1.5"
               onClick={() => navigate('/layanan/ajukan-pinjaman')}
             >
               {t('layanan.applyThis')}
-              <ArrowRight className="w-4 h-4 stroke-[2]" />
             </Button>
           </Card>
 
           {/* Pinjaman aktif */}
           {pinjamanList.length > 0 && (
             <div className="mt-4">
-              <p className="text-[11px] font-bold text-[#4A6358] uppercase tracking-widest mb-2 px-1">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
                 {t('layanan.ongoingLoans')}
               </p>
 
               {bayarNotif && (
-                <div className={`p-3 rounded-xl text-xs font-bold text-center mb-2 ${
-                  bayarOk ? 'bg-green-50 text-[#1A6B4A]' : 'bg-red-50 text-[#E84040]'
-                }`}>
+                <div
+                  role="status"
+                  className={`p-3 rounded-xl text-xs font-bold text-center mb-2 border ${
+                    bayarOk
+                      ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] border-[var(--border-subtle)]'
+                      : 'bg-[var(--danger-soft)] text-[var(--danger-ink)] border-[var(--danger-border)]'
+                  }`}
+                >
                   {bayarNotif}
                 </div>
               )}
@@ -260,33 +269,33 @@ export default function Layanan() {
                 const pct = Math.round((p.terbayar / p.nominal) * 100)
                 return (
                   <Card key={p.id} className="p-4 space-y-3">
-                    <div className="flex items-start justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#E8EEF9] text-[#2B6CB0] flex items-center justify-center flex-shrink-0">
-                          <Landmark className="w-4 h-4 stroke-[2]" />
+                        <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
+                          <Landmark aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-[#111F1A]">
+                          <p className="text-sm font-bold text-[var(--text-primary)]">
                             {trText(p.judul)}
                           </p>
-                          <p className="text-xs text-[#8FA89E] mt-0.5">
+                          <p className="text-xs text-[var(--text-muted)] mt-0.5">
                             {t('layanan.disbursed', { date: trText(p.tglPencairan), tenor: p.tenorBulan })}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-bold bg-[#E6F4EE] text-[#1A6B4A] px-2.5 py-1 rounded-full">
+                      <span className="text-[11px] font-bold bg-[var(--brand-soft)] text-[var(--brand-ink)] px-2.5 py-1 rounded-lg">
                         {trStatus(p.status)}
                       </span>
                     </div>
 
-                    <div className="w-full h-2 bg-[#F4F7F5] rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#1A6B4A] to-[#4DB87F] rounded-full"
+                        className="h-full bg-[var(--brand)] rounded-full"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
 
-                    <div className="flex justify-between text-xs text-[#8FA89E]">
+                    <div className="font-num flex justify-between text-xs text-[var(--text-muted)]">
                       <span>{t('layanan.paidProgress', { paid: shortRp(p.terbayar), total: shortRp(p.nominal) })}</span>
                       <span>{t('layanan.remainingPrincipal', { amount: shortRp(p.sisaPokok) })}</span>
                     </div>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import Modal from '../../components/Modal'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
@@ -115,21 +116,23 @@ export default function Kegiatan() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#F4F7F5] flex flex-col pt-12 pb-24">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Header */}
-      <div className="bg-white px-5 py-4 border-b border-[#E2EBE7] flex items-center gap-3 sticky top-0 z-10 shadow-xs">
+      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="text-[#1A6B4A] active:scale-95 transition-transform"
+          aria-label={t('common.back')}
           title={t('common.back')}
+          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
         </button>
-        <h1 className="text-[#111F1A] font-bold text-base flex-1">{t('kegiatan.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('kegiatan.title')}</h1>
       </div>
 
       {/* Tab Switcher */}
-      <div className="bg-white px-5 flex gap-2 border-b border-[#E2EBE7]">
+      <div role="tablist" aria-label={t('kegiatan.title')} className="bg-[var(--bg-surface)] px-5 flex gap-2 border-b border-[var(--border-subtle)]">
         {[
           { key: 'kegiatan', label: t('kegiatan.tabKegiatan'), icon: Calendar },
           { key: 'sosial', label: t('kegiatan.tabSosial'), icon: Heart },
@@ -138,14 +141,17 @@ export default function Kegiatan() {
           return (
             <button
               key={tabItem.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === tabItem.key}
               onClick={() => setTab(tabItem.key)}
-              className={`py-3 text-xs font-bold border-b-2 transition-all active:scale-95 flex-1 text-center flex items-center justify-center gap-1.5 ${
+              className={`min-h-[44px] py-3 text-xs font-bold border-b-2 transition-colors flex-1 text-center flex items-center justify-center gap-1.5 ${
                 tab === tabItem.key
-                  ? 'border-[#1A6B4A] text-[#1A6B4A]'
-                  : 'border-transparent text-[#8FA89E]'
+                  ? 'border-[var(--brand-ink)] text-[var(--brand-ink)]'
+                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Icon className="w-3.5 h-3.5 stroke-[2]" />
+              <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               {tabItem.label}
             </button>
           )
@@ -156,13 +162,17 @@ export default function Kegiatan() {
         {/* TAB KEGIATAN */}
         {tab === 'kegiatan' && (
           <>
-            <div className="bg-[#E6F4EE] rounded-2xl p-4 text-xs text-[#1A6B4A] leading-relaxed">
-              <strong>{t('kegiatan.bannerTitle')}</strong> {t('kegiatan.bannerDesc')}
+            <div className="bg-[var(--brand-soft)] border border-[var(--border-subtle)] rounded-2xl p-4 text-xs text-[var(--brand-ink)] leading-relaxed">
+              <strong>{t('kegiatan.bannerTitle')}</strong>{' '}
+              <span className="text-[var(--text-primary)]">{t('kegiatan.bannerDesc')}</span>
             </div>
 
             {suksesTambah && (
-              <div className="bg-[#E6F4EE] border border-[#1A6B4A]/30 text-[#1A6B4A] text-xs font-bold p-3 rounded-2xl flex items-center justify-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 stroke-[2]" />
+              <div
+                role="status"
+                className="bg-[var(--brand-soft)] border border-[var(--border-subtle)] text-[var(--brand-ink)] text-xs font-bold p-3 rounded-xl flex items-center justify-center gap-1.5"
+              >
+                <CheckCircle2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 <span>{suksesTambah}</span>
               </div>
             )}
@@ -172,172 +182,194 @@ export default function Kegiatan() {
                 full
                 size="sm"
                 variant="primary"
-                className="flex items-center justify-center gap-1.5"
                 onClick={() => {
                   setErrorTambah('')
                   setModalTambah(true)
                 }}
               >
-                <PlusCircle className="w-4 h-4 stroke-[2]" />
+                <PlusCircle aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 <span>{t('kegiatan.addBtn')}</span>
               </Button>
             )}
 
-            {kegiatanList.map((k) => {
-              const pct = Math.min(100, Math.round((k.terkumpul / k.target) * 100))
-              return (
-                <Card key={k.id} className="p-4 flex flex-col gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#E6F4EE] flex items-center justify-center text-[#1A6B4A] flex-shrink-0">
-                      <Calendar className="w-5 h-5 stroke-[2]" />
+            {kegiatanList.length === 0 ? (
+              <Card className="p-6 text-center">
+                <p className="text-xs text-[var(--text-secondary)]">Belum ada agenda kegiatan warga.</p>
+              </Card>
+            ) : (
+              kegiatanList.map((k) => {
+                const pct = Math.min(100, Math.round((k.terkumpul / k.target) * 100))
+                return (
+                  <Card key={k.id} className="p-4 flex flex-col gap-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)] flex-shrink-0">
+                        <Calendar aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-[var(--text-primary)] text-sm">{trText(k.nama)}</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('kegiatan.committee', { name: trText(k.panitia) })}</p>
+                        <p className="font-num text-xs text-[var(--text-secondary)] mt-0.5">{t('kegiatan.rabTarget')} <strong>{rp(k.target)}</strong></p>
+                      </div>
+                      <span className="font-num text-xs font-extrabold text-[var(--brand-ink)] bg-[var(--brand-soft)] px-2.5 py-1 rounded-lg">
+                        {pct}%
+                      </span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[#111F1A] text-sm">{trText(k.nama)}</p>
-                      <p className="text-xs text-[#8FA89E] mt-0.5">{t('kegiatan.committee', { name: trText(k.panitia) })}</p>
-                      <p className="text-[11px] text-[#4A6358] mt-0.5">{t('kegiatan.rabTarget')} <strong>{rp(k.target)}</strong></p>
-                    </div>
-                    <span className="text-xs font-extrabold text-[#1A6B4A] bg-[#E6F4EE] px-2.5 py-1 rounded-full">
-                      {pct}%
-                    </span>
-                  </div>
 
-                  {/* Progress */}
-                  <div>
-                    <div className="flex justify-between text-xs text-[#4A6358] mb-1.5 font-medium">
-                      <span>{t('kegiatan.collected')} <strong>{rp(k.terkumpul)}</strong></span>
-                      <span>{t('kegiatan.remaining')} {shortRp(Math.max(0, k.target - k.terkumpul))}</span>
+                    <div>
+                      <div className="font-num flex justify-between text-xs text-[var(--text-secondary)] mb-1.5 font-medium">
+                        <span>{t('kegiatan.collected')} <strong>{rp(k.terkumpul)}</strong></span>
+                        <span>{t('kegiatan.remaining')} {shortRp(Math.max(0, k.target - k.terkumpul))}</span>
+                      </div>
+                      <div className="w-full h-2.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--brand)] rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full h-2.5 bg-[#E2EBE7] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-[#1A6B4A] to-[#4DB87F] rounded-full transition-all duration-500"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
 
-                  <div className="flex gap-2 pt-1">
-                    <Button
-                      full
-                      size="sm"
-                      variant="primary"
-                      className="flex items-center justify-center gap-1.5"
-                      onClick={() => {
-                        setModalPatungan({ ...k, type: 'kegiatan' })
-                        setNominalInput(20000)
-                      }}
-                    >
-                      <Handshake className="w-4 h-4 stroke-[2]" />
-                      {t('kegiatan.joinBtn')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => navigate('/kas')}
-                    >
-                      {t('kegiatan.rabNote')}
-                    </Button>
-                  </div>
-                </Card>
-              )
-            })}
+                    <div className="flex gap-2 pt-1">
+                      <Button
+                        full
+                        size="sm"
+                        variant="primary"
+                        onClick={() => {
+                          setModalPatungan({ ...k, type: 'kegiatan' })
+                          setNominalInput(20000)
+                        }}
+                      >
+                        <Handshake aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                        <span>{t('kegiatan.joinBtn')}</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigate('/kas')}
+                      >
+                        {t('kegiatan.rabNote')}
+                      </Button>
+                    </div>
+                  </Card>
+                )
+              })
+            )}
           </>
         )}
 
         {/* TAB DANA SOSIAL */}
         {tab === 'sosial' && (
           <>
-            <div className="bg-[#FAEAEA] rounded-2xl p-4 text-xs text-[#E84040] leading-relaxed">
-              <strong>{t('kegiatan.sosialBannerTitle')}</strong> {t('kegiatan.sosialBannerDesc')}
+            <div className="bg-[var(--danger-soft)] border border-[var(--danger-border)] rounded-2xl p-4 text-xs text-[var(--danger-ink)] leading-relaxed">
+              <strong>{t('kegiatan.sosialBannerTitle')}</strong>{' '}
+              <span className="text-[var(--text-primary)]">{t('kegiatan.sosialBannerDesc')}</span>
             </div>
 
-            {sosialList.map((d) => {
-              const pct = Math.min(100, Math.round((d.terkumpul / d.target) * 100))
-              return (
-                <Card key={d.id} className="p-4 flex flex-col gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-red-50 flex items-center justify-center text-[#E84040] flex-shrink-0">
-                      <HeartHandshake className="w-5 h-5 stroke-[2]" />
+            {sosialList.length === 0 ? (
+              <Card className="p-6 text-center">
+                <p className="text-xs text-[var(--text-secondary)]">Belum ada program dana sosial aktif.</p>
+              </Card>
+            ) : (
+              sosialList.map((d) => {
+                const pct = Math.min(100, Math.round((d.terkumpul / d.target) * 100))
+                return (
+                  <Card key={d.id} className="p-4 flex flex-col gap-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-11 h-11 rounded-xl bg-[var(--danger-soft)] flex items-center justify-center text-[var(--danger-ink)] flex-shrink-0">
+                        <HeartHandshake aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-[var(--text-primary)] text-sm">{trText(d.nama)}</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('kegiatan.recipient', { name: trText(d.penerima) })}</p>
+                        <p className="text-[11px] text-[var(--danger-ink)] mt-1 bg-[var(--danger-soft)] p-2 rounded-lg">
+                          <strong>{t('kegiatan.reason')}</strong> {trText(d.alasan)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[#111F1A] text-sm">{trText(d.nama)}</p>
-                      <p className="text-xs text-[#8FA89E] mt-0.5">{t('kegiatan.recipient', { name: trText(d.penerima) })}</p>
-                      <p className="text-[11px] text-[#E84040] mt-1 bg-red-50 p-1.5 rounded-lg">
-                        <strong>{t('kegiatan.reason')}</strong> {trText(d.alasan)}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div>
-                    <div className="flex justify-between text-xs text-[#4A6358] mb-1.5">
-                      <span>{t('kegiatan.collected')} <strong>{rp(d.terkumpul)}</strong></span>
-                      <span>{t('kegiatan.target', { amount: rp(d.target), pct })}</span>
+                    <div>
+                      <div className="font-num flex justify-between text-xs text-[var(--text-secondary)] mb-1.5">
+                        <span>{t('kegiatan.collected')} <strong>{rp(d.terkumpul)}</strong></span>
+                        <span>{t('kegiatan.target', { amount: rp(d.target), pct })}</span>
+                      </div>
+                      <div className="w-full h-2.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--danger)] rounded-full transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full h-2.5 bg-[#E2EBE7] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#E84040] rounded-full transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
 
-                  <Button
-                    full
-                    size="sm"
-                    variant="danger"
-                    className="flex items-center justify-center gap-1.5"
-                    onClick={() => {
-                      setModalPatungan({ ...d, type: 'sosial' })
-                      setNominalInput(10000)
-                    }}
-                  >
-                    <Heart className="w-4 h-4 stroke-[2]" />
-                    {t('kegiatan.sendDonation')}
-                  </Button>
-                </Card>
-              )
-            })}
+                    <Button
+                      full
+                      size="sm"
+                      variant="danger"
+                      onClick={() => {
+                        setModalPatungan({ ...d, type: 'sosial' })
+                        setNominalInput(10000)
+                      }}
+                    >
+                      <Heart aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                      <span>{t('kegiatan.sendDonation')}</span>
+                    </Button>
+                  </Card>
+                )
+              })
+            )}
           </>
         )}
       </div>
 
       {/* MODAL NOMINAL PATUNGAN / DONASI */}
-      {modalPatungan && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
+      <Modal
+        isOpen={!!modalPatungan}
+        onClose={() => setModalPatungan(null)}
+        labelledBy="modal-patungan-title"
+      >
+        {modalPatungan && (
+          <>
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#111F1A]">
+              <h3 id="modal-patungan-title" className="font-bold text-sm text-[var(--text-primary)]">
                 {modalPatungan.type === 'kegiatan' ? t('kegiatan.modalJoinTitle') : t('kegiatan.modalDonateTitle')}
               </h3>
               <button
+                type="button"
                 onClick={() => setModalPatungan(null)}
-                className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors"
+                aria-label={t('common.close')}
+                className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               >
-                <X className="w-4 h-4 stroke-[2]" />
+                <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </button>
             </div>
 
-            <p className="text-xs text-[#4A6358] font-semibold">{trText(modalPatungan.nama)}</p>
+            <p className="text-xs text-[var(--text-secondary)] font-semibold">{trText(modalPatungan.nama)}</p>
 
             {pesanNotif && (
-              <div className={`p-3 rounded-xl text-xs font-bold text-center ${
-                notifOk ? 'bg-green-50 text-[#1A6B4A]' : 'bg-red-50 text-[#E84040]'
-              }`}>
+              <div
+                role="status"
+                className={`p-3 rounded-xl text-xs font-bold text-center border ${
+                  notifOk
+                    ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] border-[var(--border-subtle)]'
+                    : 'bg-[var(--danger-soft)] text-[var(--danger-ink)] border-[var(--danger-border)]'
+                }`}
+              >
                 {pesanNotif}
               </div>
             )}
 
             <div>
-              <p className="text-xs text-[#8FA89E] mb-2">{t('kegiatan.chooseAmount')}</p>
+              <label htmlFor="kegiatan-nominal-input" className="text-xs text-[var(--text-muted)] mb-2 block">
+                {t('kegiatan.chooseAmount')}
+              </label>
               <div className="grid grid-cols-2 gap-2 mb-2">
                 {nominalCepat.map(n => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => setNominalInput(n)}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`font-num min-h-[44px] py-2 px-3 rounded-xl border text-xs font-bold transition-colors ${
                       nominalInput === n
-                        ? 'bg-[#1A6B4A] text-white border-[#1A6B4A]'
-                        : 'bg-white text-[#4A6358] border-[#E2EBE7]'
+                        ? 'bg-[var(--brand)] text-white border-[var(--brand)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                     }`}
                   >
                     {shortRp(n)}
@@ -346,16 +378,17 @@ export default function Kegiatan() {
               </div>
 
               <input
+                id="kegiatan-nominal-input"
                 type="number"
                 placeholder={t('kegiatan.otherAmountPlaceholder')}
                 value={nominalInput}
                 onChange={e => setNominalInput(Number(e.target.value))}
-                className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A] font-bold"
+                className="font-num w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)] font-bold"
               />
             </div>
 
-            <p className="text-[10px] text-[#8FA89E]">
-              {t('kegiatan.deductFromWallet')} <strong>{rp(dompetSaldo)}</strong>
+            <p className="font-num text-[11px] text-[var(--text-muted)]">
+              {t('kegiatan.deductFromWallet')} <strong className="text-[var(--text-primary)]">{rp(dompetSaldo)}</strong>
             </p>
 
             <div className="flex gap-2">
@@ -382,113 +415,117 @@ export default function Kegiatan() {
                 {t('kegiatan.confirmPay')}
               </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
 
       {/* MODAL TAMBAH KEGIATAN WARGA (KHUSUS KETUA) */}
-      {modalTambah && isKetua && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4">
-          <div className="bg-white rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 animate-scale-up">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-bold text-base text-[#111F1A]">{t('kegiatan.modalAddTitle')}</h3>
-                <p className="text-[11px] text-[#8FA89E] mt-0.5">{t('kegiatan.modalAddSub')}</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleCloseModalTambah}
-                className="w-8 h-8 rounded-full bg-[#F4F7F5] hover:bg-[#E2EBE7] flex items-center justify-center text-[#8FA89E] hover:text-[#111F1A] transition-colors flex-shrink-0"
-              >
-                <X className="w-4 h-4 stroke-[2]" />
-              </button>
-            </div>
-
-            {errorTambah && (
-              <div className="p-3 rounded-xl text-xs font-bold text-center bg-red-50 text-[#E84040]">
-                {errorTambah}
-              </div>
-            )}
-
-            <form onSubmit={handleSimpanKegiatan} className="space-y-3">
-              <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">
-                  {t('kegiatan.fieldName')}
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('kegiatan.fieldNamePlaceholder')}
-                  value={namaKegiatan}
-                  onChange={e => setNamaKegiatan(e.target.value)}
-                  className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">
-                  {t('kegiatan.fieldCommittee')}
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('kegiatan.fieldCommitteePlaceholder')}
-                  value={panitiaKegiatan}
-                  onChange={e => setPanitiaKegiatan(e.target.value)}
-                  className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-[#4A6358] font-semibold block mb-1">
-                  {t('kegiatan.fieldTarget')}
-                </label>
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  {targetCepat.map(n => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setTargetKegiatan(n)}
-                      className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                        Number(targetKegiatan) === n
-                          ? 'bg-[#1A6B4A] text-white border-[#1A6B4A]'
-                          : 'bg-white text-[#4A6358] border-[#E2EBE7]'
-                      }`}
-                    >
-                      {shortRp(n)}
-                    </button>
-                  ))}
-                </div>
-                <input
-                  type="number"
-                  min={1000}
-                  step={1000}
-                  placeholder={t('kegiatan.fieldTargetPlaceholder')}
-                  value={targetKegiatan}
-                  onChange={e => setTargetKegiatan(e.target.value)}
-                  className="w-full border border-[#E2EBE7] rounded-xl px-4 py-2.5 text-xs bg-[#F4F7F5] focus:outline-none focus:border-[#1A6B4A] font-bold"
-                  required
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  full
-                  onClick={handleCloseModalTambah}
-                >
-                  {t('common.cancel')}
-                </Button>
-                <Button type="submit" variant="primary" size="sm" full>
-                  {t('kegiatan.saveActivity')}
-                </Button>
-              </div>
-            </form>
+      <Modal
+        isOpen={modalTambah && isKetua}
+        onClose={handleCloseModalTambah}
+        labelledBy="modal-tambah-kegiatan-title"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 id="modal-tambah-kegiatan-title" className="font-bold text-base text-[var(--text-primary)]">{t('kegiatan.modalAddTitle')}</h3>
+            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">{t('kegiatan.modalAddSub')}</p>
           </div>
+          <button
+            type="button"
+            onClick={handleCloseModalTambah}
+            aria-label={t('common.close')}
+            className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex-shrink-0"
+          >
+            <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+          </button>
         </div>
-      )}
+
+        {errorTambah && (
+          <div role="alert" className="p-3 rounded-xl text-xs font-bold text-center bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger-ink)]">
+            {errorTambah}
+          </div>
+        )}
+
+        <form onSubmit={handleSimpanKegiatan} className="space-y-3">
+          <div>
+            <label htmlFor="kegiatan-field-name" className="text-xs text-[var(--text-secondary)] font-semibold block mb-1">
+              {t('kegiatan.fieldName')}
+            </label>
+            <input
+              id="kegiatan-field-name"
+              type="text"
+              placeholder={t('kegiatan.fieldNamePlaceholder')}
+              value={namaKegiatan}
+              onChange={e => setNamaKegiatan(e.target.value)}
+              className="w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)]"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="kegiatan-field-committee" className="text-xs text-[var(--text-secondary)] font-semibold block mb-1">
+              {t('kegiatan.fieldCommittee')}
+            </label>
+            <input
+              id="kegiatan-field-committee"
+              type="text"
+              placeholder={t('kegiatan.fieldCommitteePlaceholder')}
+              value={panitiaKegiatan}
+              onChange={e => setPanitiaKegiatan(e.target.value)}
+              className="w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)]"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="kegiatan-field-target" className="text-xs text-[var(--text-secondary)] font-semibold block mb-1">
+              {t('kegiatan.fieldTarget')}
+            </label>
+            <div className="grid grid-cols-2 gap-2 mb-2">
+              {targetCepat.map(n => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setTargetKegiatan(n)}
+                  className={`font-num min-h-[44px] py-2 px-3 rounded-xl border text-xs font-bold transition-colors ${
+                    Number(targetKegiatan) === n
+                      ? 'bg-[var(--brand)] text-white border-[var(--brand)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  {shortRp(n)}
+                </button>
+              ))}
+            </div>
+            <input
+              id="kegiatan-field-target"
+              type="number"
+              min={1000}
+              step={1000}
+              placeholder={t('kegiatan.fieldTargetPlaceholder')}
+              value={targetKegiatan}
+              onChange={e => setTargetKegiatan(e.target.value)}
+              className="font-num w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)] font-bold"
+              required
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              full
+              onClick={handleCloseModalTambah}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" variant="primary" size="sm" full>
+              {t('kegiatan.saveActivity')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }
