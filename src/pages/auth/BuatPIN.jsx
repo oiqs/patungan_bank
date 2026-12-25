@@ -8,7 +8,8 @@ const NUMPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del']
 
 export default function BuatPIN() {
   const navigate = useNavigate()
-  const { setPin, updateProfil } = useBankStore()
+  const { setPin, updateProfil, theme } = useBankStore()
+  const isDark = theme === 'dark'
   const { isEn, t } = useI18n()
 
   const [pinDigits, setPinDigits] = useState('')
@@ -104,28 +105,28 @@ export default function BuatPIN() {
           <div
             aria-hidden="true"
             className="absolute inset-2 rounded-full blur-xl transition-all duration-300"
-            style={{ backgroundColor: `rgba(22, 91, 64, ${0.12 + pinDigits.length * 0.028})` }}
+            style={{ backgroundColor: `rgba(${isDark ? '69, 200, 150' : '22, 91, 64'}, ${0.10 + pinDigits.length * 0.025})` }}
           />
           <svg
             viewBox="0 0 88 94"
-            className="w-[74px] h-[78px] relative z-10 drop-shadow-[0_10px_18px_rgba(16,69,48,0.14)]"
+            className="w-[74px] h-[78px] relative z-10 drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)]"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id="createPinShield" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#EDF7F2" />
-                <stop offset="100%" stopColor="#CBE6D7" />
+                <stop offset="0%" stopColor={isDark ? '#181E24' : '#EDF7F2'} />
+                <stop offset="100%" stopColor={isDark ? '#1B362C' : '#CBE6D7'} />
               </linearGradient>
               <linearGradient id="createPinShine" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
-                <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.12" />
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isDark ? '0.28' : '0.85'} />
+                <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.08" />
                 <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path
               d="M44 5 L76 17.5 C78.5 18.5 80 20.8 80 23.4 V45.5 C80 65.8 65.4 81.2 46.8 88.2 C45 88.9 43 88.9 41.2 88.2 C22.6 81.2 8 65.8 8 45.5 V23.4 C8 20.8 9.5 18.5 12 17.5 Z"
               fill="url(#createPinShield)"
-              stroke="rgba(22, 91, 64, 0.22)"
+              stroke={isDark ? 'rgba(69, 200, 150, 0.30)' : 'rgba(22, 91, 64, 0.22)'}
               strokeWidth="2.2"
             />
             <path
@@ -133,7 +134,7 @@ export default function BuatPIN() {
               fill="url(#createPinShine)"
             />
             {!saved && (
-              <g fill="#165B40">
+              <g fill={isDark ? '#45C896' : '#165B40'}>
                 <circle cx="44" cy="36" r="8.2" />
                 <path d="M29 58.2 C29 50.6 35.7 46.5 44 46.5 C52.3 46.5 59 50.6 59 58.2 C59 60.4 57.2 62 55 62 H33 C30.8 62 29 60.4 29 58.2 Z" />
               </g>
@@ -161,7 +162,7 @@ export default function BuatPIN() {
                 pinError
                   ? 'bg-[var(--danger)]'
                   : i < pinDigits.length
-                    ? 'bg-[var(--brand)] dark:bg-[#4DB87F] animate-pin-pop shadow-[0_0_0_3px_var(--brand-soft)]'
+                    ? 'bg-[var(--brand)] dark:bg-[#45C896] animate-pin-pop shadow-[0_0_0_3px_var(--brand-soft)]'
                     : 'bg-[var(--border-strong)]/40'
               }`}
             />

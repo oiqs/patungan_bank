@@ -63,60 +63,60 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* ── Surface & Pine Slate (Dark) ── */
-  --bg-backdrop: #080D0B;
-  --bg-canvas: #0E1612;
-  --bg-surface: #15221C;
-  --bg-surface-hover: #1B2C24;
-  --bg-subtle: #1E3028;
-  --bg-subtle-hover: #273D33;
+  /* ── Surface & Obsidian Charcoal Neutrals (Dark) ── */
+  --bg-backdrop: #050608;
+  --bg-canvas: #0B0D10;
+  --bg-surface: #14171C;
+  --bg-surface-hover: #1B1F27;
+  --bg-subtle: #1B1F26;
+  --bg-subtle-hover: #242933;
 
   /* ── Borders & Hairlines ── */
-  --border-subtle: #2A4036;
-  --border-strong: #3E5B4E;
+  --border-subtle: #252A34;
+  --border-strong: #5E6778;
 
   /* ── Ink / Typography ── */
-  --text-primary: #EFF3F0;
-  --text-secondary: #B8C7BF;
-  --text-muted: #95ABA0;
+  --text-primary: #F5F7FA;
+  --text-secondary: #B4BCC8;
+  --text-muted: #8E98A8;
 
-  /* ── Core Brand: Cooperative Forest Green ── */
-  --brand: #165B40;
-  --brand-hover: #1D7351;
-  --brand-deep: #0E3B29;
-  --brand-soft: #153326;
-  --brand-soft-hover: #1D4534;
-  --brand-ink: #66D49B;
+  /* ── Core Brand: Private-Bank Deep Emerald ── */
+  --brand: #147854;
+  --brand-hover: #16845C;
+  --brand-deep: #0E4D36;
+  --brand-soft: #122620;
+  --brand-soft-hover: #18342B;
+  --brand-ink: #45C896;
 
   /* ── Hero Brand Surface ── */
-  --hero-start: #0E3B29;
-  --hero-end: #165B40;
-  --hero-surface: rgba(255, 255, 255, 0.08);
-  --hero-border: rgba(255, 255, 255, 0.16);
-  --hero-text: #FFFFFF;
-  --hero-muted: #DCECE3;
-  --hero-in: #9CE7BE;
-  --hero-out: #FFD0D0;
+  --hero-start: #0D2D22;
+  --hero-end: #144936;
+  --hero-surface: rgba(255, 255, 255, 0.06);
+  --hero-border: rgba(255, 255, 255, 0.13);
+  --hero-text: #F8FAFC;
+  --hero-muted: #C4DDD2;
+  --hero-in: #6CE5B5;
+  --hero-out: #FFB4B4;
 
-  /* ── Deliberate Accent: Warm Ledger Brass ── */
-  --accent: #E39D24;
-  --accent-hover: #F0AA32;
-  --accent-on: #16231D;
-  --accent-soft: #2D2310;
-  --accent-ink: #F4BC52;
-  --accent-border: rgba(244, 188, 82, 0.28);
+  /* ── Deliberate Accent: Brushed Champagne Gold ── */
+  --accent: #D9A244;
+  --accent-hover: #E5B257;
+  --accent-on: #0B0D10;
+  --accent-soft: #262015;
+  --accent-ink: #E8BC66;
+  --accent-border: rgba(232, 188, 102, 0.24);
 
-  /* ── Semantic Danger ── */
-  --danger: #C62828;
-  --danger-hover: #DC3535;
-  --danger-soft: #32181A;
-  --danger-ink: #FF8A8A;
-  --danger-border: rgba(255, 138, 138, 0.28);
+  /* ── Semantic Danger: Muted Coral Crimson ── */
+  --danger: #C63636;
+  --danger-hover: #D43F3F;
+  --danger-soft: #2A1618;
+  --danger-ink: #F58989;
+  --danger-border: rgba(245, 137, 137, 0.24);
 
   /* ── Elevation & Focus ── */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-float: 0 12px 30px rgba(0, 0, 0, 0.5);
-  --focus-ring: #66D49B;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.65);
+  --focus-ring: #45C896;
 }
 
 @layer base {

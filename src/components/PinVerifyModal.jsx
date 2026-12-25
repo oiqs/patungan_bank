@@ -19,29 +19,29 @@ function ShieldEmblem({ status, progress, isDark }) {
   const isSuccess = status === 'success'
 
   const outerStroke = isError
-    ? (isDark ? 'rgba(255, 138, 138, 0.35)' : 'rgba(198, 40, 40, 0.25)')
-    : (isDark ? 'rgba(102, 212, 155, 0.32)' : 'rgba(22, 91, 64, 0.22)')
+    ? (isDark ? 'rgba(245, 137, 137, 0.34)' : 'rgba(198, 40, 40, 0.25)')
+    : (isDark ? 'rgba(69, 200, 150, 0.30)' : 'rgba(22, 91, 64, 0.22)')
 
   const gradStart = isError
-    ? (isDark ? '#3B1D1F' : '#FDECEC')
+    ? (isDark ? '#2B181A' : '#FDECEC')
     : isSuccess
-      ? (isDark ? '#1B4935' : '#D3F4E2')
-      : (isDark ? '#1A3B2D' : '#EDF7F2')
+      ? (isDark ? '#143328' : '#D3F4E2')
+      : (isDark ? '#181E24' : '#EDF7F2')
   const gradEnd = isError
-    ? (isDark ? '#542427' : '#F7D2D2')
+    ? (isDark ? '#422024' : '#F7D2D2')
     : isSuccess
-      ? (isDark ? '#276B4E' : '#9CE7BE')
-      : (isDark ? '#255641' : '#CBE6D7')
+      ? (isDark ? '#1D523E' : '#9CE7BE')
+      : (isDark ? '#1B362C' : '#CBE6D7')
 
   const iconFill = isError
-    ? (isDark ? '#FF8A8A' : '#C62828')
-    : (isDark ? '#66D49B' : '#165B40')
+    ? (isDark ? '#F58989' : '#C62828')
+    : (isDark ? '#45C896' : '#165B40')
 
   const glowColor = isError
-    ? 'rgba(198, 40, 40, 0.24)'
+    ? 'rgba(198, 54, 54, 0.24)'
     : isSuccess
-      ? 'rgba(34, 128, 91, 0.36)'
-      : `rgba(${isDark ? '102, 212, 155' : '22, 91, 64'}, ${0.12 + progress * 0.03})`
+      ? 'rgba(20, 120, 84, 0.36)'
+      : `rgba(${isDark ? '69, 200, 150' : '22, 91, 64'}, ${0.10 + progress * 0.025})`
 
   return (
     <div
@@ -69,8 +69,8 @@ function ShieldEmblem({ status, progress, isDark }) {
             <stop offset="100%" stopColor={gradEnd} />
           </linearGradient>
           <linearGradient id="pinShieldShine" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
-            <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.12" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isDark ? '0.26' : '0.85'} />
+            <stop offset="55%" stopColor="#FFFFFF" stopOpacity={isDark ? '0.06' : '0.12'} />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -324,7 +324,7 @@ export default function PinVerifyModal({
                     : status === 'success'
                       ? 'bg-[#22805B] scale-110'
                       : filled
-                        ? 'bg-[var(--brand)] dark:bg-[#4DB87F] animate-pin-pop shadow-[0_0_0_3px_var(--brand-soft)]'
+                        ? 'bg-[var(--brand)] dark:bg-[#45C896] animate-pin-pop shadow-[0_0_0_3px_var(--brand-soft)]'
                         : 'bg-[var(--border-strong)]/40'
                 }`}
               />

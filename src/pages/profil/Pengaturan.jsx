@@ -20,7 +20,6 @@ export default function Pengaturan() {
   const {
     theme,
     setTheme,
-    toggleTheme,
     pengingatIuranAktif,
     notifikasiKegiatanAktif,
     togglePengingatIuran,
@@ -53,7 +52,7 @@ export default function Pengaturan() {
           <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
             {t('settings.appearance')}
           </p>
-          <Card className="p-4 space-y-4">
+          <Card className="p-4">
             <div className="grid grid-cols-2 gap-3">
               {/* Pilihan Terang */}
               <button
@@ -103,12 +102,12 @@ export default function Pengaturan() {
               >
                 <div
                   className="w-full h-16 rounded-xl p-2 mb-2.5 border flex flex-col justify-between"
-                  style={{ backgroundColor: '#0E1612', borderColor: '#2A4036' }}
+                  style={{ backgroundColor: '#0B0D10', borderColor: '#252A34' }}
                 >
-                  <div className="h-2.5 w-12 rounded" style={{ backgroundColor: '#66D49B' }} />
+                  <div className="h-2.5 w-12 rounded" style={{ backgroundColor: '#45C896' }} />
                   <div className="space-y-1">
-                    <div className="h-2 w-full rounded" style={{ backgroundColor: '#15221C' }} />
-                    <div className="h-2 w-2/3 rounded" style={{ backgroundColor: '#2A4036' }} />
+                    <div className="h-2 w-full rounded" style={{ backgroundColor: '#14171C' }} />
+                    <div className="h-2 w-2/3 rounded" style={{ backgroundColor: '#252A34' }} />
                   </div>
                 </div>
 
@@ -123,32 +122,6 @@ export default function Pengaturan() {
                     </span>
                   )}
                 </div>
-              </button>
-            </div>
-
-            {/* Toggle Cepat Mode Gelap */}
-            <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('settings.darkMode')}</p>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  {isDark ? t('settings.darkModeActiveDesc') : t('settings.darkModeInactiveDesc')}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isDark}
-                onClick={toggleTheme}
-                aria-label={t('settings.darkMode')}
-                className={`w-12 h-7 rounded-full p-1 transition-colors flex-shrink-0 ${
-                  isDark ? 'bg-[var(--brand)]' : 'bg-[var(--border-strong)]'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${
-                    isDark ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
               </button>
             </div>
           </Card>

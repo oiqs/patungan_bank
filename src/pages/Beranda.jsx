@@ -146,7 +146,7 @@ export default function Beranda() {
           <button
             type="button"
             onClick={() => navigate('/pengurus')}
-            className="w-full text-left bg-[var(--hero-start)] hover:bg-[var(--brand-hover)] rounded-2xl p-4 text-white flex items-center justify-between active:scale-[0.99] transition-colors border border-[var(--border-subtle)]"
+            className="w-full text-left bg-[var(--hero-start)] hover:bg-[var(--hero-end)] rounded-2xl p-4 text-white flex items-center justify-between active:scale-[0.99] transition-colors border border-[var(--hero-border)]"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/12 flex items-center justify-center flex-shrink-0 text-[#F4BC52]">
@@ -194,9 +194,9 @@ export default function Beranda() {
         <button
           type="button"
           onClick={() => navigate('/ai-asisten')}
-          className="w-full text-left bg-[var(--brand)] hover:bg-[var(--brand-hover)] rounded-2xl p-3.5 text-white flex items-center gap-3 active:scale-[0.99] transition-colors border border-[var(--border-subtle)]"
+          className="w-full text-left bg-gradient-to-r from-[var(--hero-start)] to-[var(--hero-end)] hover:brightness-110 rounded-2xl p-3.5 text-white flex items-center gap-3 active:scale-[0.99] transition-all border border-[var(--hero-border)] shadow-[var(--shadow-card)]"
         >
-          <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center p-1.5 flex-shrink-0 border border-white/20">
+          <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center p-1.5 flex-shrink-0 border border-white/15">
             <NailongAvatar className="w-8 h-8" animated />
           </div>
           <div className="flex-1 min-w-0">
@@ -210,7 +210,7 @@ export default function Beranda() {
               {t('beranda.aiSub')}
             </p>
           </div>
-          <div className="flex-shrink-0 bg-white/15 border border-white/25 rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1 text-white">
+          <div className="flex-shrink-0 bg-white/10 border border-white/18 rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1 text-white">
             <span>{t('beranda.ask')}</span>
             <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
           </div>

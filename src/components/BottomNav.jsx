@@ -222,7 +222,7 @@ export default function BottomNav() {
     }
   }, [activeIdx, isHidden, tabRects])
 
-  const inactiveRgb = isDark ? [222, 232, 226] : [28, 44, 37]
+  const inactiveRgb = isDark ? [180, 188, 200] : [28, 44, 37]
   const activeRgb = [255, 255, 255]
 
   const triggerTabRipple = (idx) => {
@@ -269,12 +269,12 @@ export default function BottomNav() {
         ref={barRef}
         className="pointer-events-auto relative w-full h-[58px] px-[5px] rounded-full backdrop-blur-md backdrop-saturate-150 grid grid-cols-5 items-center overflow-hidden transition-colors"
         style={{
-          backgroundColor: isDark ? 'rgba(21, 34, 28, 0.74)' : 'rgba(255, 255, 255, 0.76)',
+          backgroundColor: isDark ? 'rgba(20, 23, 28, 0.80)' : 'rgba(255, 255, 255, 0.76)',
           border: isDark
-            ? '1px solid rgba(255, 255, 255, 0.14)'
+            ? '1px solid rgba(255, 255, 255, 0.11)'
             : '1px solid rgba(255, 255, 255, 0.8)',
           boxShadow: isDark
-            ? '0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+            ? '0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07)'
             : '0 8px 28px rgba(22, 35, 29, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88)',
         }}
       >
@@ -286,9 +286,11 @@ export default function BottomNav() {
             style={{
               left: `${pillState.left}px`,
               width: `${pillState.width}px`,
-              background: 'linear-gradient(90deg, #124E37 0%, #165B40 55%, #22805B 100%)',
+              background: isDark
+                ? 'linear-gradient(90deg, #0D3B2B 0%, #13543D 55%, #196D50 100%)'
+                : 'linear-gradient(90deg, #124E37 0%, #165B40 55%, #22805B 100%)',
               boxShadow: isDark
-                ? '0 3px 12px rgba(102, 212, 155, 0.22)'
+                ? '0 4px 14px rgba(13, 59, 43, 0.55)'
                 : '0 3px 12px rgba(22, 91, 64, 0.28)',
             }}
           />

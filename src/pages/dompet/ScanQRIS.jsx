@@ -65,7 +65,7 @@ export default function ScanQRIS() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#0E1612] text-white flex flex-col pt-12">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[#0B0D10] text-white flex flex-col pt-12">
       {/* Header */}
       <div className="px-5 py-3 flex items-center justify-between border-b border-white/10">
         <button
@@ -89,10 +89,10 @@ export default function ScanQRIS() {
 
           {/* Viewfinder Scanner */}
           <div className="relative w-64 h-64 border-2 border-white/30 rounded-2xl overflow-hidden flex items-center justify-center my-auto">
-            <div className="absolute top-2 left-2 w-8 h-8 border-t-4 border-l-4 border-[#66D49B] rounded-tl-lg" />
-            <div className="absolute top-2 right-2 w-8 h-8 border-t-4 border-r-4 border-[#66D49B] rounded-tr-lg" />
-            <div className="absolute bottom-2 left-2 w-8 h-8 border-b-4 border-l-4 border-[#66D49B] rounded-bl-lg" />
-            <div className="absolute bottom-2 right-2 w-8 h-8 border-b-4 border-r-4 border-[#66D49B] rounded-br-lg" />
+            <div className="absolute top-2 left-2 w-8 h-8 border-t-4 border-l-4 border-[#45C896] rounded-tl-lg" />
+            <div className="absolute top-2 right-2 w-8 h-8 border-t-4 border-r-4 border-[#45C896] rounded-tr-lg" />
+            <div className="absolute bottom-2 left-2 w-8 h-8 border-b-4 border-l-4 border-[#45C896] rounded-bl-lg" />
+            <div className="absolute bottom-2 right-2 w-8 h-8 border-b-4 border-r-4 border-[#45C896] rounded-br-lg" />
 
             <div className="absolute inset-x-0 top-1/2 h-0.5 bg-[#66D49B]/80" />
             <ScanLine aria-hidden="true" className="w-16 h-16 opacity-35 stroke-[1.5]" />

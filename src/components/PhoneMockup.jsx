@@ -37,11 +37,11 @@ export default function PhoneMockup({ children }) {
       onClick={() => navigate('/ai-asisten')}
       aria-label={t('ai.headerTitle')}
       title={t('ai.headerTitle')}
-      className="absolute bottom-[88px] right-4 z-50 min-h-[44px] bg-gradient-to-r from-[var(--hero-start)] via-[var(--brand)] to-[var(--brand-hover)] text-white pl-2.5 pr-3.5 py-2 rounded-full shadow-[var(--shadow-float)] flex items-center gap-1.5 text-xs font-bold active:scale-90 hover:scale-105 transition-all border border-white/30"
+      className="absolute bottom-[88px] right-4 z-50 min-h-[44px] bg-gradient-to-r from-[var(--hero-start)] to-[var(--hero-end)] text-white pl-2.5 pr-3.5 py-2 rounded-full shadow-[var(--shadow-float)] flex items-center gap-1.5 text-xs font-bold active:scale-90 hover:scale-105 transition-all border border-white/20"
     >
       <NailongAvatar className="w-5 h-5" animated />
       <span className="tracking-wide">patuAI</span>
-      <span className="w-2 h-2 rounded-full bg-[#4DB87F] shadow-[0_0_8px_#4DB87F]" />
+      <span className="w-2 h-2 rounded-full bg-[#45C896] shadow-[0_0_8px_#45C896]" />
     </button>
   )
 

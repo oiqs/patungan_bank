@@ -86,11 +86,11 @@ export default function ChatVirtualKeyboard({
   }
 
   const keyBg = isDark
-    ? 'bg-[#25342D] hover:bg-[#2F4239] active:bg-[var(--brand)] text-[#EFF3F0] shadow-[0_1px_0_rgba(0,0,0,0.45)]'
+    ? 'bg-[#1F242C] hover:bg-[#29303B] active:bg-[var(--brand)] text-[#F5F7FA] shadow-[0_1px_0_rgba(0,0,0,0.55)]'
     : 'bg-[#FFFFFF] hover:bg-[#F3F1EC] active:bg-[var(--brand-soft)] text-[#16231D] shadow-[0_1px_0_rgba(22,35,29,0.16)]'
 
   const fnKeyBg = isDark
-    ? 'bg-[#19251F] hover:bg-[#22322A] active:bg-[#2C4036] text-[#DCECE3] shadow-[0_1px_0_rgba(0,0,0,0.45)]'
+    ? 'bg-[#161A20] hover:bg-[#1E232B] active:bg-[#282F3A] text-[#B4BCC8] shadow-[0_1px_0_rgba(0,0,0,0.55)]'
     : 'bg-[#DDD8CC] hover:bg-[#D2CCB9] active:bg-[#C6BFA9] text-[#16231D] shadow-[0_1px_0_rgba(22,35,29,0.14)]'
 
   return (
@@ -99,7 +99,7 @@ export default function ChatVirtualKeyboard({
       onMouseDown={preventFocusLoss}
       className={`flex-shrink-0 select-none border-t transition-colors animate-slide-up pb-3.5 ${
         isDark
-          ? 'bg-[#0F1714] border-white/10'
+          ? 'bg-[#0D1014] border-white/10'
           : 'bg-[#E6E2D8] border-[var(--border-subtle)]'
       }`}
     >
@@ -113,7 +113,7 @@ export default function ChatVirtualKeyboard({
             title={isEn ? 'Quick prompts' : 'Pintasan cepat'}
             className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
               isDark
-                ? 'bg-[#1E2C25] text-[#DCECE3] hover:bg-[#2A3D34]'
+                ? 'bg-[#1B1F27] text-[#F5F7FA] hover:bg-[#252B36]'
                 : 'bg-white/80 text-[var(--brand-ink)] hover:bg-white'
             }`}
           >
@@ -126,7 +126,7 @@ export default function ChatVirtualKeyboard({
             title={isEn ? 'Insert sample question' : 'Sisipkan contoh pertanyaan'}
             className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
               isDark
-                ? 'text-[#B8C7BF] hover:bg-[#1E2C25]'
+                ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
                 : 'text-[var(--text-secondary)] hover:bg-white/70'
             }`}
           >
@@ -139,7 +139,7 @@ export default function ChatVirtualKeyboard({
             title={isEn ? 'Voice input' : 'Input suara'}
             className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
               isDark
-                ? 'text-[#B8C7BF] hover:bg-[#1E2C25]'
+                ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
                 : 'text-[var(--text-secondary)] hover:bg-white/70'
             }`}
           >
@@ -154,7 +154,7 @@ export default function ChatVirtualKeyboard({
           title={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
           className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
             isDark
-              ? 'text-[#B8C7BF] hover:bg-[#1E2C25]'
+              ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
               : 'text-[var(--text-secondary)] hover:bg-white/70'
           }`}
         >
