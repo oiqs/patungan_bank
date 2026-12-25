@@ -39,6 +39,7 @@ export default function Profil() {
 
   const unreadCount = notifikasi.filter(n => !n.dibaca).length
   const lunasCount = tagihanIuran.filter(item => item.status === 'lunas').length
+  const isPengurus = ['Ketua', 'Bendahara', 'Sekretaris'].includes(currentUser?.peran)
 
   const handleSimpanEdit = (e) => {
     e.preventDefault()
@@ -178,25 +179,27 @@ export default function Profil() {
               <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--text-muted)] stroke-[2]" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => navigate('/pengurus')}
-              className="w-full flex items-center gap-3 p-4 text-left bg-[var(--brand-soft)]/60 hover:bg-[var(--brand-soft)] transition-colors"
-            >
-              <div className="w-9 h-9 bg-[var(--hero-start)] text-[#F4BC52] rounded-xl flex items-center justify-center flex-shrink-0">
-                <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-bold text-[var(--text-primary)]">{t('profil.adminAccess')}</p>
-                  <span className="text-[10px] bg-[var(--accent)] text-[var(--accent-on)] font-extrabold px-2 py-0.5 rounded-md">
-                    {trRole(currentUser?.peran || 'Pengurus')}
-                  </span>
+            {isPengurus && (
+              <button
+                type="button"
+                onClick={() => navigate('/pengurus')}
+                className="w-full flex items-center gap-3 p-4 text-left bg-[var(--brand-soft)]/60 hover:bg-[var(--brand-soft)] transition-colors"
+              >
+                <div className="w-9 h-9 bg-[var(--hero-start)] text-[#F4BC52] rounded-xl flex items-center justify-center flex-shrink-0">
+                  <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.adminAccessSub')}</p>
-              </div>
-              <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
-            </button>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold text-[var(--text-primary)]">{t('profil.adminAccess')}</p>
+                    <span className="text-[10px] bg-[var(--accent)] text-[var(--accent-on)] font-extrabold px-2 py-0.5 rounded-md">
+                      {trRole(currentUser?.peran || 'Pengurus')}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.adminAccessSub')}</p>
+                </div>
+                <ChevronRight aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
+              </button>
+            )}
 
             <button
               type="button"

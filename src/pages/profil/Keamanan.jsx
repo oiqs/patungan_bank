@@ -36,7 +36,11 @@ export default function Keamanan() {
       return
     }
 
-    setPin(pinBaru)
+    const res = setPin(pinBaru)
+    if (res && res.success === false) {
+      setPesanError(res.message)
+      return
+    }
     setSuksesMsg(t('security.successUpdated'))
     setTimeout(() => {
       setModalGantiPin(false)

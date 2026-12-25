@@ -5,64 +5,61 @@ import {
   Zap,
   ScanLine,
   QrCode,
-  Fingerprint,
-  Delete,
 } from 'lucide-react'
 import Button from '../../components/Button'
+import PinVerifyModal from '../../components/PinVerifyModal'
 import { rp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
 export default function ScanQRIS() {
   const navigate = useNavigate()
-  const { dompetSaldo, currentUser } = useBankStore()
-  const { t } = useI18n()
+  const { dompetSaldo, bayarScanQRIS } = useBankStore()
+  const { isEn, t } = useI18n()
 
   const [tahap, setTahap] = useState('scan')
   const [merchant] = useState('KAS TARUNESHA RT 05')
   const [nominalBayar, setNominalBayar] = useState(10000)
-  const [pinInput, setPinInput] = useState('')
-  const [errorPin, setErrorPin] = useState('')
+  const [showPinModal, setShowPinModal] = useState(false)
+  const [errorSaldo, setErrorSaldo] = useState('')
+
+  const saldoTidakCukup = nominalBayar > dompetSaldo
 
   const handleDeteksiQR = () => {
+    setErrorSaldo('')
     setTahap('konfirmasi')
   }
 
   const handleKonfirmasiBayar = () => {
-    if (!nominalBayar || nominalBayar <= 0) return
-    setTahap('pin')
-  }
-
-  const handleInputPin = (digit) => {
-    setErrorPin('')
-    if (digit === 'del') {
-      setPinInput(p => p.slice(0, -1))
+    setErrorSaldo('')
+    if (!nominalBayar || nominalBayar <= 0) {
+      setErrorSaldo(isEn ? 'Please enter a valid payment amount.' : 'Masukkan nominal pembayaran yang valid.')
       return
     }
-    if (digit === 'bio') {
-      prosesSukses()
+    if (nominalBayar > dompetSaldo) {
+      setErrorSaldo(isEn ? 'Insufficient wallet balance for this payment.' : 'Saldo dompet tidak mencukupi untuk pembayaran ini.')
       return
     }
-    if (pinInput.length < 6) {
-      const next = pinInput + digit
-      setPinInput(next)
-      if (next.length === 6) {
-        if (next === currentUser.pin) {
-          prosesSukses()
-        } else {
-          setErrorPin(t('scan.wrongPin'))
-          setPinInput('')
-        }
-      }
-    }
+    setShowPinModal(true)
   }
 
   const prosesSukses = () => {
+    setShowPinModal(false)
+    const result = bayarScanQRIS(nominalBayar, merchant)
+    if (!result?.success) {
+      setErrorSaldo(result?.message || (isEn ? 'Payment failed. Check your wallet balance.' : 'Pembayaran gagal. Periksa saldo dompet Anda.'))
+      return
+    }
+    const saldoSetelah = useBankStore.getState().dompetSaldo
     navigate('/kas/bukti', {
       state: {
         judul: merchant,
         nominal: nominalBayar,
         metode: 'Scan QRIS (Tarunesha Pay)',
+        saldoAkhir: saldoSetelah,
+        refPrefix: 'QRS',
+        returnTo: '/dompet',
+        returnLabel: isEn ? 'Back to Wallet' : 'Kembali ke Dompet',
       },
     })
   }
@@ -137,11 +134,19 @@ export default function ScanQRIS() {
                   type="number"
                   min={1000}
                   value={nominalBayar}
-                  onChange={e => setNominalBayar(Number(e.target.value))}
+                  onChange={e => {
+                    setNominalBayar(Number(e.target.value))
+                    setErrorSaldo('')
+                  }}
                   className="font-num text-3xl font-extrabold text-[var(--text-primary)] text-center w-40 bg-transparent"
                 />
               </div>
               <p className="font-num text-xs text-[var(--text-secondary)] mt-2">{t('scan.sourceLabel', { amount: rp(dompetSaldo) })}</p>
+              {(errorSaldo || saldoTidakCukup) && (
+                <p role="alert" className="text-xs font-bold text-[var(--danger-ink)] bg-[var(--danger-soft)] border border-[var(--danger-border)] rounded-xl px-3 py-2 mt-3">
+                  {errorSaldo || (isEn ? 'Insufficient wallet balance for this amount.' : 'Saldo dompet tidak mencukupi untuk nominal ini.')}
+                </p>
+              )}
             </div>
           </div>
 
@@ -150,7 +155,7 @@ export default function ScanQRIS() {
               full
               size="lg"
               variant="primary"
-              disabled={!nominalBayar || nominalBayar <= 0}
+              disabled={!nominalBayar || nominalBayar <= 0 || saldoTidakCukup}
               onClick={handleKonfirmasiBayar}
             >
               {t('scan.continuePin')}
@@ -162,53 +167,15 @@ export default function ScanQRIS() {
         </div>
       )}
 
-      {/* TAHAP PIN */}
-      {tahap === 'pin' && (
-        <div className="flex-1 bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-t-[28px] p-6 flex flex-col items-center justify-between mt-4">
-          <div className="w-full flex flex-col items-center">
-            <div className="w-12 h-1 bg-[var(--border-strong)] rounded-full mx-auto mb-4" />
-            <p className="text-sm font-bold text-[var(--text-primary)]">{t('scan.enterPin')}</p>
-            <p className="font-num text-xs text-[var(--text-muted)] mt-0.5">{t('scan.confirmPay', { amount: rp(nominalBayar) })}</p>
-
-            {errorPin && (
-              <p role="alert" className="text-xs font-bold text-[var(--danger-ink)] mt-2 bg-[var(--danger-soft)] border border-[var(--danger-border)] px-3 py-1 rounded-lg">
-                {errorPin}
-              </p>
-            )}
-
-            <div className="flex gap-3 my-6" aria-label="Indikator PIN">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className={`w-3.5 h-3.5 rounded-full transition-all ${
-                    i < pinInput.length ? 'bg-[var(--brand-ink)] scale-110' : 'bg-[var(--border-subtle)]'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 w-64 max-w-xs mb-4">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'].map(key => (
-              <button
-                key={key}
-                type="button"
-                aria-label={key === 'bio' ? 'Konfirmasi biometrik' : key === 'del' ? 'Hapus digit' : key}
-                onClick={() => handleInputPin(key)}
-                className="h-14 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] font-num font-bold text-lg active:scale-95 transition-colors flex items-center justify-center text-[var(--text-primary)]"
-              >
-                {key === 'bio' ? (
-                  <Fingerprint aria-hidden="true" className="w-6 h-6 text-[var(--brand-ink)] stroke-[2]" />
-                ) : key === 'del' ? (
-                  <Delete aria-hidden="true" className="w-6 h-6 text-[var(--text-secondary)] stroke-[2]" />
-                ) : (
-                  key
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* MODAL PIN FULL-SCREEN */}
+      <PinVerifyModal
+        isOpen={showPinModal}
+        onClose={() => setShowPinModal(false)}
+        onVerified={prosesSukses}
+        title={isEn ? 'Confirm QRIS PIN' : 'Verifikasi PIN QRIS'}
+        subtitle={merchant}
+        amount={nominalBayar}
+      />
     </div>
   )
 }

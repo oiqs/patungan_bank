@@ -9,43 +9,95 @@ import {
   Zap,
   Mic,
   Send,
+  Smile,
+  Paperclip,
+  Camera,
+  KeyRound,
+  Sparkles,
+  ExternalLink,
+  X,
+  Trash2,
 } from 'lucide-react'
-import { rp } from '../../lib/format'
 import Button from '../../components/Button'
+import Modal from '../../components/Modal'
 import NailongAvatar from '../../components/NailongAvatar'
+import PinVerifyModal from '../../components/PinVerifyModal'
+import ChatVirtualKeyboard from '../../components/ChatVirtualKeyboard'
+import {
+  askPatuAI,
+  checkServerGeminiStatus,
+  getSavedGeminiApiKey,
+  saveGeminiApiKey,
+  hasGeminiApiKey,
+} from '../../lib/geminiClient'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+function formatAiLineHtml(rawLine) {
+  const trimmed = rawLine.trim()
+  const isBullet = /^[-*•]\s+/.test(trimmed)
+  const content = isBullet ? trimmed.replace(/^[-*•]\s+/, '') : rawLine
+  const escaped = escapeHtml(content)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[var(--bg-subtle)] text-[11px] font-mono">$1</code>')
+
+  return isBullet ? `• ${escaped}` : escaped
+}
+
 export default function AsistenAI() {
   const navigate = useNavigate()
-  const {
-    currentUser,
-    tagihanIuran,
-    kasSaldo,
-    kasBulanIniMasuk,
-    kasBulanIniKeluar,
-    dompetSaldo,
-    arisan,
-    bayarIuranWajib,
-  } = useBankStore()
+  const { currentUser, bayarIuranWajib } = useBankStore()
   const { isEn, t, trText } = useI18n()
 
   const [inputPesan, setInputPesan] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const [pendingPayAction, setPendingPayAction] = useState(null)
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
+  const [showPrompts, setShowPrompts] = useState(true)
+  const [geminiActive, setGeminiActive] = useState(() => hasGeminiApiKey())
+  const [serverConnected, setServerConnected] = useState(false)
+  const [showKeyModal, setShowKeyModal] = useState(false)
+  const [apiKeyDraft, setApiKeyDraft] = useState(() => getSavedGeminiApiKey())
+  const [apiNotice, setApiNotice] = useState('')
   const [messages, setMessages] = useState([
     {
       id: 'm1',
       sender: 'ai',
       text: '',
-      time: '12:00',
+      time: 'Baru saja',
     },
   ])
 
   const chatEndRef = useRef(null)
+  const inputRef = useRef(null)
+  const abortRef = useRef(null)
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, isTyping])
+  }, [messages, isTyping, keyboardOpen])
+
+  useEffect(() => {
+    let active = true
+    checkServerGeminiStatus().then((status) => {
+      if (!active) return
+      if (status.configured) {
+        setServerConnected(true)
+        setGeminiActive(true)
+      }
+    })
+    return () => {
+      active = false
+      abortRef.current?.abort()
+    }
+  }, [])
 
   const quickPrompts = [
     { label: t('ai.prompt1Label'), icon: CreditCard, query: t('ai.prompt1Query') },
@@ -54,221 +106,328 @@ export default function AsistenAI() {
     { label: t('ai.prompt4Label'), icon: Users, query: t('ai.prompt4Query') },
   ]
 
-  const handleSend = (text) => {
-    const query = text || inputPesan
-    if (!query.trim()) return
+  const handleSend = async (text) => {
+    const query = (text || inputPesan).trim()
+    if (!query || isTyping) return
+
+    const nowTime = new Date().toLocaleTimeString(isEn ? 'en-US' : 'id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
 
     const userMsg = {
       id: `u-${Date.now()}`,
       sender: 'user',
       text: query,
-      time: new Date().toLocaleTimeString(isEn ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' }),
+      time: nowTime,
     }
 
-    setMessages(prev => [...prev, userMsg])
+    const historySnapshot = [...messages]
+    setMessages((prev) => [...prev, userMsg])
     setInputPesan('')
+    setApiNotice('')
     setIsTyping(true)
 
-    setTimeout(() => {
-      let aiReply = {}
-      const lower = query.toLowerCase()
-      const justNow = isEn ? 'Just now' : 'Baru saja'
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
 
-      if (lower.includes('iuran') || lower.includes('tagihan') || lower.includes('bayar') || lower.includes('dues') || lower.includes('bill') || lower.includes('pay')) {
-        const belum = tagihanIuran.find(item => item.status === 'belum')
-        if (belum) {
-          aiReply = {
-            id: `ai-${Date.now()}`,
-            sender: 'ai',
-            text: isEn
-              ? `Ledger found an unpaid bill: **${trText(belum.judul)}** of **${rp(belum.nominal)}** (Due: ${belum.jatuhTempo}).\n\nYour wallet balance: **${rp(dompetSaldo)}**.`
-              : `Data pembukuan menemukan tagihan: **${belum.judul}** sebesar **${rp(belum.nominal)}** (Jatuh tempo: ${belum.jatuhTempo}).\n\nSaldo dompet Anda: **${rp(dompetSaldo)}**.`,
-            action: {
-              type: 'bayar_iuran',
-              tagihanId: belum.id,
-              nominal: belum.nominal,
-              label: isEn ? 'Pay Now via Wallet Balance' : 'Bayar Sekarang via Saldo Dompet',
-            },
-            time: justNow,
-          }
-        } else {
-          aiReply = {
-            id: `ai-${Date.now()}`,
-            sender: 'ai',
-            text: isEn
-              ? 'All of your mandatory dues have been **Paid**.'
-              : 'Seluruh tagihan iuran wajib Anda telah **Lunas**.',
-            time: justNow,
-          }
-        }
-      } else if (lower.includes('kas') || lower.includes('saldo rt') || lower.includes('keuangan') || lower.includes('cash') || lower.includes('treasury') || lower.includes('balance')) {
-        aiReply = {
-          id: `ai-${Date.now()}`,
-          sender: 'ai',
-          text: isEn
-            ? `Tarunesha RT 05 cash summary (demo ledger):\n• **Net Cash Balance:** ${rp(kasSaldo)}\n• **Monthly Income:** +${rp(kasBulanIniMasuk)}\n• **Receipted Expenses:** -${rp(kasBulanIniKeluar)}`
-            : `Ringkasan kas Tarunesha RT 05 (data demo):\n• **Saldo Kas Bersih:** ${rp(kasSaldo)}\n• **Kas Masuk Bulan Ini:** +${rp(kasBulanIniMasuk)}\n• **Kas Keluar Nota:** -${rp(kasBulanIniKeluar)}`,
-          action: {
-            type: 'link',
-            url: '/kas/laporan',
-            label: isEn ? 'View Chart Report & Download PDF' : 'Lihat Laporan Grafik & Unduh PDF',
-          },
-          time: justNow,
-        }
-      } else if (lower.includes('pinjam') || lower.includes('modal') || lower.includes('tani') || lower.includes('cicilan') || lower.includes('loan') || lower.includes('installment') || lower.includes('financing')) {
-        aiReply = {
-          id: `ai-${Date.now()}`,
-          sender: 'ai',
-          text: isEn
-            ? `Your reputation score is **${currentUser.skor}/100** (Limit: ${rp(currentUser.plafonTersedia)}).\n\nLoan simulation for Rp 1,500,000 over 6 months:\n• Mutual cash service fee: 1.5%/month\n• Estimated installment: **Rp 272,500 / month**.`
-            : `Skor reputasi Anda adalah **${currentUser.skor}/100** (Plafon: ${rp(currentUser.plafonTersedia)}).\n\nSimulasi Pinjaman Modal Rp 1.500.000 tenor 6 bulan:\n• Bunga jasa gotong royong: 1.5%/bulan\n• Estimasi cicilan: **Rp 272.500 / bulan**.`,
-          action: {
-            type: 'link',
-            url: '/layanan/ajukan-pinjaman',
-            label: isEn ? 'Open Financing Form' : 'Buka Form Pengajuan Pembiayaan',
-          },
-          time: justNow,
-        }
-      } else if (lower.includes('arisan') || lower.includes('pot') || lower.includes('kocok') || lower.includes('draw') || lower.includes('pool')) {
-        aiReply = {
-          id: `ai-${Date.now()}`,
-          sender: 'ai',
-          text: isEn
-            ? `**${trText(arisan.judul)}** Info:\n• Period: ${trText(arisan.periode)}\n• Total Pool: **${rp(arisan.pot)}**\n• Previous winner: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}`
-            : `Informasi **${arisan.judul}**:\n• Periode: ${arisan.periode}\n• Total Pot Terkumpul: **${rp(arisan.pot)}**\n• Pemenang sebelumnya: ${arisan.riwayatPemenang[0]?.nama || 'Dewi Lestari'}`,
-          action: {
-            type: 'link',
-            url: '/layanan/arisan',
-            label: isEn ? 'Open Arisan Draw Screen' : 'Buka Layar Kocokan Arisan',
-          },
-          time: justNow,
-        }
-      } else {
-        aiReply = {
-          id: `ai-${Date.now()}`,
-          sender: 'ai',
-          text: isEn
-            ? `I understand your question about "${query}". You can open **Treasury** for bills and reports, **Services** for arisan & financing, or **Wallet** for your balance.`
-            : `Saya mengerti pertanyaan Anda seputar "${query}". Anda dapat membuka menu **Kas** untuk tagihan dan laporan, **Layanan** untuk arisan & pembiayaan, atau **Dompet** untuk saldo Anda.`,
-          time: justNow,
-        }
+    const aiMsgId = `ai-${Date.now() + 1}`
+    let streamStarted = false
+
+    try {
+      const storeSnapshot = useBankStore.getState()
+      const useLive = serverConnected || hasGeminiApiKey()
+
+      if (!useLive) {
+        await new Promise((resolve) => setTimeout(resolve, 420))
       }
 
+      const result = await askPatuAI({
+        query,
+        history: historySnapshot,
+        storeState: storeSnapshot,
+        isEn,
+        trText,
+        signal: controller.signal,
+        onChunk: (partialText) => {
+          if (!streamStarted) {
+            streamStarted = true
+            setIsTyping(false)
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: aiMsgId,
+                sender: 'ai',
+                text: partialText,
+                time: isEn ? 'Just now' : 'Baru saja',
+                source: 'gemini',
+              },
+            ])
+          } else {
+            setMessages((prev) =>
+              prev.map((m) => (m.id === aiMsgId ? { ...m, text: partialText } : m)),
+            )
+          }
+        },
+      })
+
       setIsTyping(false)
-      setMessages(prev => [...prev, aiReply])
-    }, 600)
+
+      if (result.source === 'fallback' && result.error) {
+        setApiNotice(
+          isEn
+            ? `Gemini unavailable (${result.error}). Replied using local assistant.`
+            : `Gemini sedang tidak terjangkau (${result.error}). Dijawab otomatis lewat mode lokal.`,
+        )
+      }
+
+      if (streamStarted) {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === aiMsgId
+              ? { ...m, text: result.text, action: result.action, source: result.source }
+              : m,
+          ),
+        )
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: aiMsgId,
+            sender: 'ai',
+            text: result.text,
+            action: result.action,
+            source: result.source,
+            time: isEn ? 'Just now' : 'Baru saja',
+          },
+        ])
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        setIsTyping(false)
+      }
+    }
   }
 
   const handleAction = (action) => {
-    const justNow = isEn ? 'Just now' : 'Baru saja'
     if (action.type === 'bayar_iuran') {
-      const ok = bayarIuranWajib(action.tagihanId, 'dompet')
-      if (ok) {
-        setMessages(prev => [
-          ...prev,
-          {
-            id: `ai-notif-${Date.now()}`,
-            sender: 'ai',
-            text: isEn
-              ? 'Bill payment successful! Your wallet balance was deducted and the dues are marked as Paid.'
-              : 'Pembayaran tagihan berhasil! Saldo dompet Anda telah dipotong dan iuran tercatat lunas.',
-            time: justNow,
-          },
-        ])
-      } else {
-        setMessages(prev => [
-          ...prev,
-          {
-            id: `ai-notif-${Date.now()}`,
-            sender: 'ai',
-            text: isEn
-              ? 'Insufficient wallet balance. Please top up your wallet first.'
-              : 'Saldo dompet tidak mencukupi. Silakan lakukan Top-Up dompet terlebih dahulu.',
-            time: justNow,
-          },
-        ])
-      }
+      setPendingPayAction(action)
     } else if (action.type === 'link') {
       navigate(action.url)
     }
   }
 
+  const handleConfirmAiPayment = () => {
+    const action = pendingPayAction
+    setPendingPayAction(null)
+    if (!action) return
+
+    const justNow = isEn ? 'Just now' : 'Baru saja'
+    const ok = bayarIuranWajib(action.tagihanId, 'dompet')
+    if (ok) {
+      const saldoSetelah = useBankStore.getState().dompetSaldo
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-notif-${Date.now()}`,
+          sender: 'ai',
+          text: isEn
+            ? 'Bill payment successful! Your wallet balance was deducted and the dues are marked as Paid.'
+            : 'Pembayaran tagihan berhasil! Saldo dompet Anda telah dipotong dan iuran tercatat lunas.',
+          time: justNow,
+        },
+      ])
+      navigate('/kas/bukti', {
+        state: {
+          judul: action.judul || (isEn ? 'Mandatory Dues Payment' : 'Pembayaran Iuran Wajib'),
+          nominal: action.nominal,
+          metode: isEn ? 'Tarunesha Wallet (via patuAI)' : 'Saldo Dompet (via patuAI)',
+          saldoAkhir: saldoSetelah,
+          refPrefix: 'IUR',
+          returnTo: '/ai-asisten',
+          returnLabel: isEn ? 'Back to patuAI' : 'Kembali ke patuAI',
+        },
+      })
+    } else {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-notif-${Date.now()}`,
+          sender: 'ai',
+          text: isEn
+            ? 'Insufficient wallet balance. Please top up your wallet first.'
+            : 'Saldo dompet tidak mencukupi. Silakan lakukan Top-Up dompet terlebih dahulu.',
+          time: justNow,
+        },
+      ])
+    }
+  }
+
+  const handleSaveApiKey = (e) => {
+    e.preventDefault()
+    saveGeminiApiKey(apiKeyDraft)
+    setGeminiActive(serverConnected || hasGeminiApiKey())
+    setApiNotice('')
+    setShowKeyModal(false)
+  }
+
+  const handleClearApiKey = () => {
+    saveGeminiApiKey('')
+    setApiKeyDraft('')
+    setGeminiActive(serverConnected || hasGeminiApiKey())
+    setApiNotice('')
+    setShowKeyModal(false)
+  }
+
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
+    <div className="h-full min-h-0 flex-1 bg-[var(--bg-canvas)] flex flex-col pt-12 overflow-hidden">
       {/* Top Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+      <div className="bg-[var(--bg-surface)] px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 flex-shrink-0">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-10 h-10 -ml-1 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors flex-shrink-0"
         >
           <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
         </button>
+
+        <div className="w-9 h-9 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center p-1 flex-shrink-0">
+          <NailongAvatar className="w-6 h-6" animated />
+        </div>
+
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="text-[var(--text-primary)] font-extrabold text-base">{t('ai.headerTitle')}</h1>
-            <span className="text-[11px] font-bold bg-[var(--brand-soft)] text-[var(--brand-ink)] px-2 py-0.5 rounded-md">
-              {t('ai.online')}
+          <div className="flex items-center gap-1.5">
+            <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] truncate">{t('ai.headerTitle')}</h1>
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap ${
+                geminiActive
+                  ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)]'
+                  : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {geminiActive && <Sparkles aria-hidden="true" className="w-2.5 h-2.5 stroke-[2.4]" />}
+              {geminiActive ? 'Gemini' : (isEn ? 'Local' : 'Lokal')}
             </span>
           </div>
-          <p className="text-[11px] text-[var(--text-muted)]">{t('ai.headerSubPage')}</p>
+          <p className="text-[11px] text-[var(--text-muted)] truncate">
+            {geminiActive
+              ? (isEn ? 'Connected to Gemini AI · Live ledger context' : 'Terhubung Gemini AI · Data kas real-time')
+              : t('ai.headerSubPage')}
+          </p>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] flex items-center justify-center p-1">
-          <NailongAvatar className="w-7 h-7" animated />
-        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setApiKeyDraft(getSavedGeminiApiKey())
+            setShowKeyModal(true)
+          }}
+          aria-label={isEn ? 'Configure Gemini API Key' : 'Atur Gemini API Key'}
+          title={isEn ? 'Configure Gemini API Key' : 'Atur Gemini API Key'}
+          className={`w-10 h-10 rounded-full border flex items-center justify-center active:scale-90 transition-colors flex-shrink-0 ${
+            geminiActive
+              ? 'bg-[var(--brand-soft)] border-[var(--border-subtle)] text-[var(--brand-ink)]'
+              : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--brand-ink)]'
+          }`}
+        >
+          <KeyRound aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+        </button>
       </div>
 
       {/* Prompts Bar */}
-      <div className="bg-[var(--bg-surface)] px-4 py-2.5 border-b border-[var(--border-subtle)] flex gap-2 overflow-x-auto no-scrollbar">
-        {quickPrompts.map((p, i) => {
-          const Icon = p.icon
-          return (
-            <button
-              key={i}
-              type="button"
-              onClick={() => handleSend(p.query)}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-ink)] text-xs font-bold whitespace-nowrap active:scale-95 transition-colors border border-[var(--border-subtle)] flex items-center gap-1.5 flex-shrink-0"
-            >
-              <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-              {p.label}
-            </button>
-          )
-        })}
-      </div>
+      {showPrompts && (
+        <div className="bg-[var(--bg-surface)] px-4 py-2 border-b border-[var(--border-subtle)] flex gap-2 overflow-x-auto no-scrollbar flex-shrink-0">
+          {quickPrompts.map((p, i) => {
+            const Icon = p.icon
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleSend(p.query)}
+                className="min-h-[36px] px-3 py-1.5 rounded-full bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-ink)] text-xs font-bold whitespace-nowrap active:scale-95 transition-colors border border-[var(--border-subtle)] flex items-center gap-1.5 flex-shrink-0"
+              >
+                <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+                {p.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
-      {/* Chat Messages */}
-      <div className="flex-1 p-4 space-y-3.5 overflow-y-auto">
+      {/* Notice Banner (bila fallback dari error Gemini) */}
+      {apiNotice && (
+        <div
+          role="status"
+          className="bg-[var(--accent-soft)] border-b border-[var(--accent-border)] px-4 py-2 text-[11px] text-[var(--accent-ink)] flex items-start justify-between gap-2 flex-shrink-0 leading-relaxed"
+        >
+          <span className="break-words">{apiNotice}</span>
+          <button
+            type="button"
+            onClick={() => setApiNotice('')}
+            aria-label={t('common.close')}
+            className="text-[var(--accent-ink)] hover:opacity-75 flex-shrink-0 mt-0.5"
+          >
+            <X aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
+          </button>
+        </div>
+      )}
+
+      {/* Chat Messages (AI tanpa bubble kotak; klik area chat menutup keyboard) */}
+      <div
+        onClick={() => setKeyboardOpen(false)}
+        className="flex-1 min-h-0 px-4 py-4 space-y-5 overflow-y-auto no-scrollbar"
+      >
         {messages.map((m) => {
           const msgText = m.id === 'm1' ? t('ai.greeting', { name: currentUser.nama }) : m.text
+
+          if (m.sender === 'user') {
+            return (
+              <div key={m.id} className="flex flex-col items-end">
+                <div className="max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-[13px] leading-relaxed bg-[var(--brand)] text-white">
+                  {msgText}
+                </div>
+                <span className="text-[11px] text-[var(--text-muted)] mt-1 px-1">{m.time}</span>
+              </div>
+            )
+          }
+
           return (
-            <div
-              key={m.id}
-              className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
-            >
-              <div
-                className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed ${
-                  m.sender === 'user'
-                    ? 'bg-[var(--brand)] text-white rounded-tr-sm'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-tl-sm'
-                }`}
-              >
-                <div className="space-y-1">
-                  {msgText.split('\n').map((line, li) => (
-                    <p
-                      key={li}
-                      dangerouslySetInnerHTML={{
-                        __html: line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'),
-                      }}
-                    />
-                  ))}
+            <div key={m.id} className="flex items-start gap-2.5">
+              <div className="w-7 h-7 rounded-full bg-[var(--brand-soft)] border border-[var(--border-subtle)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <NailongAvatar className="w-5 h-5" animated />
+              </div>
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold text-[var(--brand-ink)]">patuAI</span>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    {m.id === 'm1' ? (isEn ? 'Just now' : 'Baru saja') : m.time}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 text-[13px] leading-relaxed text-[var(--text-primary)] break-words">
+                  {msgText
+                    .split('\n')
+                    .filter((line, idx, arr) => line.trim() !== '' || (idx > 0 && arr[idx - 1].trim() !== ''))
+                    .map((line, li) =>
+                      line.trim() === '' ? (
+                        <div key={li} className="h-1" />
+                      ) : (
+                        <p
+                          key={li}
+                          dangerouslySetInnerHTML={{
+                            __html: formatAiLineHtml(line),
+                          }}
+                        />
+                      ),
+                    )}
                 </div>
 
                 {m.action && (
-                  <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
+                  <div className="pt-2">
                     <Button
-                      full
                       size="sm"
                       variant="primary"
                       onClick={() => handleAction(m.action)}
@@ -279,7 +438,6 @@ export default function AsistenAI() {
                   </div>
                 )}
               </div>
-              <span className="text-[11px] text-[var(--text-muted)] mt-1 px-1">{m.time}</span>
             </div>
           )
         })}
@@ -288,9 +446,11 @@ export default function AsistenAI() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-2 text-xs text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3.5 py-2.5 rounded-2xl rounded-tl-sm w-fit"
+            className="flex items-center gap-2.5 py-1 text-xs text-[var(--text-secondary)]"
           >
-            <NailongAvatar className="w-4 h-4" animated />
+            <div className="w-7 h-7 rounded-full bg-[var(--brand-soft)] border border-[var(--border-subtle)] flex items-center justify-center flex-shrink-0">
+              <NailongAvatar className="w-5 h-5" animated />
+            </div>
             <span className="font-bold text-[var(--brand-ink)]">patuAI</span>
             <span className="flex gap-1 items-center" aria-hidden="true">
               <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce" />
@@ -304,8 +464,12 @@ export default function AsistenAI() {
         <div ref={chatEndRef} />
       </div>
 
-      {/* Input Form */}
-      <div className="fixed bottom-0 inset-x-0 max-w-md mx-auto p-3 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] z-20">
+      {/* WhatsApp-Style Chat Input Bar */}
+      <div
+        className={`flex-shrink-0 px-2.5 pt-2 bg-[var(--bg-canvas)] transition-all ${
+          keyboardOpen ? 'pb-2' : 'pb-4'
+        }`}
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -313,38 +477,190 @@ export default function AsistenAI() {
           }}
           className="flex items-center gap-2"
         >
-          <div className="flex-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-1.5 flex items-center gap-2 focus-within:border-[var(--brand)]">
+          {/* Pill Input ala WhatsApp */}
+          <div className="flex-1 min-w-0 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-full px-2 py-1 flex items-center gap-1 shadow-[var(--shadow-card)] focus-within:border-[var(--brand)] transition-colors">
+            <button
+              type="button"
+              onClick={() => {
+                setKeyboardOpen(true)
+                inputRef.current?.focus()
+              }}
+              aria-label={isEn ? 'Open keyboard' : 'Buka keyboard'}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-ink)] active:scale-90 transition-colors flex-shrink-0"
+            >
+              <Smile aria-hidden="true" className="w-[20px] h-[20px] stroke-[1.9]" />
+            </button>
+
             <label htmlFor="ai-page-input" className="sr-only">
               {t('ai.inputPlaceholder')}
             </label>
             <input
+              ref={inputRef}
               id="ai-page-input"
               type="text"
-              placeholder={t('ai.inputPlaceholder')}
+              placeholder={isEn ? 'Type a message' : 'Ketik pesan'}
               value={inputPesan}
-              onChange={e => setInputPesan(e.target.value)}
-              className="w-full min-h-[36px] bg-transparent text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)]"
+              onFocus={() => setKeyboardOpen(true)}
+              onClick={() => setKeyboardOpen(true)}
+              onChange={(e) => setInputPesan(e.target.value)}
+              className="w-full min-w-0 min-h-[36px] bg-transparent text-[13px] text-[var(--text-primary)] placeholder-[var(--text-muted)] caret-[var(--brand)] focus:outline-none"
             />
+
             <button
               type="button"
+              onClick={() => setShowPrompts((s) => !s)}
+              aria-label={isEn ? 'Quick menu' : 'Menu pertanyaan cepat'}
+              title={isEn ? 'Quick menu' : 'Menu pertanyaan cepat'}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-ink)] active:scale-90 transition-colors flex-shrink-0"
+            >
+              <Paperclip aria-hidden="true" className="w-[18px] h-[18px] stroke-[1.9] -rotate-45" />
+            </button>
+
+            {!inputPesan.trim() && (
+              <button
+                type="button"
+                onClick={() => handleSend(t('ai.prompt2Query'))}
+                aria-label={isEn ? 'Check RT cash' : 'Cek kas RT cepat'}
+                title={isEn ? 'Check RT cash' : 'Cek kas RT cepat'}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-ink)] active:scale-90 transition-colors flex-shrink-0"
+              >
+                <Camera aria-hidden="true" className="w-[18px] h-[18px] stroke-[1.9]" />
+              </button>
+            )}
+          </div>
+
+          {/* Tombol Bulat Hijau WhatsApp (Mic saat kosong -> Send saat ada teks) */}
+          {inputPesan.trim() ? (
+            <button
+              type="submit"
+              disabled={isTyping}
+              aria-label={isEn ? 'Send message' : 'Kirim pesan'}
+              className="w-11 h-11 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-50 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm flex-shrink-0"
+            >
+              <Send aria-hidden="true" className="w-[18px] h-[18px] stroke-[2.1] translate-x-[0.5px]" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isTyping}
               onClick={() => handleSend(t('ai.prompt1Query'))}
               aria-label={t('ai.voiceTitle')}
               title={t('ai.voiceTitle')}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--brand-ink)] active:scale-95 transition-colors"
+              className="w-11 h-11 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-50 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm flex-shrink-0"
             >
-              <Mic aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <Mic aria-hidden="true" className="w-[19px] h-[19px] stroke-[2.1]" />
             </button>
-          </div>
-          <button
-            type="submit"
-            disabled={!inputPesan.trim()}
-            aria-label="Kirim pesan"
-            className="w-11 h-11 rounded-xl bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-45 text-white flex items-center justify-center active:scale-95 transition-colors flex-shrink-0"
-          >
-            <Send aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-          </button>
+          )}
         </form>
       </div>
+
+      {/* Virtual Keyboard (muncul saat kolom pesan dipencet seperti WhatsApp) */}
+      <ChatVirtualKeyboard
+        isOpen={keyboardOpen}
+        onInsertText={(txt) => setInputPesan((prev) => prev + txt)}
+        onBackspace={() => setInputPesan((prev) => prev.slice(0, -1))}
+        onSubmit={() => {
+          if (inputPesan.trim()) {
+            handleSend()
+          }
+        }}
+        onClose={() => setKeyboardOpen(false)}
+        onVoice={() => handleSend(t('ai.prompt1Query'))}
+        onPasteSample={() => setInputPesan(t('ai.prompt3Query'))}
+        onTogglePrompts={() => setShowPrompts((s) => !s)}
+      />
+
+      {/* Modal Pengaturan Gemini API Key */}
+      <Modal
+        isOpen={showKeyModal}
+        onClose={() => setShowKeyModal(false)}
+        labelledBy="modal-gemini-key-title"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
+              <Sparkles aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+            </div>
+            <div>
+              <h3 id="modal-gemini-key-title" className="font-bold text-sm text-[var(--text-primary)]">
+                {isEn ? 'Connect Gemini AI' : 'Hubungkan Gemini AI'}
+              </h3>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {serverConnected
+                  ? (isEn ? 'Status: Connected via Vercel Server (Secure)' : 'Status: Terhubung via Server Vercel (Aman)')
+                  : geminiActive
+                    ? (isEn ? 'Status: Connected to Gemini' : 'Status: Terhubung ke Gemini')
+                    : (isEn ? 'Status: Local mode (no key yet)' : 'Status: Mode lokal (belum ada key)')}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowKeyModal(false)}
+            aria-label={t('common.close')}
+            className="w-10 h-10 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)]"
+          >
+            <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+          </button>
+        </div>
+
+        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+          {isEn
+            ? 'Paste your Google AI Studio API key so patuAI can answer any free-form question live using your RT 05 ledger data. Saved locally in this browser only.'
+            : 'Tempelkan Gemini API Key dari Google AI Studio agar patuAI bisa menjawab pertanyaan bebas secara live berdasarkan data kas RT 05. Tersimpan lokal di browser ini saja (atau via file .env.local).'}
+        </p>
+
+        <a
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand-ink)] hover:underline"
+        >
+          <span>{isEn ? 'Get free API key at Google AI Studio' : 'Ambil API key gratis di Google AI Studio'}</span>
+          <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+        </a>
+
+        <form onSubmit={handleSaveApiKey} className="space-y-3">
+          <div>
+            <label htmlFor="gemini-api-key-input" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
+              Gemini API Key
+            </label>
+            <input
+              id="gemini-api-key-input"
+              type="password"
+              value={apiKeyDraft}
+              onChange={(e) => setApiKeyDraft(e.target.value)}
+              placeholder="AIzaSy..."
+              className="w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)] font-mono"
+            />
+          </div>
+
+          <div className="flex gap-2">
+            {geminiActive && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleClearApiKey}
+              >
+                <Trash2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                <span>{isEn ? 'Remove' : 'Hapus'}</span>
+              </Button>
+            )}
+            <Button type="submit" variant="primary" size="sm" full>
+              {isEn ? 'Save & Activate' : 'Simpan & Aktifkan'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <PinVerifyModal
+        isOpen={!!pendingPayAction}
+        onClose={() => setPendingPayAction(null)}
+        onVerified={handleConfirmAiPayment}
+        subtitle={isEn ? 'Mandatory Dues Payment' : 'Pembayaran Iuran Wajib'}
+        amount={pendingPayAction?.nominal}
+      />
     </div>
   )
 }

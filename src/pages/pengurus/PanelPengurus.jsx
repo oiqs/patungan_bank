@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import RoleGuard from '../../components/RoleGuard'
 import { rp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
@@ -38,49 +39,59 @@ export default function PanelPengurus() {
     anggotaList = [],
     anggota = [],
   } = useBankStore()
-  const { t, trRole, trText } = useI18n()
+  const { isEn, t, trRole, trText } = useI18n()
 
   const [pesanSukses, setPesanSukses] = useState('')
+  const [pesanError, setPesanError] = useState('')
 
   const rawAnggota = (anggotaList && anggotaList.length > 0) ? anggotaList : (anggota || [])
   const listVerif = verifikasiPembayaranPending || []
   const listPengajuan = pengajuanPinjamanPending || []
   const listKasKeluar = kasKeluarPending || []
 
+  const currentPeran = currentUser?.peran || 'Anggota'
+  const isKetua = currentPeran === 'Ketua'
+  const canManageKas = ['Bendahara', 'Ketua'].includes(currentPeran)
+
   const handleVerif = (id, terima) => {
-    if (typeof verifikasiPembayaran === 'function') {
-      verifikasiPembayaran(id, terima)
-    } else if (typeof verifikasiPembayaranAction === 'function') {
-      verifikasiPembayaranAction(id, terima)
+    setPesanError('')
+    const res = typeof verifikasiPembayaran === 'function'
+      ? verifikasiPembayaran(id, terima)
+      : verifikasiPembayaranAction?.(id, terima)
+    if (res && res.success === false) {
+      setPesanError(res.message)
+      setTimeout(() => setPesanError(''), 2500)
+      return
     }
     setPesanSukses(terima ? t('admin.verifiedMsg') : t('admin.rejectedMsg'))
     setTimeout(() => setPesanSukses(''), 2000)
   }
 
   const handlePersetujuanPinjaman = (id, setuju) => {
+    setPesanError('')
+    let res
     if (setuju) {
-      if (typeof setujuiPengajuanPinjaman === 'function') {
-        setujuiPengajuanPinjaman(id)
-      } else if (typeof persetujuanPinjamanAction === 'function') {
-        persetujuanPinjamanAction(id, true)
-      }
-      setPesanSukses(t('admin.loanApprovedMsg'))
+      res = typeof setujuiPengajuanPinjaman === 'function'
+        ? setujuiPengajuanPinjaman(id)
+        : persetujuanPinjamanAction?.(id, true)
     } else {
-      if (typeof tolakPengajuanPinjaman === 'function') {
-        tolakPengajuanPinjaman(id)
-      } else if (typeof persetujuanPinjamanAction === 'function') {
-        persetujuanPinjamanAction(id, false)
-      }
-      setPesanSukses(t('admin.loanRejectedMsg'))
+      res = typeof tolakPengajuanPinjaman === 'function'
+        ? tolakPengajuanPinjaman(id)
+        : persetujuanPinjamanAction?.(id, false)
     }
+    if (res && res.success === false) {
+      setPesanError(res.message)
+      setTimeout(() => setPesanError(''), 2500)
+      return
+    }
+    setPesanSukses(setuju ? t('admin.loanApprovedMsg') : t('admin.loanRejectedMsg'))
     setTimeout(() => setPesanSukses(''), 2000)
   }
 
   const anggotaMenunggak = rawAnggota.filter(a => a?.statusIuran !== 'lunas').length
-  const currentPeran = currentUser?.peran || 'Pengurus'
-  const isPengurusAktif = ['Bendahara', 'Ketua', 'Sekretaris'].includes(currentPeran)
 
   return (
+    <RoleGuard allowedRoles={['Ketua', 'Bendahara', 'Sekretaris']} title={t('admin.title')}>
     <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
       {/* ── HEADER KHUSUS PENGURUS ── */}
       <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] pt-12 pb-5 px-5 text-white rounded-b-[28px]">
@@ -121,9 +132,12 @@ export default function PanelPengurus() {
       </div>
 
       <div className="flex-1 px-4 py-4 flex flex-col gap-4">
-        {!isPengurusAktif && (
-          <div className="bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-2xl p-3 text-xs text-[var(--accent-ink)] flex items-center justify-between gap-2">
-            <span dangerouslySetInnerHTML={{ __html: t('admin.nonAdminWarn') }} />
+        {pesanError && (
+          <div
+            role="alert"
+            className="bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger-ink)] text-xs font-bold p-3 rounded-xl text-center"
+          >
+            {pesanError}
           </div>
         )}
 
@@ -160,25 +174,33 @@ export default function PanelPengurus() {
           })}
         </div>
 
-        {/* Quick Actions Bar */}
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => navigate('/pengurus/kas-keluar')}
-          >
-            <PlusCircle aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            <span>{t('admin.inputExpense')}</span>
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => navigate('/pengurus/bantuan-tunai')}
-          >
-            <Banknote aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            <span>{t('admin.cashAid')}</span>
-          </Button>
-        </div>
+        {/* Quick Actions Bar (Bendahara & Ketua) */}
+        {canManageKas ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/pengurus/kas-keluar')}
+            >
+              <PlusCircle aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <span>{t('admin.inputExpense')}</span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate('/pengurus/bantuan-tunai')}
+            >
+              <Banknote aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <span>{t('admin.cashAid')}</span>
+            </Button>
+          </div>
+        ) : (
+          <div className="bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-2xl p-3 text-xs text-[var(--accent-ink)] leading-relaxed">
+            {isEn
+              ? 'Secretary role has access to member management and treasury monitoring. Cash disbursements and loan approvals require Treasurer or Chairperson authority.'
+              : 'Peran Sekretaris memiliki akses kelola data anggota dan pantau kas. Input kas keluar dan persetujuan pinjaman hanya dilakukan oleh Bendahara/Ketua.'}
+          </div>
+        )}
 
         {/* Aksi Khusus Ketua */}
         {currentPeran === 'Ketua' && (
@@ -222,26 +244,32 @@ export default function PanelPengurus() {
                       {trText(v.jenis)} · <strong className="text-[var(--brand-ink)]">{rp(v.jumlah)}</strong>
                     </p>
                   </div>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleVerif(v.id, true)}
-                      aria-label={`${t('admin.approve')} ${v.nama}`}
-                      title={t('admin.approve')}
-                      className="w-11 h-11 rounded-xl bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-ink)] font-bold flex items-center justify-center active:scale-95 transition-colors"
-                    >
-                      <Check aria-hidden="true" className="w-4 h-4 stroke-[2.5]" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleVerif(v.id, false)}
-                      aria-label={`${t('admin.reject')} ${v.nama}`}
-                      title={t('admin.reject')}
-                      className="w-11 h-11 rounded-xl bg-[var(--danger-soft)] text-[var(--danger-ink)] font-bold flex items-center justify-center active:scale-95 transition-colors"
-                    >
-                      <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-                    </button>
-                  </div>
+                  {canManageKas ? (
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleVerif(v.id, true)}
+                        aria-label={`${t('admin.approve')} ${v.nama}`}
+                        title={t('admin.approve')}
+                        className="w-11 h-11 rounded-xl bg-[var(--brand-soft)] hover:bg-[var(--brand-soft-hover)] text-[var(--brand-ink)] font-bold flex items-center justify-center active:scale-95 transition-colors"
+                      >
+                        <Check aria-hidden="true" className="w-4 h-4 stroke-[2.5]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleVerif(v.id, false)}
+                        aria-label={`${t('admin.reject')} ${v.nama}`}
+                        title={t('admin.reject')}
+                        className="w-11 h-11 rounded-xl bg-[var(--danger-soft)] text-[var(--danger-ink)] font-bold flex items-center justify-center active:scale-95 transition-colors"
+                      >
+                        <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-[var(--text-muted)] bg-[var(--bg-subtle)] px-2.5 py-1 rounded-md">
+                      {isEn ? 'Treasurer only' : 'Khusus Bendahara'}
+                    </span>
+                  )}
                 </Card>
               ))}
             </div>
@@ -279,24 +307,32 @@ export default function PanelPengurus() {
                     <strong>{t('admin.purposePrefix')}</strong> {trText(p.tujuan)}
                   </p>
 
-                  <div className="flex gap-2 pt-1">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      full
-                      onClick={() => handlePersetujuanPinjaman(p.id, true)}
-                    >
-                      <Check aria-hidden="true" className="w-4 h-4 stroke-[2.5]" />
-                      <span>{t('admin.approveDisburse')}</span>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePersetujuanPinjaman(p.id, false)}
-                    >
-                      {t('admin.reject')}
-                    </Button>
-                  </div>
+                  {isKetua ? (
+                    <div className="flex gap-2 pt-1">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        full
+                        onClick={() => handlePersetujuanPinjaman(p.id, true)}
+                      >
+                        <Check aria-hidden="true" className="w-4 h-4 stroke-[2.5]" />
+                        <span>{t('admin.approveDisburse')}</span>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handlePersetujuanPinjaman(p.id, false)}
+                      >
+                        {t('admin.reject')}
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] border border-[var(--accent-border)] rounded-xl px-3 py-2">
+                      {isEn
+                        ? 'Final loan approval and disbursement can only be processed by the RT 05 Chairperson.'
+                        : 'Persetujuan akhir & pencairan pinjaman hanya dapat diproses oleh Ketua RT 05.'}
+                    </p>
+                  )}
                 </Card>
               ))}
             </div>
@@ -334,5 +370,6 @@ export default function PanelPengurus() {
 
       </div>
     </div>
+    </RoleGuard>
   )
 }

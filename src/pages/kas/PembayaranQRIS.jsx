@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { rp } from '../../lib/format'
 import Button from '../../components/Button'
+import PinVerifyModal from '../../components/PinVerifyModal'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
@@ -58,10 +59,10 @@ function QRPattern() {
 export default function PembayaranQRIS() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const tagihanId = searchParams.get('id') || 't-nov26'
+  const tagihanId = searchParams.get('id') || 't-des26'
 
   const { tagihanIuran, bayarIuranWajib } = useBankStore()
-  const { t, trText } = useI18n()
+  const { isEn, t, trText } = useI18n()
   const targetTagihan = tagihanIuran.find(item => item.id === tagihanId) || {
     judul: t('receipt.defaultTitle'),
     nominal: 10000,
@@ -69,6 +70,7 @@ export default function PembayaranQRIS() {
 
   const [seconds, setSeconds] = useState(300)
   const [tersimpan, setTersimpan] = useState(false)
+  const [showPinModal, setShowPinModal] = useState(false)
 
   useEffect(() => {
     if (seconds <= 0) return
@@ -78,13 +80,17 @@ export default function PembayaranQRIS() {
 
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
-  const handleSimulasiBayarBerhasil = () => {
+  const handleEksekusiBayarQRIS = () => {
+    setShowPinModal(false)
     bayarIuranWajib(tagihanId, 'qris')
     navigate('/kas/bukti', {
       state: {
         judul: targetTagihan.judul,
         nominal: targetTagihan.nominal,
         metode: 'QRIS Nasional (BCA/GoPay/OVO)',
+        refPrefix: 'QRS',
+        returnTo: '/kas',
+        returnLabel: isEn ? 'Back to Treasury' : 'Kembali ke Kas RT',
       },
     })
   }
@@ -190,7 +196,7 @@ export default function PembayaranQRIS() {
             variant="primary"
             full
             size="lg"
-            onClick={handleSimulasiBayarBerhasil}
+            onClick={() => setShowPinModal(true)}
           >
             <Zap aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
             <span>{t('qris.simulateBtn')}</span>
@@ -200,6 +206,14 @@ export default function PembayaranQRIS() {
           </p>
         </div>
       </div>
+
+      <PinVerifyModal
+        isOpen={showPinModal}
+        onClose={() => setShowPinModal(false)}
+        onVerified={handleEksekusiBayarQRIS}
+        subtitle={trText(targetTagihan.judul)}
+        amount={targetTagihan.nominal}
+      />
     </div>
   )
 }

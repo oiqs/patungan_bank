@@ -13,6 +13,7 @@ import {
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
+import PinVerifyModal from '../../components/PinVerifyModal'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
@@ -32,7 +33,7 @@ export default function Kegiatan() {
     donasiSosial,
     tambahKegiatan,
   } = useBankStore()
-  const { t, trText } = useI18n()
+  const { isEn, t, trText } = useI18n()
 
   const isKetua = currentUser?.peran === 'Ketua'
 
@@ -41,6 +42,7 @@ export default function Kegiatan() {
   const [nominalInput, setNominalInput] = useState(20000)
   const [pesanNotif, setPesanNotif] = useState('')
   const [notifOk, setNotifOk] = useState(false)
+  const [pendingBayar, setPendingBayar] = useState(null)
 
   const [modalTambah, setModalTambah] = useState(
     () => isKetua && searchParams.get('tambah') === '1'
@@ -51,33 +53,73 @@ export default function Kegiatan() {
   const [errorTambah, setErrorTambah] = useState('')
   const [suksesTambah, setSuksesTambah] = useState('')
 
-  const handleKirimPatungan = () => {
-    if (nominalInput <= 0) return
-    const success = ikutPatunganKegiatan(modalPatungan.id, nominalInput, 'dompet')
-    if (success) {
-      setNotifOk(true)
-      setPesanNotif(t('kegiatan.joinSuccess', { amount: rp(nominalInput) }))
-      setTimeout(() => {
-        setModalPatungan(null)
-        setPesanNotif('')
-        setNotifOk(false)
-      }, 1500)
-    } else {
+  const handleMintaPinBayar = () => {
+    if (!modalPatungan || !nominalInput || nominalInput <= 0) return
+    if (dompetSaldo < nominalInput) {
       setNotifOk(false)
       setPesanNotif(t('kegiatan.insufficient'))
+      return
     }
+    setPesanNotif('')
+    setPendingBayar({
+      type: modalPatungan.type,
+      id: modalPatungan.id,
+      nama: modalPatungan.nama,
+      nominal: nominalInput,
+    })
   }
 
-  const handleKirimDonasi = (sosialId) => {
-    const success = donasiSosial(sosialId, nominalInput, 'dompet')
-    if (success) {
-      setNotifOk(true)
-      setPesanNotif(t('kegiatan.donateSuccess', { amount: rp(nominalInput) }))
-      setTimeout(() => {
+  const handleEksekusiBayar = () => {
+    const target = pendingBayar
+    setPendingBayar(null)
+    if (!target) return
+
+    if (target.type === 'kegiatan') {
+      const success = ikutPatunganKegiatan(target.id, target.nominal, 'dompet')
+      if (success) {
+        const saldoSetelah = useBankStore.getState().dompetSaldo
         setModalPatungan(null)
         setPesanNotif('')
         setNotifOk(false)
-      }, 1500)
+        navigate('/kas/bukti', {
+          state: {
+            headerTitle: isEn ? 'Contribution Receipt' : 'Bukti Patungan Kegiatan',
+            successTitle: isEn ? 'Contribution Sent!' : 'Patungan Berhasil!',
+            judul: `Patungan · ${trText(target.nama)}`,
+            nominal: target.nominal,
+            metode: isEn ? 'Tarunesha Wallet Balance' : 'Saldo Dompet Tarunesha',
+            saldoAkhir: saldoSetelah,
+            refPrefix: 'KGT',
+            returnTo: '/layanan/kegiatan',
+            returnLabel: isEn ? 'Back to Events' : 'Kembali ke Kegiatan',
+          },
+        })
+      } else {
+        setNotifOk(false)
+        setPesanNotif(t('kegiatan.insufficient'))
+      }
+      return
+    }
+
+    const success = donasiSosial(target.id, target.nominal, 'dompet')
+    if (success) {
+      const saldoSetelah = useBankStore.getState().dompetSaldo
+      setModalPatungan(null)
+      setPesanNotif('')
+      setNotifOk(false)
+      navigate('/kas/bukti', {
+        state: {
+          headerTitle: isEn ? 'Donation Receipt' : 'Bukti Donasi Sosial',
+          successTitle: isEn ? 'Donation Sent!' : 'Donasi Berhasil Disalurkan!',
+          judul: `Donasi · ${trText(target.nama)}`,
+          nominal: target.nominal,
+          metode: isEn ? 'Tarunesha Wallet Balance' : 'Saldo Dompet Tarunesha',
+          saldoAkhir: saldoSetelah,
+          refPrefix: 'DNS',
+          returnTo: '/layanan/kegiatan',
+          returnLabel: isEn ? 'Back to Social Fund' : 'Kembali ke Dana Sosial',
+        },
+      })
     } else {
       setNotifOk(false)
       setPesanNotif(t('kegiatan.insufficient'))
@@ -404,13 +446,7 @@ export default function Kegiatan() {
                 variant={modalPatungan.type === 'kegiatan' ? 'primary' : 'danger'}
                 size="sm"
                 full
-                onClick={() => {
-                  if (modalPatungan.type === 'kegiatan') {
-                    handleKirimPatungan()
-                  } else {
-                    handleKirimDonasi(modalPatungan.id)
-                  }
-                }}
+                onClick={handleMintaPinBayar}
               >
                 {t('kegiatan.confirmPay')}
               </Button>
@@ -526,6 +562,14 @@ export default function Kegiatan() {
           </div>
         </form>
       </Modal>
+
+      <PinVerifyModal
+        isOpen={!!pendingBayar}
+        onClose={() => setPendingBayar(null)}
+        onVerified={handleEksekusiBayar}
+        subtitle={pendingBayar ? trText(pendingBayar.nama) : ''}
+        amount={pendingBayar?.nominal}
+      />
     </div>
   )
 }

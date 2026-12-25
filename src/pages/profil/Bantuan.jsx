@@ -7,6 +7,7 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import Card from '../../components/Card'
+import { PENGURUS_RESMI } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
 export default function Bantuan() {
@@ -59,8 +60,9 @@ export default function Bantuan() {
   ]
 
   const kontakPengurus = [
-    { nama: 'Bambang Sudarmono', peran: 'Ketua RT 05', no: '+62 812-9876-5432', wa: 'https://wa.me/6281298765432' },
-    { nama: 'Dewi Lestari', peran: 'Bendahara Kas RT', no: '+62 813-1122-3344', wa: 'https://wa.me/6281311223344' },
+    { nama: PENGURUS_RESMI.ketua.nama, peran: PENGURUS_RESMI.ketua.peran, no: PENGURUS_RESMI.ketua.telepon, wa: PENGURUS_RESMI.ketua.wa },
+    { nama: PENGURUS_RESMI.bendahara.nama, peran: PENGURUS_RESMI.bendahara.peran, no: PENGURUS_RESMI.bendahara.telepon, wa: PENGURUS_RESMI.bendahara.wa },
+    { nama: PENGURUS_RESMI.sekretaris.nama, peran: PENGURUS_RESMI.sekretaris.peran, no: PENGURUS_RESMI.sekretaris.telepon, wa: PENGURUS_RESMI.sekretaris.wa },
   ]
 
   return (

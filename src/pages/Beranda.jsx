@@ -56,14 +56,12 @@ export default function Beranda() {
 
         {/* Top row */}
         <div className="flex items-center justify-between mb-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="text-[var(--hero-muted)] text-xs font-medium">{t('beranda.hello')}</p>
-              <span className="text-[11px] bg-white/15 border border-white/20 text-white font-bold px-2.5 py-0.5 rounded-lg">
-                {trRole(currentUser.peran)}
-              </span>
-            </div>
-            <p className="text-white text-lg font-bold leading-tight mt-0.5">{currentUser.nama}</p>
+          <div className="min-w-0 pr-3">
+            <p className="text-[var(--hero-muted)] text-xs font-medium">{t('beranda.hello')}</p>
+            <p className="text-white text-lg font-extrabold leading-tight mt-0.5 truncate">{currentUser.nama}</p>
+            <p className="text-[var(--hero-muted)] text-[11px] font-medium mt-0.5">
+              {trRole(currentUser.peran)} · RT 05
+            </p>
           </div>
           <div className="flex gap-2 items-center">
             <button

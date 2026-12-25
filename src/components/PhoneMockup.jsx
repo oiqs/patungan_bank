@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useLocation, Link } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { Sprout, Smartphone } from 'lucide-react'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
@@ -10,7 +10,8 @@ export default function PhoneMockup({ children }) {
   const [useFrame, setUseFrame] = useState(true)
   const [currentTime, setCurrentTime] = useState('09:41')
   const { pathname } = useLocation()
-  const { isAiModalOpen, openAiModal, closeAiModal, theme } = useBankStore()
+  const navigate = useNavigate()
+  const { isAiModalOpen, closeAiModal, theme } = useBankStore()
   const { t } = useI18n()
 
   const isDedicatedAiPage = pathname === '/ai-asisten'
@@ -33,7 +34,7 @@ export default function PhoneMockup({ children }) {
   const floatingAiButton = !hideFloatingAi && (
     <button
       type="button"
-      onClick={openAiModal}
+      onClick={() => navigate('/ai-asisten')}
       aria-label={t('ai.headerTitle')}
       title={t('ai.headerTitle')}
       className="absolute bottom-[88px] right-4 z-50 min-h-[44px] bg-gradient-to-r from-[var(--hero-start)] via-[var(--brand)] to-[var(--brand-hover)] text-white pl-2.5 pr-3.5 py-2 rounded-full shadow-[var(--shadow-float)] flex items-center gap-1.5 text-xs font-bold active:scale-90 hover:scale-105 transition-all border border-white/30"
@@ -89,10 +90,10 @@ export default function PhoneMockup({ children }) {
             <div className="w-full sm:rounded-[46px] overflow-hidden bg-black relative sm:border-[3px] sm:border-[#0E100F] flex flex-col">
 
               {/* Speaker Earpiece Slot (Micro Line) */}
-              <div className="hidden sm:block absolute top-[6px] left-1/2 -translate-x-1/2 w-[54px] h-[3.5px] bg-[#161716] rounded-full z-40 border border-[#252827]/40" />
+              <div className="hidden sm:block absolute top-[6px] left-1/2 -translate-x-1/2 w-[54px] h-[3.5px] bg-[#161716] rounded-full z-[85] border border-[#252827]/40" />
 
               {/* ════ IPHONE TOP STATUS BAR & DYNAMIC ISLAND ════ */}
-              <div className="absolute top-0 inset-x-0 h-[48px] z-30 pointer-events-none flex items-center justify-between px-7 pt-1">
+              <div className="absolute top-0 inset-x-0 h-[48px] z-[80] pointer-events-none flex items-center justify-between px-7 pt-1">
 
                 {/* Clock (Left) */}
                 <span className={`font-num text-[14px] font-semibold ${isDarkPage || isDarkTheme ? 'text-white' : 'text-[var(--text-primary)]'} tracking-tight select-none`}>
@@ -131,13 +132,13 @@ export default function PhoneMockup({ children }) {
               </div>
 
               {/* ════ SCREEN CONTENT (The App Itself - FIXED HEIGHT & FLEX CONTAINER) ════ */}
-              <div className="w-full min-w-0 h-[100dvh] sm:h-[780px] bg-[var(--bg-canvas)] relative select-text flex flex-col overflow-hidden">
+              <div id="phone-screen-portal" className="w-full min-w-0 h-[100dvh] sm:h-[780px] bg-[var(--bg-canvas)] relative select-text flex flex-col overflow-hidden">
                 {children}
                 {floatingAiButton}
               </div>
 
               {/* ════ IPHONE HOME INDICATOR (BOTTOM BAR) ════ */}
-              <div className="hidden sm:flex absolute bottom-[3px] inset-x-0 h-[10px] z-50 pointer-events-none items-center justify-center">
+              <div className="hidden sm:flex absolute bottom-[3px] inset-x-0 h-[10px] z-[80] pointer-events-none items-center justify-center">
                 <div className={`w-[130px] h-[4px] ${isDarkPage || isDarkTheme ? 'bg-white/65' : 'bg-[var(--text-primary)]/45'} rounded-full transition-colors`} />
               </div>
 
@@ -146,7 +147,7 @@ export default function PhoneMockup({ children }) {
         </div>
       ) : (
         /* Full width mode without mockup frame */
-        <div className="w-full max-w-md h-[100dvh] bg-[var(--bg-canvas)] border-x border-[var(--border-subtle)] relative flex flex-col overflow-hidden">
+        <div id="phone-screen-portal" className="w-full max-w-md h-[100dvh] bg-[var(--bg-canvas)] border-x border-[var(--border-subtle)] relative flex flex-col overflow-hidden">
           {children}
           {floatingAiButton}
         </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -11,13 +11,14 @@ import {
 } from 'lucide-react'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import RoleGuard from '../../components/RoleGuard'
 import { rp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
 export default function InputKasKeluar() {
   const navigate = useNavigate()
-  const { kasSaldo, inputKasKeluar } = useBankStore()
+  const { currentUser, kasSaldo, inputKasKeluar } = useBankStore()
   const { t, trRole, trText } = useI18n()
 
   const [keperluan, setKeperluan] = useState('')
@@ -28,6 +29,13 @@ export default function InputKasKeluar() {
   const [isScanningAI, setIsScanningAI] = useState(false)
   const [aiDetectedInfo, setAiDetectedInfo] = useState('')
   const [sukses, setSukses] = useState(false)
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    if (!sukses) return
+    containerRef.current?.closest('main')?.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [sukses])
 
   const handleScanNotaAI = () => {
     setIsScanningAI(true)
@@ -48,13 +56,14 @@ export default function InputKasKeluar() {
     e.preventDefault()
     if (!keperluan.trim() || !nominal || Number(nominal) <= 0) return
 
-    inputKasKeluar({
+    const res = inputKasKeluar({
       keperluan,
       kategori,
       nominal: Number(nominal),
       kegiatanTerkait,
       nota: fotoNota || 'Nota-Fisik-Terlampir.jpg',
     })
+    if (res && res.success === false) return
 
     setSukses(true)
     setTimeout(() => {
@@ -63,7 +72,8 @@ export default function InputKasKeluar() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
+    <RoleGuard allowedRoles={['Bendahara', 'Ketua']} title={t('expense.title')} fallbackPath={currentUser?.peran === 'Sekretaris' ? '/pengurus' : '/beranda'}>
+    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pt-12 pb-8">
       {/* Header */}
       <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
@@ -98,7 +108,7 @@ export default function InputKasKeluar() {
                 <p className="font-num text-2xl font-extrabold mt-0.5">{rp(kasSaldo)}</p>
               </div>
               <span className="text-xs bg-white/15 border border-white/20 px-3 py-1 rounded-lg font-bold">
-                {trRole('Bendahara')}
+                {trRole(currentUser?.peran || 'Bendahara')}
               </span>
             </div>
 
@@ -257,5 +267,6 @@ export default function InputKasKeluar() {
         )}
       </div>
     </div>
+    </RoleGuard>
   )
 }

@@ -14,6 +14,7 @@ import {
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
+import RoleGuard from '../../components/RoleGuard'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
@@ -26,8 +27,9 @@ const peranColor = {
 
 export default function KelolaAnggota() {
   const navigate = useNavigate()
-  const { anggotaList = [], toggleAnggotaAktif, tambahAnggota } = useBankStore()
+  const { currentUser, anggotaList = [], toggleAnggotaAktif, tambahAnggota } = useBankStore()
   const { t, trRole } = useI18n()
+  const canRecordCash = ['Bendahara', 'Ketua'].includes(currentUser?.peran)
 
   const filters = [
     { key: 'Semua', label: t('members.filterAll') },
@@ -70,6 +72,7 @@ export default function KelolaAnggota() {
   }
 
   return (
+    <RoleGuard allowedRoles={['Ketua', 'Bendahara', 'Sekretaris']} title={t('members.title')}>
     <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
       {/* Header */}
       <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex flex-col gap-3 sticky top-0 z-10">
@@ -171,17 +174,19 @@ export default function KelolaAnggota() {
                   className="absolute right-0 top-11 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-lg z-20 w-48 overflow-hidden py-1 animate-scale-up"
                   onMouseLeave={() => setMenuOpen(null)}
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(null)
-                      navigate('/pengurus/bantuan-tunai')
-                    }}
-                    className="w-full min-h-[44px] text-left px-4 py-2.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-semibold flex items-center gap-2"
-                  >
-                    <Banknote aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
-                    <span>{t('members.recordCash')}</span>
-                  </button>
+                  {canRecordCash && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(null)
+                        navigate('/pengurus/bantuan-tunai')
+                      }}
+                      className="w-full min-h-[44px] text-left px-4 py-2.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-semibold flex items-center gap-2"
+                    >
+                      <Banknote aria-hidden="true" className="w-4 h-4 text-[var(--brand-ink)] stroke-[2]" />
+                      <span>{t('members.recordCash')}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -304,5 +309,6 @@ export default function KelolaAnggota() {
         </form>
       </Modal>
     </div>
+    </RoleGuard>
   )
 }

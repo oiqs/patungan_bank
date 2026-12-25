@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -14,36 +14,51 @@ import {
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp, shortRp } from '../../lib/format'
+import { hitungSimulasiPinjaman } from '../../lib/loan'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
 export default function AjukanPinjaman() {
   const navigate = useNavigate()
-  const { currentUser, ajukanPinjamanBaru } = useBankStore()
+  const location = useLocation()
+  const prefill = location.state || {}
+  const { currentUser, ajukanPinjaman } = useBankStore()
   const { t, trText } = useI18n()
 
-  const [jenis, setJenis] = useState('Pertanian')
-  const [nominal, setNominal] = useState(1000000)
-  const [tenor, setTenor] = useState(6)
+  const [jenis, setJenis] = useState(prefill.jenis || 'Pertanian')
+  const [nominal, setNominal] = useState(() => {
+    const initial = Number(prefill.nominal) || 1000000
+    return Math.min(Math.max(300000, initial), currentUser.plafonTersedia || 2000000)
+  })
+  const [tenor, setTenor] = useState(prefill.tenor || 6)
   const [tujuan, setTujuan] = useState('')
   const [fotoLahan, setFotoLahan] = useState(null)
-  const [penjamin, setPenjamin] = useState('Siti Rahayu (RT 05)')
+  const [penjamin, setPenjamin] = useState('Siti Rahayu, S.E. (RT 05)')
   const [setujuSyarat, setSetujuSyarat] = useState(false)
   const [berhasil, setBerhasil] = useState(false)
+  const containerRef = useRef(null)
 
-  const cicilanPerBulan = Math.round(nominal * (1 + (tenor * 0.015)) / tenor)
-  const totalBayar = cicilanPerBulan * tenor
+  useEffect(() => {
+    if (!berhasil) return
+    containerRef.current?.closest('main')?.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [berhasil])
+
+  const simulasi = hitungSimulasiPinjaman(nominal, tenor)
+  const cicilanPerBulan = simulasi.cicilanPerBulan
+  const totalBayar = simulasi.totalBayar
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!setujuSyarat) return
+    if (!setujuSyarat || !tujuan.trim()) return
 
-    ajukanPinjamanBaru({
+    ajukanPinjaman({
+      jenis,
       judul: `Modal Usaha ${jenis}`,
       nominal,
-      tenorBulan: tenor,
-      bungaPersen: 1.5,
-      tujuan,
+      tenor,
+      bungaPersen: simulasi.bungaPersenPerBulan,
+      tujuan: tujuan.trim(),
       penjamin,
       fotoLahan: fotoLahan || 'foto_lahan_default.jpg',
     })
@@ -55,7 +70,7 @@ export default function AjukanPinjaman() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
+    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pt-12 pb-8">
       {/* Header */}
       <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
@@ -253,7 +268,8 @@ export default function AjukanPinjaman() {
                 onChange={e => setPenjamin(e.target.value)}
                 className="w-full min-h-[46px] border border-[var(--border-subtle)] rounded-xl px-4 py-3 text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] focus:border-[var(--brand)]"
               >
-                <option value="Siti Rahayu (RT 05)">Siti Rahayu (RT 05)</option>
+                <option value="Siti Rahayu, S.E. (RT 05)">Siti Rahayu, S.E. (RT 05)</option>
+                <option value="Hendra Pratama, S.Kom. (RT 05)">Hendra Pratama, S.Kom. (RT 05)</option>
                 <option value="Ahmad Fauzi (RT 05)">Ahmad Fauzi (RT 05)</option>
                 <option value="Dewi Lestari (RT 05)">Dewi Lestari (RT 05)</option>
                 <option value="Roni Wijaya (RT 05)">Roni Wijaya (RT 05)</option>

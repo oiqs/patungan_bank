@@ -5,6 +5,7 @@ export default function Modal({
   onClose,
   labelledBy,
   disableClose = false,
+  zIndexClass = 'z-50',
   children,
   className = '',
 }) {
@@ -21,8 +22,9 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 animate-fade-in"
-      onClick={() => {
+      className={`fixed inset-0 ${zIndexClass} bg-black/60 backdrop-blur-sm flex items-center justify-center px-4 animate-fade-in`}
+      onClick={(e) => {
+        e.stopPropagation()
         if (!disableClose) onClose?.()
       }}
     >

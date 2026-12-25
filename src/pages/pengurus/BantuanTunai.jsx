@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -8,14 +8,15 @@ import {
 } from 'lucide-react'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import RoleGuard from '../../components/RoleGuard'
 import { rp, shortRp } from '../../lib/format'
 import { useBankStore } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
 export default function BantuanTunai() {
   const navigate = useNavigate()
-  const { anggotaList = [], catatBantuanTunai } = useBankStore()
-  const { t, trStatus, trText } = useI18n()
+  const { currentUser, anggotaList = [], catatBantuanTunai } = useBankStore()
+  const { isEn, t, trStatus, trText } = useI18n()
   const listWarga = anggotaList || []
 
   const [selectedAnggota, setSelectedAnggota] = useState(listWarga[0]?.id || 'u1')
@@ -23,6 +24,13 @@ export default function BantuanTunai() {
   const [jenisSetoran, setJenisSetoran] = useState('Iuran Wajib')
   const [keterangan, setKeterangan] = useState('')
   const [sukses, setSukses] = useState(false)
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    if (!sukses) return
+    containerRef.current?.closest('main')?.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [sukses])
 
   const anggotaTerpilih = listWarga.find(a => a.id === selectedAnggota)
 
@@ -30,15 +38,31 @@ export default function BantuanTunai() {
     e.preventDefault()
     if (!nominal || nominal <= 0) return
 
-    catatBantuanTunai(selectedAnggota, nominal, jenisSetoran)
+    const res = catatBantuanTunai(selectedAnggota, nominal, jenisSetoran, keterangan)
+    if (res && res.success === false) return
     setSukses(true)
     setTimeout(() => {
       navigate('/pengurus')
     }, 1800)
   }
 
+  const getSuccessDesc = () => {
+    if (jenisSetoran === 'Iuran Wajib') {
+      return t('cashAid.successDesc', { amount: rp(nominal), name: anggotaTerpilih?.nama || '' })
+    }
+    if (jenisSetoran === 'Arisan') {
+      return isEn
+        ? `Physical cash of ${rp(nominal)} from ${anggotaTerpilih?.nama || ''} has been booked to the Arisan pool. Mandatory dues status was not altered.`
+        : `Uang tunai ${rp(nominal)} dari ${anggotaTerpilih?.nama || ''} berhasil dicatat sebagai setoran Arisan. Status iuran wajib tidak ikut diubah.`
+    }
+    return isEn
+      ? `Voluntary cash contribution of ${rp(nominal)} from ${anggotaTerpilih?.nama || ''} has been recorded to Tarunesha cash. Mandatory dues status was not altered.`
+      : `Setoran tunai sukarela ${rp(nominal)} dari ${anggotaTerpilih?.nama || ''} berhasil dibukukan ke kas Tarunesha. Status iuran wajib tidak ikut diubah.`
+  }
+
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
+    <RoleGuard allowedRoles={['Bendahara', 'Ketua']} title={t('cashAid.title')} fallbackPath={currentUser?.peran === 'Sekretaris' ? '/pengurus' : '/beranda'}>
+    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pt-12 pb-8">
       {/* Header */}
       <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
         <button
@@ -72,7 +96,7 @@ export default function BantuanTunai() {
             </div>
             <h2 className="text-xl font-bold text-[var(--text-primary)]">{t('cashAid.successTitle')}</h2>
             <p className="text-xs text-[var(--text-secondary)] max-w-xs">
-              {t('cashAid.successDesc', { amount: rp(nominal), name: anggotaTerpilih?.nama || '' })}
+              {getSuccessDesc()}
             </p>
           </Card>
         ) : (
@@ -182,5 +206,6 @@ export default function BantuanTunai() {
         )}
       </div>
     </div>
+    </RoleGuard>
   )
 }

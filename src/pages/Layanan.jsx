@@ -10,10 +10,16 @@ import {
   HeartHandshake,
   Calculator,
   ChevronRight,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  FileSearch,
 } from 'lucide-react'
 import { rp, shortRp } from '../lib/format'
+import { hitungSimulasiPinjaman } from '../lib/loan'
 import Card from '../components/Card'
 import Button from '../components/Button'
+import PinVerifyModal from '../components/PinVerifyModal'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
 
@@ -21,16 +27,18 @@ export default function Layanan() {
   const navigate = useNavigate()
   const {
     currentUser,
+    dompetSaldo,
     pinjamanList,
+    riwayatPengajuanPinjaman = [],
     kegiatanList = [],
     bayarCicilanPinjaman,
   } = useBankStore()
-  const { t, trText, trStatus } = useI18n()
+  const { isEn, t, trText, trStatus } = useI18n()
 
   const jenisPinjaman = [
-    { icon: Sprout, label: trText('Pertanian'), color: 'text-[var(--brand-ink)]' },
-    { icon: Waves, label: trText('Perikanan'), color: 'text-[var(--accent-ink)]' },
-    { icon: AlertCircle, label: trText('Pribadi/Darurat'), color: 'text-[var(--danger-ink)]' },
+    { key: 'Pertanian', icon: Sprout, label: trText('Pertanian'), color: 'text-[var(--brand-ink)]' },
+    { key: 'Perikanan', icon: Waves, label: trText('Perikanan'), color: 'text-[var(--accent-ink)]' },
+    { key: 'Pribadi/Darurat', icon: AlertCircle, label: trText('Pribadi/Darurat'), color: 'text-[var(--danger-ink)]' },
   ]
 
   const [jenis, setJenis] = useState(0)
@@ -38,8 +46,19 @@ export default function Layanan() {
   const [tenor, setTenor] = useState(6)
   const [bayarNotif, setBayarNotif] = useState('')
   const [bayarOk, setBayarOk] = useState(false)
+  const [pendingCicilan, setPendingCicilan] = useState(null)
 
-  const cicilan = Math.round(nominal * (1 + (tenor * 0.015)) / tenor)
+  const simulasi = hitungSimulasiPinjaman(nominal, tenor)
+  const cicilan = simulasi.cicilanPerBulan
+
+  const pinjamanSaya = pinjamanList.filter((p) => {
+    if (!p.userId && !p.pemilikNama) return true
+    return p.userId === currentUser.id || p.pemilikNama === currentUser.nama
+  })
+
+  const riwayatPengajuanSaya = riwayatPengajuanPinjaman.filter(
+    (item) => item.userId === currentUser.id || item.nama === currentUser.nama,
+  )
 
   const layananMenu = [
     {
@@ -51,7 +70,7 @@ export default function Layanan() {
     {
       icon: Landmark, label: t('layanan.financingTitle'), bg: 'bg-[var(--brand-soft)]', color: 'text-[var(--brand-ink)]',
       desc: t('layanan.financingDesc'),
-      badge: t('layanan.activeBadge', { count: pinjamanList.length }),
+      badge: t('layanan.activeBadge', { count: pinjamanSaya.length }),
       to: '/layanan/ajukan-pinjaman',
     },
     {
@@ -69,11 +88,37 @@ export default function Layanan() {
   ]
 
   const handleBayarCicilan = (p) => {
-    const success = bayarCicilanPinjaman(p.id, p.cicilanPerBulan)
+    const nominalBayar = Math.min(p.cicilanPerBulan, p.sisaPokok)
+    if (dompetSaldo < nominalBayar) {
+      setBayarOk(false)
+      setBayarNotif(t('layanan.installmentInsufficient'))
+      setTimeout(() => setBayarNotif(''), 2500)
+      return
+    }
+    setPendingCicilan({ pinjaman: p, amount: nominalBayar })
+  }
+
+  const handleEksekusiBayarCicilan = () => {
+    const target = pendingCicilan
+    setPendingCicilan(null)
+    if (!target) return
+
+    const success = bayarCicilanPinjaman(target.pinjaman.id, target.amount)
     if (success) {
-      setBayarOk(true)
-      setBayarNotif(t('layanan.installmentSuccess'))
-      setTimeout(() => setBayarNotif(''), 2000)
+      const saldoSetelah = useBankStore.getState().dompetSaldo
+      navigate('/kas/bukti', {
+        state: {
+          headerTitle: isEn ? 'Installment Receipt' : 'Bukti Bayar Cicilan',
+          successTitle: isEn ? 'Installment Paid!' : 'Cicilan Berhasil Dibayar!',
+          judul: `${trText(target.pinjaman.judul)} (${isEn ? 'Installment' : 'Cicilan ke-'}${target.pinjaman.cicilanKe})`,
+          nominal: target.amount,
+          metode: isEn ? 'Tarunesha Wallet Balance' : 'Saldo Dompet Tarunesha',
+          saldoAkhir: saldoSetelah,
+          refPrefix: 'CCL',
+          returnTo: '/layanan',
+          returnLabel: isEn ? 'Back to Services' : 'Kembali ke Layanan',
+        },
+      })
     } else {
       setBayarOk(false)
       setBayarNotif(t('layanan.installmentInsufficient'))
@@ -226,7 +271,7 @@ export default function Layanan() {
             <div className="grid grid-cols-3 gap-2 mb-4">
               {[
                 { label: t('layanan.instPerMonth'), val: shortRp(cicilan) },
-                { label: t('layanan.totalPay'), val: shortRp(cicilan * tenor) },
+                { label: t('layanan.totalPay'), val: shortRp(simulasi.totalBayar) },
                 { label: t('layanan.serviceFee'), val: `1.5%/${t('common.monthShort')}` },
               ].map((r) => (
                 <div key={r.label} className="bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-xl p-2.5 text-center">
@@ -239,14 +284,20 @@ export default function Layanan() {
             <Button
               variant="primary"
               full
-              onClick={() => navigate('/layanan/ajukan-pinjaman')}
+              onClick={() => navigate('/layanan/ajukan-pinjaman', {
+                state: {
+                  jenis: jenisPinjaman[jenis]?.key || 'Pertanian',
+                  nominal,
+                  tenor,
+                },
+              })}
             >
               {t('layanan.applyThis')}
             </Button>
           </Card>
 
           {/* Pinjaman aktif */}
-          {pinjamanList.length > 0 && (
+          {pinjamanSaya.length > 0 && (
             <div className="mt-4">
               <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
                 {t('layanan.ongoingLoans')}
@@ -265,59 +316,165 @@ export default function Layanan() {
                 </div>
               )}
 
-              {pinjamanList.map((p) => {
-                const pct = Math.round((p.terbayar / p.nominal) * 100)
-                return (
-                  <Card key={p.id} className="p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
-                          <Landmark aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <div className="space-y-3">
+                {pinjamanSaya.map((p) => {
+                  const totalTagihan = p.totalBayar || p.nominal
+                  const pct = Math.min(100, Math.round((p.terbayar / totalTagihan) * 100))
+                  return (
+                    <Card key={p.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
+                            <Landmark aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-[var(--text-primary)]">
+                              {trText(p.judul)}
+                            </p>
+                            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                              {t('layanan.disbursed', { date: trText(p.tglPencairan), tenor: p.tenorBulan })}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-sm font-bold text-[var(--text-primary)]">
-                            {trText(p.judul)}
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                            {t('layanan.disbursed', { date: trText(p.tglPencairan), tenor: p.tenorBulan })}
-                          </p>
-                        </div>
+                        <span className="text-[11px] font-bold bg-[var(--brand-soft)] text-[var(--brand-ink)] px-2.5 py-1 rounded-lg">
+                          {trStatus(p.status)}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-bold bg-[var(--brand-soft)] text-[var(--brand-ink)] px-2.5 py-1 rounded-lg">
-                        {trStatus(p.status)}
-                      </span>
-                    </div>
 
-                    <div className="w-full h-2 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--brand)] rounded-full"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                      <div className="w-full h-2 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--brand)] rounded-full"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
 
-                    <div className="font-num flex justify-between text-xs text-[var(--text-muted)]">
-                      <span>{t('layanan.paidProgress', { paid: shortRp(p.terbayar), total: shortRp(p.nominal) })}</span>
-                      <span>{t('layanan.remainingPrincipal', { amount: shortRp(p.sisaPokok) })}</span>
-                    </div>
+                      <div className="font-num flex justify-between text-xs text-[var(--text-muted)]">
+                        <span>{t('layanan.paidProgress', { paid: shortRp(p.terbayar), total: shortRp(totalTagihan) })}</span>
+                        <span>{t('layanan.remainingPrincipal', { amount: shortRp(p.sisaPokok) })}</span>
+                      </div>
 
-                    {p.sisaPokok > 0 && (
-                      <Button
-                        variant="primary"
-                        full
-                        size="sm"
-                        onClick={() => handleBayarCicilan(p)}
-                      >
-                        {t('layanan.payInstallment', { n: p.cicilanKe, amount: rp(p.cicilanPerBulan) })}
-                      </Button>
-                    )}
-                  </Card>
-                )
-              })}
+                      {p.sisaPokok > 0 && (
+                        <Button
+                          variant="primary"
+                          full
+                          size="sm"
+                          onClick={() => handleBayarCicilan(p)}
+                        >
+                          {t('layanan.payInstallment', { n: p.cicilanKe, amount: rp(Math.min(p.cicilanPerBulan, p.sisaPokok)) })}
+                        </Button>
+                      )}
+                    </Card>
+                  )
+                })}
+              </div>
             </div>
           )}
 
+          {/* Riwayat Status Pengajuan Pinjaman Anggota */}
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-2 px-1">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+                {isEn ? 'Your Loan Application Status' : 'Riwayat Status Pengajuan Pinjaman'}
+              </p>
+              <span className="font-num text-[11px] font-bold text-[var(--text-muted)]">
+                {riwayatPengajuanSaya.length} {isEn ? 'items' : 'pengajuan'}
+              </span>
+            </div>
+
+            {riwayatPengajuanSaya.length === 0 ? (
+              <Card className="p-5 text-center space-y-2">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {isEn
+                    ? 'You have no loan applications yet.'
+                    : 'Belum ada riwayat pengajuan pinjaman atas nama Anda.'}
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => navigate('/layanan/ajukan-pinjaman')}
+                >
+                  {t('layanan.applyLoan')}
+                </Button>
+              </Card>
+            ) : (
+              <div className="space-y-2.5">
+                {riwayatPengajuanSaya.map((item) => {
+                  const statusMeta =
+                    item.status === 'disetujui'
+                      ? {
+                          label: isEn ? 'Approved' : 'Disetujui',
+                          cls: 'bg-[var(--brand-soft)] text-[var(--brand-ink)]',
+                          Icon: CheckCircle2,
+                        }
+                      : item.status === 'ditolak'
+                        ? {
+                            label: isEn ? 'Rejected' : 'Ditolak',
+                            cls: 'bg-[var(--danger-soft)] text-[var(--danger-ink)]',
+                            Icon: XCircle,
+                          }
+                        : item.status === 'review'
+                          ? {
+                              label: isEn ? 'Under Review' : 'Sedang Ditinjau',
+                              cls: 'bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+                              Icon: FileSearch,
+                            }
+                          : {
+                              label: isEn ? 'Pending Approval' : 'Menunggu Persetujuan',
+                              cls: 'bg-[var(--accent-soft)] text-[var(--accent-ink)]',
+                              Icon: Clock,
+                            }
+                  const StatusIcon = statusMeta.Icon
+                  return (
+                    <Card key={item.id} className="p-4 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                            {trText(item.jenis)}
+                          </p>
+                          <p className="font-num text-xs text-[var(--text-muted)] mt-0.5">
+                            {rp(item.nominal)} · {trText(item.tenor)} · {trText(item.tgl)}
+                          </p>
+                        </div>
+                        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0 ${statusMeta.cls}`}>
+                          <StatusIcon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
+                          {statusMeta.label}
+                        </span>
+                      </div>
+
+                      {item.tujuan && (
+                        <p className="text-xs text-[var(--text-secondary)] bg-[var(--bg-subtle)] px-3 py-2 rounded-xl">
+                          {trText(item.tujuan)}
+                        </p>
+                      )}
+
+                      <div className="font-num flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5">
+                        <span>
+                          {isEn ? 'Est. installment:' : 'Cicilan:'}{' '}
+                          <strong className="text-[var(--text-primary)]">{rp(item.cicilanPerBulan || 0)}/{t('common.monthShort')}</strong>
+                        </span>
+                        {item.tglKeputusan && (
+                          <span>
+                            {isEn ? 'Processed:' : 'Diproses:'} {trText(item.tglKeputusan)}
+                          </span>
+                        )}
+                      </div>
+                    </Card>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
         </div>
       </div>
+
+      <PinVerifyModal
+        isOpen={!!pendingCicilan}
+        onClose={() => setPendingCicilan(null)}
+        onVerified={handleEksekusiBayarCicilan}
+        subtitle={pendingCicilan ? `${trText(pendingCicilan.pinjaman.judul)} (ke-${pendingCicilan.pinjaman.cicilanKe})` : ''}
+        amount={pendingCicilan?.amount}
+      />
     </div>
   )
 }

@@ -11,9 +11,11 @@ import {
   X,
 } from 'lucide-react'
 import { rp } from '../lib/format'
+import { ekstrakNominalDariTeks, ekstrakTenorDariTeks, hitungSimulasiPinjaman } from '../lib/loan'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
 import NailongAvatar from './NailongAvatar'
+import PinVerifyModal from './PinVerifyModal'
 
 export default function AIAssistantModal({ isOpen, onClose }) {
   const navigate = useNavigate()
@@ -31,6 +33,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
 
   const [inputPesan, setInputPesan] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const [pendingPayAction, setPendingPayAction] = useState(null)
   const [messages, setMessages] = useState([
     {
       id: 'm1',
@@ -97,6 +100,7 @@ export default function AIAssistantModal({ isOpen, onClose }) {
             action: {
               type: 'bayar_iuran',
               tagihanId: belum.id,
+              judul: belum.judul,
               nominal: belum.nominal,
               label: isEn ? 'Pay Now via Wallet' : 'Bayar Sekarang via Dompet',
             },
@@ -127,12 +131,15 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           time: justNow,
         }
       } else if (lower.includes('pinjam') || lower.includes('modal') || lower.includes('tani') || lower.includes('cicilan') || lower.includes('loan') || lower.includes('installment') || lower.includes('financing')) {
+        const nominalSim = ekstrakNominalDariTeks(query, 1000000)
+        const tenorSim = ekstrakTenorDariTeks(query, 6)
+        const sim = hitungSimulasiPinjaman(nominalSim, tenorSim)
         aiReply = {
           id: `ai-${Date.now()}`,
           sender: 'ai',
           text: isEn
-            ? `Your reputation score is **${currentUser.skor}/100** with a financing limit up to **${rp(currentUser.plafonTersedia)}**.\n\nExample simulation for Rp 1,000,000 capital (6-month tenor):\n• Principal + mutual fee (1.5%/mo): **Rp 181,600 / month**.`
-            : `Skor reputasi Anda adalah **${currentUser.skor}/100** dengan plafon pembiayaan hingga **${rp(currentUser.plafonTersedia)}**.\n\nContoh simulasi modal tani Rp 1.000.000 (tenor 6 bulan):\n• Cicilan pokok + jasa gotong royong (1.5%/bln): **Rp 181.600 / bulan**.`,
+            ? `Your reputation score is **${currentUser.skor}/100** with a financing limit up to **${rp(currentUser.plafonTersedia)}**.\n\nSimulation for **${rp(sim.pokok)}** (${sim.tenor}-month tenor):\n• Mutual fee (${sim.bungaPersenPerBulan}%/mo), total **${rp(sim.totalBayar)}**\n• Estimated installment: **${rp(sim.cicilanPerBulan)} / month**.`
+            : `Skor reputasi Anda adalah **${currentUser.skor}/100** dengan plafon pembiayaan hingga **${rp(currentUser.plafonTersedia)}**.\n\nSimulasi pinjaman modal **${rp(sim.pokok)}** (tenor ${sim.tenor} bulan):\n• Jasa gotong royong (${sim.bungaPersenPerBulan}%/bln), total **${rp(sim.totalBayar)}**\n• Estimasi cicilan: **${rp(sim.cicilanPerBulan)} / bulan**.`,
           action: {
             type: 'link',
             url: '/layanan/ajukan-pinjaman',
@@ -172,37 +179,58 @@ export default function AIAssistantModal({ isOpen, onClose }) {
   }
 
   const handleAction = (action) => {
-    const justNow = isEn ? 'Just now' : 'Baru saja'
     if (action.type === 'bayar_iuran') {
-      const ok = bayarIuranWajib(action.tagihanId, 'dompet')
-      if (ok) {
-        setMessages(prev => [
-          ...prev,
-          {
-            id: `ai-notif-${Date.now()}`,
-            sender: 'ai',
-            text: isEn
-              ? 'Dues payment processed! Your wallet balance was deducted and the bill is now Paid.'
-              : 'Pembayaran iuran berhasil diproses! Saldo dompet otomatis dipotong dan status tagihan sekarang Lunas.',
-            time: justNow,
-          },
-        ])
-      } else {
-        setMessages(prev => [
-          ...prev,
-          {
-            id: `ai-notif-${Date.now()}`,
-            sender: 'ai',
-            text: isEn
-              ? 'Your wallet balance is insufficient to pay this bill. Please top up in the Wallet menu first.'
-              : 'Saldo dompet Anda tidak cukup untuk membayar tagihan. Silakan top-up terlebih dahulu di menu Dompet.',
-            time: justNow,
-          },
-        ])
-      }
+      setPendingPayAction(action)
     } else if (action.type === 'link') {
       onClose()
       navigate(action.url)
+    }
+  }
+
+  const handleConfirmAiPayment = () => {
+    const action = pendingPayAction
+    setPendingPayAction(null)
+    if (!action) return
+
+    const justNow = isEn ? 'Just now' : 'Baru saja'
+    const ok = bayarIuranWajib(action.tagihanId, 'dompet')
+    if (ok) {
+      const saldoSetelah = useBankStore.getState().dompetSaldo
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `ai-notif-${Date.now()}`,
+          sender: 'ai',
+          text: isEn
+            ? 'Dues payment processed! Your wallet balance was deducted and the bill is now Paid.'
+            : 'Pembayaran iuran berhasil diproses! Saldo dompet otomatis dipotong dan status tagihan sekarang Lunas.',
+          time: justNow,
+        },
+      ])
+      onClose()
+      navigate('/kas/bukti', {
+        state: {
+          judul: action.judul || (isEn ? 'Mandatory Dues Payment' : 'Pembayaran Iuran Wajib'),
+          nominal: action.nominal,
+          metode: isEn ? 'Tarunesha Wallet (via patuAI)' : 'Saldo Dompet (via patuAI)',
+          saldoAkhir: saldoSetelah,
+          refPrefix: 'IUR',
+          returnTo: '/beranda',
+          returnLabel: isEn ? 'Back to Home' : 'Kembali ke Beranda',
+        },
+      })
+    } else {
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `ai-notif-${Date.now()}`,
+          sender: 'ai',
+          text: isEn
+            ? 'Your wallet balance is insufficient to pay this bill. Please top up in the Wallet menu first.'
+            : 'Saldo dompet Anda tidak cukup untuk membayar tagihan. Silakan top-up terlebih dahulu di menu Dompet.',
+          time: justNow,
+        },
+      ])
     }
   }
 
@@ -259,24 +287,34 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           })}
         </div>
 
-        {/* Chat History List */}
-        <div className="flex-1 p-4 overflow-y-auto no-scrollbar space-y-3.5">
+        {/* Chat History List (AI tanpa bubble kotak) */}
+        <div className="flex-1 p-4 overflow-y-auto no-scrollbar space-y-5">
           {messages.map((m) => {
             const msgText = m.id === 'm1' ? t('ai.greeting', { name: currentUser.nama }) : m.text
             const msgTime = m.id === 'm1' ? (lang === 'en' ? 'Just now' : 'Baru saja') : m.time
+
+            if (m.sender === 'user') {
+              return (
+                <div key={m.id} className="flex flex-col items-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs leading-relaxed bg-[var(--brand)] text-white">
+                    {msgText}
+                  </div>
+                  <span className="text-[11px] text-[var(--text-muted)] mt-1 px-1">{msgTime}</span>
+                </div>
+              )
+            }
+
             return (
-              <div
-                key={m.id}
-                className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
-              >
-                <div
-                  className={`max-w-[85%] rounded-2xl p-3.5 text-xs leading-relaxed ${
-                    m.sender === 'user'
-                      ? 'bg-[var(--brand)] text-white rounded-tr-sm'
-                      : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-tl-sm'
-                  }`}
-                >
-                  <div className="space-y-1">
+              <div key={m.id} className="flex items-start gap-2.5">
+                <div className="w-7 h-7 rounded-full bg-[var(--brand-soft)] border border-[var(--border-subtle)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <NailongAvatar className="w-5 h-5" animated />
+                </div>
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-[var(--brand-ink)]">patuAI</span>
+                    <span className="text-[11px] text-[var(--text-muted)]">{msgTime}</span>
+                  </div>
+                  <div className="space-y-1 text-xs leading-relaxed text-[var(--text-primary)]">
                     {msgText.split('\n').map((line, li) => (
                       <p
                         key={li}
@@ -286,20 +324,18 @@ export default function AIAssistantModal({ isOpen, onClose }) {
                       />
                     ))}
                   </div>
-
                   {m.action && (
-                    <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
+                    <div className="pt-2">
                       <button
                         type="button"
                         onClick={() => handleAction(m.action)}
-                        className="w-full min-h-[44px] py-2 px-3 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white font-bold rounded-xl text-xs active:scale-[0.98] transition-colors flex items-center justify-center gap-1.5"
+                        className="min-h-[40px] py-2 px-3.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white font-bold rounded-xl text-xs active:scale-[0.98] transition-colors inline-flex items-center justify-center gap-1.5"
                       >
                         <Zap aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" /> {m.action.label}
                       </button>
                     </div>
                   )}
                 </div>
-                <span className="text-[11px] text-[var(--text-muted)] mt-1 px-1">{msgTime}</span>
               </div>
             )
           })}
@@ -308,9 +344,11 @@ export default function AIAssistantModal({ isOpen, onClose }) {
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 text-xs text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3.5 py-2.5 rounded-2xl rounded-tl-sm w-fit"
+              className="flex items-center gap-2.5 py-1 text-xs text-[var(--text-secondary)]"
             >
-              <NailongAvatar className="w-4 h-4" animated />
+              <div className="w-7 h-7 rounded-full bg-[var(--brand-soft)] border border-[var(--border-subtle)] flex items-center justify-center flex-shrink-0">
+                <NailongAvatar className="w-5 h-5" animated />
+              </div>
               <span className="font-bold text-[var(--brand-ink)]">patuAI</span>
               <span className="flex gap-1 items-center" aria-hidden="true">
                 <span className="w-1.5 h-1.5 bg-[var(--brand-ink)] rounded-full motion-safe:animate-bounce" />
@@ -369,6 +407,14 @@ export default function AIAssistantModal({ isOpen, onClose }) {
           </p>
         </div>
       </div>
+
+      <PinVerifyModal
+        isOpen={!!pendingPayAction}
+        onClose={() => setPendingPayAction(null)}
+        onVerified={handleConfirmAiPayment}
+        subtitle={isEn ? 'Mandatory Dues Payment' : 'Pembayaran Iuran Wajib'}
+        amount={pendingPayAction?.nominal}
+      />
     </div>
   )
 }

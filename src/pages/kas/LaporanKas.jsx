@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -11,37 +11,105 @@ import {
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { rp, shortRp } from '../../lib/format'
-import { useBankStore } from '../../store/useBankStore'
+import { unduhPdfLaporanKas } from '../../lib/pdfReport'
+import { useBankStore, PENGURUS_RESMI, CURRENT_BULAN_LABEL } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
-const chartData = [
-  { masuk: 850000, keluar: 320000 },
-  { masuk: 920000, keluar: 410000 },
-  { masuk: 780000, keluar: 280000 },
-  { masuk: 1100000, keluar: 530000 },
-  { masuk: 960000, keluar: 400000 },
-  { masuk: 870000, keluar: 350000 },
+const BULAN_LIST = [
+  { key: 'Desember 2026', shortId: 'Des', shortEn: 'Dec', token: 'Des' },
+  { key: 'November 2026', shortId: 'Nov', shortEn: 'Nov', token: 'Nov' },
+  { key: 'Oktober 2026', shortId: 'Okt', shortEn: 'Oct', token: 'Okt' },
+  { key: 'September 2026', shortId: 'Sep', shortEn: 'Sep', token: 'Sep' },
 ]
-const maxVal = Math.max(...chartData.flatMap(d => [d.masuk, d.keluar]))
-const bulanList = ['November 2026', 'Oktober 2026', 'September 2026', 'Agustus 2026']
+
+const HISTORIS_AWAL = [
+  { key: 'Juli 2026', shortId: 'Jul', shortEn: 'Jul', masuk: 820000, keluar: 310000 },
+  { key: 'Agustus 2026', shortId: 'Agu', shortEn: 'Aug', masuk: 920000, keluar: 410000 },
+]
+
+function matchBulanTransaksi(tx, bulanKey) {
+  if (tx.bulan) return tx.bulan === bulanKey
+  const found = BULAN_LIST.find(b => b.key === bulanKey)
+  if (found && typeof tx.tgl === 'string' && tx.tgl.includes(found.token)) return true
+  if (bulanKey === CURRENT_BULAN_LABEL && tx.tgl === 'Hari ini') return true
+  return false
+}
 
 export default function LaporanKas() {
   const navigate = useNavigate()
-  const { kasSaldo, kasBulanIniMasuk, kasBulanIniKeluar, kasTransaksi } = useBankStore()
-  const { lang, t, trText } = useI18n()
-  const months = lang === 'en' ? ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'] : ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov']
-  const [bulan, setBulan] = useState(bulanList[0])
+  const { kasSaldo, kasTransaksi, currentUser } = useBankStore()
+  const { lang, isEn, t, trText } = useI18n()
+  const [bulan, setBulan] = useState(BULAN_LIST[0].key)
   const [isExporting, setIsExporting] = useState(false)
   const [downloadMsg, setDownloadMsg] = useState('')
+
+  const transaksiBulan = useMemo(
+    () => kasTransaksi.filter(tx => matchBulanTransaksi(tx, bulan)),
+    [kasTransaksi, bulan],
+  )
+
+  const totalMasukBulan = useMemo(
+    () => transaksiBulan.filter(tx => tx.jenis === 'masuk').reduce((sum, tx) => sum + Number(tx.nominal || 0), 0),
+    [transaksiBulan],
+  )
+
+  const totalKeluarBulan = useMemo(
+    () => transaksiBulan.filter(tx => tx.jenis === 'keluar').reduce((sum, tx) => sum + Number(tx.nominal || 0), 0),
+    [transaksiBulan],
+  )
+
+  const chartSeries = useMemo(() => {
+    const dinamis = [...BULAN_LIST].reverse().map((b) => {
+      const items = kasTransaksi.filter(tx => matchBulanTransaksi(tx, b.key))
+      return {
+        key: b.key,
+        label: lang === 'en' ? b.shortEn : b.shortId,
+        masuk: items.filter(tx => tx.jenis === 'masuk').reduce((s, tx) => s + Number(tx.nominal || 0), 0),
+        keluar: items.filter(tx => tx.jenis === 'keluar').reduce((s, tx) => s + Number(tx.nominal || 0), 0),
+      }
+    })
+    return [
+      ...HISTORIS_AWAL.map(h => ({
+        key: h.key,
+        label: lang === 'en' ? h.shortEn : h.shortId,
+        masuk: h.masuk,
+        keluar: h.keluar,
+      })),
+      ...dinamis,
+    ]
+  }, [kasTransaksi, lang])
+
+  const maxVal = Math.max(100000, ...chartSeries.flatMap(d => [d.masuk, d.keluar]))
 
   const handleEksporPDF = () => {
     setIsExporting(true)
     setDownloadMsg(t('report.preparing'))
-    setTimeout(() => {
+    try {
+      const filename = unduhPdfLaporanKas({
+        bulan,
+        totalMasuk: totalMasukBulan,
+        totalKeluar: totalKeluarBulan,
+        saldoKas: kasSaldo,
+        transaksi: transaksiBulan,
+        ketua: PENGURUS_RESMI.ketua.nama,
+        bendahara: PENGURUS_RESMI.bendahara.nama,
+        dicetakOleh: currentUser?.nama || 'Warga RT 05',
+      })
+      setDownloadMsg(
+        isEn
+          ? `PDF downloaded: ${filename}`
+          : `PDF berhasil diunduh: ${filename}`,
+      )
+    } catch {
+      setDownloadMsg(
+        isEn
+          ? 'Failed to generate PDF report.'
+          : 'Gagal membuat file laporan PDF.',
+      )
+    } finally {
       setIsExporting(false)
-      setDownloadMsg(t('report.downloaded'))
-      setTimeout(() => setDownloadMsg(''), 3000)
-    }, 900)
+      setTimeout(() => setDownloadMsg(''), 4000)
+    }
   }
 
   return (
@@ -67,7 +135,11 @@ export default function LaporanKas() {
           onChange={e => setBulan(e.target.value)}
           className="min-h-[40px] text-xs border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5 focus:border-[var(--brand)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold"
         >
-          {bulanList.map(b => <option key={b} value={b}>{trText(b)}</option>)}
+          {BULAN_LIST.map(b => (
+            <option key={b.key} value={b.key}>
+              {trText(b.key)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -77,20 +149,20 @@ export default function LaporanKas() {
             role="status"
             className="bg-[var(--brand-soft)] border border-[var(--border-subtle)] text-[var(--brand-ink)] text-xs font-bold p-3 rounded-xl text-center flex items-center justify-center gap-2 animate-fade-in"
           >
-            <CheckCircle2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-            <span>{downloadMsg}</span>
+            <CheckCircle2 aria-hidden="true" className="w-4 h-4 stroke-[2] flex-shrink-0" />
+            <span className="break-all">{downloadMsg}</span>
           </div>
         )}
 
-        {/* Stats */}
+        {/* Stats (sesuai bulan yang dipilih) */}
         <div className="grid grid-cols-3 gap-2">
           <Card className="p-3">
             <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase">{t('report.totalIn')}</p>
-            <p className="font-num text-sm font-extrabold text-[var(--brand-ink)] mt-0.5">{shortRp(kasBulanIniMasuk)}</p>
+            <p className="font-num text-sm font-extrabold text-[var(--brand-ink)] mt-0.5">{shortRp(totalMasukBulan)}</p>
           </Card>
           <Card className="p-3">
             <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase">{t('report.totalOut')}</p>
-            <p className="font-num text-sm font-extrabold text-[var(--danger-ink)] mt-0.5">{shortRp(kasBulanIniKeluar)}</p>
+            <p className="font-num text-sm font-extrabold text-[var(--danger-ink)] mt-0.5">{shortRp(totalKeluarBulan)}</p>
           </Card>
           <Card className="p-3">
             <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase">{t('report.cashBalance')}</p>
@@ -102,26 +174,40 @@ export default function LaporanKas() {
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">{t('report.chartTitle')}</p>
-            <span className="text-[11px] text-[var(--text-muted)]">{t('report.unit')} (Demo)</span>
+            <span className="text-[11px] text-[var(--text-muted)]">{t('report.unit')}</span>
           </div>
           <div className="flex items-end justify-between gap-2 h-36 pt-4">
-            {chartData.map((d, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                <div className="flex items-end gap-1 w-full h-24">
-                  <div
-                    title={`${t('report.cashIn')}: ${rp(d.masuk)}`}
-                    className="flex-1 bg-[var(--brand)] rounded-t-sm transition-all"
-                    style={{ height: `${(d.masuk / maxVal) * 100}%` }}
-                  />
-                  <div
-                    title={`${t('report.cashOut')}: ${rp(d.keluar)}`}
-                    className="flex-1 bg-[var(--danger)] rounded-t-sm transition-all"
-                    style={{ height: `${(d.keluar / maxVal) * 100}%` }}
-                  />
+            {chartSeries.map((d) => {
+              const isSelected = d.key === bulan
+              return (
+                <div
+                  key={d.key}
+                  className={`flex-1 flex flex-col items-center gap-1 rounded-lg px-1 py-1 transition-colors ${
+                    isSelected ? 'bg-[var(--brand-soft)]/70' : ''
+                  }`}
+                >
+                  <div className="flex items-end gap-1 w-full h-24">
+                    <div
+                      title={`${d.label} ${t('report.cashIn')}: ${rp(d.masuk)}`}
+                      className={`flex-1 rounded-t-sm transition-all ${
+                        isSelected ? 'bg-[var(--brand)]' : 'bg-[var(--brand)]/60'
+                      }`}
+                      style={{ height: `${Math.max(4, (d.masuk / maxVal) * 100)}%` }}
+                    />
+                    <div
+                      title={`${d.label} ${t('report.cashOut')}: ${rp(d.keluar)}`}
+                      className={`flex-1 rounded-t-sm transition-all ${
+                        isSelected ? 'bg-[var(--danger)]' : 'bg-[var(--danger)]/60'
+                      }`}
+                      style={{ height: `${Math.max(4, (d.keluar / maxVal) * 100)}%` }}
+                    />
+                  </div>
+                  <span className={`text-[11px] font-semibold ${isSelected ? 'text-[var(--brand-ink)] font-bold' : 'text-[var(--text-muted)]'}`}>
+                    {d.label}
+                  </span>
                 </div>
-                <span className="text-[11px] text-[var(--text-muted)] font-semibold">{months[i]}</span>
-              </div>
-            ))}
+              )
+            })}
           </div>
           <div className="flex gap-4 mt-3 pt-3 border-t border-[var(--border-subtle)] justify-center">
             <div className="flex items-center gap-1.5">
@@ -135,19 +221,28 @@ export default function LaporanKas() {
           </div>
         </Card>
 
-        {/* Transactions List */}
+        {/* Transactions List (terfilter sesuai bulan terpilih) */}
         <div>
-          <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2 px-1">
-            {t('report.journalTitle')} {trText(bulan)}
-          </p>
+          <div className="flex items-center justify-between mb-2 px-1">
+            <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              {t('report.journalTitle')} {trText(bulan)}
+            </p>
+            <span className="font-num text-[11px] font-bold text-[var(--text-muted)]">
+              {transaksiBulan.length} {isEn ? 'entries' : 'transaksi'}
+            </span>
+          </div>
           <Card className="divide-y divide-[var(--border-subtle)] overflow-hidden">
-            {kasTransaksi.length === 0 ? (
+            {transaksiBulan.length === 0 ? (
               <div className="p-6 text-center flex flex-col items-center gap-2">
                 <ReceiptText aria-hidden="true" className="w-8 h-8 text-[var(--text-muted)] stroke-[1.6]" />
-                <p className="text-xs text-[var(--text-secondary)]">Belum ada jurnal transaksi kas.</p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {isEn
+                    ? `No cash transactions recorded for ${trText(bulan)}.`
+                    : `Belum ada jurnal transaksi kas untuk ${bulan}.`}
+                </p>
               </div>
             ) : (
-              kasTransaksi.map((tx, i) => (
+              transaksiBulan.map((tx, i) => (
                 <div key={tx.id || i} className="flex items-center gap-3 px-4 py-3">
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0 ${
                     tx.jenis === 'masuk'
@@ -185,7 +280,7 @@ export default function LaporanKas() {
           onClick={handleEksporPDF}
         >
           <FileDown aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-          <span>{isExporting ? t('report.preparing') : t('report.exportBtn')}</span>
+          <span>{isExporting ? t('report.preparing') : `${t('report.exportBtn')} - ${trText(bulan)}`}</span>
         </Button>
       </div>
     </div>

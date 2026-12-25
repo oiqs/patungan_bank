@@ -19,6 +19,7 @@ import { rp, shortRp } from '../lib/format'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
+import PinVerifyModal from '../components/PinVerifyModal'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
 
@@ -55,7 +56,7 @@ export default function Kas() {
     bayarIuranWajib,
     bayarIuranSukarela,
   } = useBankStore()
-  const { t, trText } = useI18n()
+  const { isEn, t, trText } = useI18n()
 
   const tabs = [t('kas.tab0'), t('kas.tab1'), t('kas.tab2'), t('kas.tab3'), t('kas.tab4')]
 
@@ -67,7 +68,7 @@ export default function Kas() {
   const [sukarelaNominal, setSukarelaNominal] = useState('')
   const [sukarelaTujuan, setSukarelaTujuan] = useState('Kas Umum')
   const [sukarelaCatatan, setSukarelaCatatan] = useState('')
-  const [sukarelaSukses, setSukarelaSukses] = useState(false)
+  const [pendingPinAction, setPendingPinAction] = useState(null)
 
   const lunasCount = tagihanIuran.filter(d => d.status === 'lunas').length
   const belumCount = tagihanIuran.filter(d => d.status !== 'lunas').length
@@ -75,33 +76,86 @@ export default function Kas() {
   const kasKeluarList = kasTransaksi.filter(k => k.jenis === 'keluar')
   const surplusBulan = kasBulanIniMasuk - kasBulanIniKeluar
 
-  const handleEksekusiBayarDompet = (tagihanId) => {
-    const success = bayarIuranWajib(tagihanId, 'dompet')
-    if (success) {
-      setBayarOk(true)
-      setBayarNotif(t('kas.paySuccessWallet'))
-      setTimeout(() => {
-        setModalBayar(null)
-        setBayarNotif('')
-        setBayarOk(false)
-      }, 1200)
-    } else {
+  const handleMintaPinBayarDompet = (item) => {
+    if (dompetSaldo < item.nominal) {
       setBayarOk(false)
       setBayarNotif(t('kas.payInsufficientWallet'))
+      return
     }
+    setBayarNotif('')
+    setPendingPinAction({
+      type: 'iuran_wajib',
+      tagihanId: item.id,
+      subtitle: trText(item.judul),
+      amount: item.nominal,
+    })
   }
 
   const handleKirimSukarela = (e) => {
     e.preventDefault()
-    if (!sukarelaNominal || Number(sukarelaNominal) <= 0) return
+    const nom = Number(sukarelaNominal)
+    if (!nom || nom <= 0) return
 
-    bayarIuranSukarela(Number(sukarelaNominal), sukarelaTujuan, sukarelaCatatan)
-    setSukarelaSukses(true)
-    setTimeout(() => {
-      setSukarelaSukses(false)
+    setPendingPinAction({
+      type: 'iuran_sukarela',
+      nominal: nom,
+      tujuan: sukarelaTujuan,
+      catatan: sukarelaCatatan,
+      subtitle: `${t('kas.voluntaryTitle')} · ${trText(sukarelaTujuan)}`,
+      amount: nom,
+    })
+  }
+
+  const handlePinTerverifikasi = () => {
+    const action = pendingPinAction
+    setPendingPinAction(null)
+    if (!action) return
+
+    if (action.type === 'iuran_wajib') {
+      const success = bayarIuranWajib(action.tagihanId, 'dompet')
+      if (success) {
+        const saldoSetelah = useBankStore.getState().dompetSaldo
+        setModalBayar(null)
+        setBayarNotif('')
+        setBayarOk(false)
+        navigate('/kas/bukti', {
+          state: {
+            judul: action.subtitle,
+            nominal: action.amount,
+            metode: isEn ? 'Tarunesha Wallet Balance' : 'Saldo Dompet Tarunesha',
+            saldoAkhir: saldoSetelah,
+            refPrefix: 'IUR',
+            returnTo: '/kas',
+            returnLabel: isEn ? 'Back to Treasury' : 'Kembali ke Kas RT',
+          },
+        })
+      } else {
+        setBayarOk(false)
+        setBayarNotif(t('kas.payInsufficientWallet'))
+      }
+      return
+    }
+
+    if (action.type === 'iuran_sukarela') {
+      bayarIuranSukarela(action.nominal, action.tujuan, action.catatan)
+      const saldoSekarang = useBankStore.getState().dompetSaldo
       setSukarelaNominal('')
       setSukarelaCatatan('')
-    }, 1500)
+      navigate('/kas/bukti', {
+        state: {
+          headerTitle: isEn ? 'Contribution Receipt' : 'Bukti Sumbangan Kas',
+          successTitle: isEn ? 'Contribution Sent!' : 'Sumbangan Berhasil!',
+          judul: action.subtitle,
+          nominal: action.nominal,
+          metode: isEn ? 'Tarunesha Voluntary Fund' : 'Kas Sukarela Tarunesha',
+          statusLabel: isEn ? 'Recorded in Cashbook' : 'Tercatat di Buku Kas',
+          saldoAkhir: saldoSekarang,
+          refPrefix: 'SKR',
+          returnTo: '/kas',
+          returnLabel: isEn ? 'Back to Treasury' : 'Kembali ke Kas RT',
+        },
+      })
+    }
   }
 
   return (
@@ -220,16 +274,7 @@ export default function Kas() {
               </div>
             </div>
 
-            {sukarelaSukses ? (
-              <Card className="p-6 text-center">
-                <div className="w-12 h-12 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center mx-auto mb-2">
-                  <HeartHandshake aria-hidden="true" className="w-6 h-6 stroke-[2]" />
-                </div>
-                <p className="font-bold text-[var(--text-primary)] mt-2">{t('kas.voluntaryThanks')}</p>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">{t('kas.voluntarySaved')}</p>
-              </Card>
-            ) : (
-              <form onSubmit={handleKirimSukarela} className="space-y-4">
+            <form onSubmit={handleKirimSukarela} className="space-y-4">
                 <div>
                   <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5 px-1">
                     {t('kas.chooseAllocation')}
@@ -302,7 +347,6 @@ export default function Kas() {
                   <span>{t('kas.sendDonation')}</span>
                 </Button>
               </form>
-            )}
           </div>
         )}
 
@@ -471,7 +515,7 @@ export default function Kas() {
 
               <button
                 type="button"
-                onClick={() => handleEksekusiBayarDompet(modalBayar.id)}
+                onClick={() => handleMintaPinBayarDompet(modalBayar)}
                 className="w-full min-h-[56px] p-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--brand)] rounded-xl flex items-center justify-between text-left active:scale-[0.99] transition-colors"
               >
                 <div className="flex items-center gap-3">
@@ -513,6 +557,14 @@ export default function Kas() {
           </>
         )}
       </Modal>
+
+      <PinVerifyModal
+        isOpen={!!pendingPinAction}
+        onClose={() => setPendingPinAction(null)}
+        onVerified={handlePinTerverifikasi}
+        subtitle={pendingPinAction?.subtitle}
+        amount={pendingPinAction?.amount}
+      />
     </div>
   )
 }
