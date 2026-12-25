@@ -12,22 +12,16 @@ import {
   Smile,
   Paperclip,
   Camera,
-  KeyRound,
   Sparkles,
-  ExternalLink,
   X,
-  Trash2,
 } from 'lucide-react'
 import Button from '../../components/Button'
-import Modal from '../../components/Modal'
 import NailongAvatar from '../../components/NailongAvatar'
 import PinVerifyModal from '../../components/PinVerifyModal'
 import ChatVirtualKeyboard from '../../components/ChatVirtualKeyboard'
 import {
   askPatuAI,
   checkServerGeminiStatus,
-  getSavedGeminiApiKey,
-  saveGeminiApiKey,
   hasGeminiApiKey,
 } from '../../lib/geminiClient'
 import { useBankStore } from '../../store/useBankStore'
@@ -64,8 +58,6 @@ export default function AsistenAI() {
   const [showPrompts, setShowPrompts] = useState(true)
   const [geminiActive, setGeminiActive] = useState(() => hasGeminiApiKey())
   const [serverConnected, setServerConnected] = useState(false)
-  const [showKeyModal, setShowKeyModal] = useState(false)
-  const [apiKeyDraft, setApiKeyDraft] = useState(() => getSavedGeminiApiKey())
   const [apiNotice, setApiNotice] = useState('')
   const [messages, setMessages] = useState([
     {
@@ -264,22 +256,6 @@ export default function AsistenAI() {
     }
   }
 
-  const handleSaveApiKey = (e) => {
-    e.preventDefault()
-    saveGeminiApiKey(apiKeyDraft)
-    setGeminiActive(serverConnected || hasGeminiApiKey())
-    setApiNotice('')
-    setShowKeyModal(false)
-  }
-
-  const handleClearApiKey = () => {
-    saveGeminiApiKey('')
-    setApiKeyDraft('')
-    setGeminiActive(serverConnected || hasGeminiApiKey())
-    setApiNotice('')
-    setShowKeyModal(false)
-  }
-
   return (
     <div className="h-full min-h-0 flex-1 bg-[var(--bg-canvas)] flex flex-col pt-12 overflow-hidden">
       {/* Top Header */}
@@ -318,23 +294,6 @@ export default function AsistenAI() {
               : t('ai.headerSubPage')}
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setApiKeyDraft(getSavedGeminiApiKey())
-            setShowKeyModal(true)
-          }}
-          aria-label={isEn ? 'Configure Gemini API Key' : 'Atur Gemini API Key'}
-          title={isEn ? 'Configure Gemini API Key' : 'Atur Gemini API Key'}
-          className={`w-10 h-10 rounded-full border flex items-center justify-center active:scale-90 transition-colors flex-shrink-0 ${
-            geminiActive
-              ? 'bg-[var(--brand-soft)] border-[var(--border-subtle)] text-[var(--brand-ink)]'
-              : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--brand-ink)]'
-          }`}
-        >
-          <KeyRound aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-        </button>
       </div>
 
       {/* Prompts Bar */}
@@ -569,90 +528,6 @@ export default function AsistenAI() {
         onPasteSample={() => setInputPesan(t('ai.prompt3Query'))}
         onTogglePrompts={() => setShowPrompts((s) => !s)}
       />
-
-      {/* Modal Pengaturan Gemini API Key */}
-      <Modal
-        isOpen={showKeyModal}
-        onClose={() => setShowKeyModal(false)}
-        labelledBy="modal-gemini-key-title"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-ink)] flex items-center justify-center flex-shrink-0">
-              <Sparkles aria-hidden="true" className="w-5 h-5 stroke-[2]" />
-            </div>
-            <div>
-              <h3 id="modal-gemini-key-title" className="font-bold text-sm text-[var(--text-primary)]">
-                {isEn ? 'Connect Gemini AI' : 'Hubungkan Gemini AI'}
-              </h3>
-              <p className="text-[11px] text-[var(--text-muted)]">
-                {serverConnected
-                  ? (isEn ? 'Status: Connected via Vercel Server (Secure)' : 'Status: Terhubung via Server Vercel (Aman)')
-                  : geminiActive
-                    ? (isEn ? 'Status: Connected to Gemini' : 'Status: Terhubung ke Gemini')
-                    : (isEn ? 'Status: Local mode (no key yet)' : 'Status: Mode lokal (belum ada key)')}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowKeyModal(false)}
-            aria-label={t('common.close')}
-            className="w-10 h-10 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)]"
-          >
-            <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-          </button>
-        </div>
-
-        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          {isEn
-            ? 'Paste your Google AI Studio API key so patuAI can answer any free-form question live using your RT 05 ledger data. Saved locally in this browser only.'
-            : 'Tempelkan Gemini API Key dari Google AI Studio agar patuAI bisa menjawab pertanyaan bebas secara live berdasarkan data kas RT 05. Tersimpan lokal di browser ini saja (atau via file .env.local).'}
-        </p>
-
-        <a
-          href="https://aistudio.google.com/apikey"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand-ink)] hover:underline"
-        >
-          <span>{isEn ? 'Get free API key at Google AI Studio' : 'Ambil API key gratis di Google AI Studio'}</span>
-          <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-        </a>
-
-        <form onSubmit={handleSaveApiKey} className="space-y-3">
-          <div>
-            <label htmlFor="gemini-api-key-input" className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
-              Gemini API Key
-            </label>
-            <input
-              id="gemini-api-key-input"
-              type="password"
-              value={apiKeyDraft}
-              onChange={(e) => setApiKeyDraft(e.target.value)}
-              placeholder="AIzaSy..."
-              className="w-full min-h-[44px] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2.5 text-xs bg-[var(--bg-subtle)] text-[var(--text-primary)] focus:border-[var(--brand)] font-mono"
-            />
-          </div>
-
-          <div className="flex gap-2">
-            {geminiActive && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleClearApiKey}
-              >
-                <Trash2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-                <span>{isEn ? 'Remove' : 'Hapus'}</span>
-              </Button>
-            )}
-            <Button type="submit" variant="primary" size="sm" full>
-              {isEn ? 'Save & Activate' : 'Simpan & Aktifkan'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
 
       <PinVerifyModal
         isOpen={!!pendingPayAction}
