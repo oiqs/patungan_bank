@@ -52,30 +52,35 @@ export default function Keamanan() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('security.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">{t('security.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
         {/* Banner Status */}
-        <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-4 text-white flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-white flex-shrink-0">
-            <ShieldCheck aria-hidden="true" className="w-6 h-6 stroke-[2.2]" />
+        <div
+          className="rounded-[22px] p-4 text-white border border-white/15 flex items-center gap-3.5"
+          style={{
+            background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
+          }}
+        >
+          <div className="w-11 h-11 rounded-full bg-white/12 border border-white/20 flex items-center justify-center text-[#9CE7BE] flex-shrink-0">
+            <ShieldCheck aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
             <p className="font-bold text-sm">{t('security.protectedTitle')}</p>
-            <p className="text-[var(--hero-muted)] text-xs mt-0.5">{t('security.protectedSub')}</p>
+            <p className="text-[#A9CEBE] text-xs mt-0.5">{t('security.protectedSub')}</p>
           </div>
         </div>
 

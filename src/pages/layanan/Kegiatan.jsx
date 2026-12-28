@@ -35,7 +35,7 @@ export default function Kegiatan() {
   } = useBankStore()
   const { isEn, t, trText } = useI18n()
 
-  const isKetua = currentUser?.peran === 'Ketua'
+  const isKetua = ['Ketua', 'Bendahara'].includes(currentUser?.peran)
 
   const [tab, setTab] = useState('kegiatan')
   const [modalPatungan, setModalPatungan] = useState(null)
@@ -158,46 +158,65 @@ export default function Kegiatan() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label={t('common.back')}
-          title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
-        >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
-        </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('kegiatan.title')}</h1>
-      </div>
-
-      {/* Tab Switcher */}
-      <div role="tablist" aria-label={t('kegiatan.title')} className="bg-[var(--bg-surface)] px-5 flex gap-2 border-b border-[var(--border-subtle)]">
-        {[
-          { key: 'kegiatan', label: t('kegiatan.tabKegiatan'), icon: Calendar },
-          { key: 'sosial', label: t('kegiatan.tabSosial'), icon: Heart },
-        ].map(tabItem => {
-          const Icon = tabItem.icon
-          return (
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header + Modern Pill Switcher */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] sticky top-0 z-10 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            aria-label={t('common.back')}
+            title={t('common.back')}
+            className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
+          >
+            <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
+          </button>
+          <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">
+            {t('kegiatan.title')}
+          </h1>
+          {isKetua && tab === 'kegiatan' && (
             <button
-              key={tabItem.key}
               type="button"
-              role="tab"
-              aria-selected={tab === tabItem.key}
-              onClick={() => setTab(tabItem.key)}
-              className={`min-h-[44px] py-3 text-xs font-bold border-b-2 transition-colors flex-1 text-center flex items-center justify-center gap-1.5 ${
-                tab === tabItem.key
-                  ? 'border-[var(--brand-ink)] text-[var(--brand-ink)]'
-                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
+              onClick={() => setModalTambah(true)}
+              className="h-9 px-3 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition-all flex-shrink-0"
             >
-              <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-              {tabItem.label}
+              <PlusCircle aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
+              <span>{isEn ? 'Add' : 'Tambah'}</span>
             </button>
-          )
-        })}
+          )}
+        </div>
+
+        {/* Modern Segmented Pill Switcher */}
+        <div
+          role="tablist"
+          aria-label={t('kegiatan.title')}
+          className="grid grid-cols-2 gap-1.5 bg-[var(--bg-subtle)] p-1 rounded-2xl border border-[var(--border-subtle)]"
+        >
+          {[
+            { key: 'kegiatan', label: t('kegiatan.tabKegiatan'), icon: Calendar },
+            { key: 'sosial', label: t('kegiatan.tabSosial'), icon: Heart },
+          ].map((tabItem) => {
+            const Icon = tabItem.icon
+            const active = tab === tabItem.key
+            return (
+              <button
+                key={tabItem.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(tabItem.key)}
+                className={`h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                  active
+                    ? 'bg-[var(--brand)] text-white shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.1]" />
+                <span>{tabItem.label}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       <div className="flex-1 px-4 py-4 flex flex-col gap-4">

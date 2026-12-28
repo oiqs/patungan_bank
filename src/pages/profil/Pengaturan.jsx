@@ -31,19 +31,19 @@ export default function Pengaturan() {
   const isDark = theme === 'dark'
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('settings.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">{t('settings.title')}</h1>
       </div>
 
       <div className="p-4 space-y-5">

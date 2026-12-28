@@ -24,38 +24,43 @@ export default function SkorSaya() {
   ]
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2.2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('score.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">{t('score.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
-        {/* Score Hero Card */}
-        <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-6 text-white text-center relative overflow-hidden">
-          <p className="text-xs uppercase tracking-wider text-[var(--hero-muted)] font-semibold mb-2">{t('score.indexTitle')}</p>
+        {/* Score Metal Emerald Hero Card */}
+        <div
+          className="rounded-[22px] p-6 text-white text-center relative overflow-hidden border border-white/15 shadow-[0_12px_30px_rgba(11,38,28,0.22)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.55)]"
+          style={{
+            background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
+          }}
+        >
+          <p className="text-[10px] uppercase tracking-[0.12em] text-[#A9CEBE] font-semibold mb-2">{t('score.indexTitle')}</p>
 
-          <div className="w-24 h-24 rounded-2xl bg-[var(--hero-surface)] border-2 border-white/40 mx-auto flex flex-col items-center justify-center my-3">
+          <div className="w-24 h-24 rounded-full bg-white/10 border-2 border-[#F0C875]/70 mx-auto flex flex-col items-center justify-center my-3">
             <span className="font-num text-3xl font-extrabold leading-none">{currentUser.skor}</span>
-            <span className="text-[11px] text-[var(--hero-muted)] font-bold tracking-wider mt-1">{t('score.outOf100')}</span>
+            <span className="text-[10px] text-[#F0C875] font-bold tracking-wider mt-1">{t('score.outOf100')}</span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg mb-3">
+          <span className="inline-flex items-center gap-1.5 bg-white/12 border border-white/20 text-[#F0C875] font-bold text-xs px-3.5 py-1 rounded-full mb-3">
             <Award aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>{t('score.category')}</span>
           </span>
 
-          <div className="bg-[var(--hero-surface)] rounded-xl p-3 border border-[var(--hero-border)] mt-2">
-            <p className="text-xs text-[var(--hero-muted)]">{t('score.activeLimit')}</p>
+          <div className="bg-white/8 rounded-2xl p-3 border border-white/15 mt-2">
+            <p className="text-xs text-[#A9CEBE]">{t('score.activeLimit')}</p>
             <p className="font-num text-xl font-extrabold text-white mt-0.5">{rp(currentUser.plafonTersedia)}</p>
           </div>
         </div>

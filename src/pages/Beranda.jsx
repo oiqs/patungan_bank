@@ -33,6 +33,7 @@ export default function Beranda() {
     tagihanIuran,
     transaksi,
     notifikasi,
+    pengumumanList = [],
   } = useBankStore()
   const { t, trRole, trText } = useI18n()
 
@@ -238,23 +239,40 @@ export default function Beranda() {
           </div>
         )}
 
-        {/* ── PENGUMUMAN RAPAT / AGENDA ── */}
+        {/* ── PENGUMUMAN RAPAT / AGENDA (DINAMIS DARI PENGURUS) ── */}
         <div>
           <p className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-2.5 px-1">
             {t('beranda.announcements')}
           </p>
-          <Card className="p-4 flex gap-3 items-start">
-            <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center flex-shrink-0 text-[var(--brand-ink)]">
-              <Megaphone aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+          {pengumumanList.length === 0 ? (
+            <Card className="p-4 text-center">
+              <p className="text-xs text-[var(--text-muted)]">Belum ada pengumuman atau jadwal rapat terbaru.</p>
+            </Card>
+          ) : (
+            <div className="space-y-2.5">
+              {pengumumanList.slice(0, 2).map((pg) => (
+                <Card key={pg.id} className="p-4 flex gap-3 items-start">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center flex-shrink-0 text-[var(--brand-ink)]">
+                    <Megaphone aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <p className="text-sm font-bold text-[var(--text-primary)]">{pg.judul}</p>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-ink)]">
+                        {pg.kategori}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                      {pg.tanggal} · {pg.lokasi}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+                      {pg.isi}
+                    </p>
+                  </div>
+                </Card>
+              ))}
             </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold text-[var(--text-primary)]">{t('beranda.meetingTitle')}</p>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('beranda.meetingMeta')}</p>
-              <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
-                {t('beranda.meetingAgenda')}
-              </p>
-            </div>
-          </Card>
+          )}
         </div>
 
         {/* ── AKTIVITAS TERBARU ── */}

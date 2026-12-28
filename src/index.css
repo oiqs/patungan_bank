@@ -190,6 +190,18 @@
   transform: scale(0.97);
 }
 
+/* Extra scroll space & modal clearance while global virtual keyboard is open */
+#phone-screen-portal[data-vk-open="true"] main,
+#phone-screen-portal[data-vk-open="true"] > .overflow-y-auto {
+  padding-bottom: 270px;
+}
+
+#phone-screen-portal[data-vk-open="true"] .modal-backdrop {
+  align-items: flex-start;
+  padding-top: 56px;
+  padding-bottom: 268px;
+}
+
 /* Motion-respectful transitions & subtle entrance (R-39, MOTION 1) */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes slideUp {

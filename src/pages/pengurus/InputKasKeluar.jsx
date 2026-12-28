@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -18,16 +18,26 @@ import { useI18n } from '../../lib/i18n'
 
 export default function InputKasKeluar() {
   const navigate = useNavigate()
-  const { currentUser, kasSaldo, inputKasKeluar } = useBankStore()
+  const location = useLocation()
+  const { currentUser, kasSaldo, kegiatanList = [], sosialList = [], inputKasKeluar } = useBankStore()
   const { t, trRole, trText } = useI18n()
 
+  const initialAlokasi = location.state?.kegiatanId
+    ? `kg:${location.state.kegiatanId}`
+    : location.state?.sosialId
+      ? `ds:${location.state.sosialId}`
+      : 'umum'
+
   const [keperluan, setKeperluan] = useState('')
-  const [kategori, setKategori] = useState('Operasional')
+  const [kategori, setKategori] = useState(
+    location.state?.kegiatanId ? 'Kegiatan' : location.state?.sosialId ? 'Dana Sosial' : 'Operasional',
+  )
   const [nominal, setNominal] = useState('')
-  const [kegiatanTerkait, setKegiatanTerkait] = useState('Kas Umum RT 05')
+  const [alokasiKey, setAlokasiKey] = useState(initialAlokasi)
   const [fotoNota, setFotoNota] = useState(null)
   const [isScanningAI, setIsScanningAI] = useState(false)
   const [aiDetectedInfo, setAiDetectedInfo] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
   const [sukses, setSukses] = useState(false)
   const containerRef = useRef(null)
 
@@ -46,7 +56,7 @@ export default function InputKasKeluar() {
       setKeperluan('Belanja Cat Tembok, Kuas & Perlengkapan Pos Ronda (Toko Makmur)')
       setNominal('85000')
       setKategori('Pemeliharaan')
-      setKegiatanTerkait('Kas Umum RT 05')
+      setAlokasiKey('umum')
       setFotoNota('Struk-Toko-Makmur-AI-Scan.jpg')
       setAiDetectedInfo(t('expense.ocrSuccess'))
     }, 1000)
@@ -54,16 +64,27 @@ export default function InputKasKeluar() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    setErrorMsg('')
     if (!keperluan.trim() || !nominal || Number(nominal) <= 0) return
 
+    const kegiatanId = alokasiKey.startsWith('kg:') ? alokasiKey.slice(3) : null
+    const sosialId = alokasiKey.startsWith('ds:') ? alokasiKey.slice(3) : null
+    const matchedKegiatan = kegiatanId ? kegiatanList.find((k) => k.id === kegiatanId) : null
+    const matchedSosial = sosialId ? sosialList.find((s) => s.id === sosialId) : null
+
     const res = inputKasKeluar({
-      keperluan,
+      keperluan: keperluan.trim(),
       kategori,
       nominal: Number(nominal),
-      kegiatanTerkait,
+      kegiatanId,
+      sosialId,
+      kegiatanTerkait: matchedKegiatan?.nama || matchedSosial?.nama || 'Kas Umum RT 05',
       nota: fotoNota || 'Nota-Fisik-Terlampir.jpg',
     })
-    if (res && res.success === false) return
+    if (res && res.success === false) {
+      setErrorMsg(res.message)
+      return
+    }
 
     setSukses(true)
     setTimeout(() => {
@@ -73,19 +94,19 @@ export default function InputKasKeluar() {
 
   return (
     <RoleGuard allowedRoles={['Bendahara', 'Ketua']} title={t('expense.title')} fallbackPath={currentUser?.peran === 'Sekretaris' ? '/pengurus' : '/beranda'}>
-    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pt-12 pb-8">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('expense.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">{t('expense.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
@@ -111,6 +132,15 @@ export default function InputKasKeluar() {
                 {trRole(currentUser?.peran || 'Bendahara')}
               </span>
             </div>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger-ink)] text-xs font-bold p-3 rounded-xl text-center"
+              >
+                {errorMsg}
+              </div>
+            )}
 
             {/* OCR SCANNER CARD */}
             <div className="bg-[var(--brand-soft)] border border-[var(--border-subtle)] rounded-2xl p-4">
@@ -207,20 +237,28 @@ export default function InputKasKeluar() {
               </div>
             </div>
 
-            {/* Alokasi Kegiatan Terkait */}
+            {/* Alokasi Kegiatan / Dana Sosial Terkait (Sinkron Realisasi RAB) */}
             <div>
               <label htmlFor="expense-allocation-select" className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider block mb-1 px-1">
                 {t('expense.allocationLabel')}
               </label>
               <select
                 id="expense-allocation-select"
-                value={kegiatanTerkait}
-                onChange={e => setKegiatanTerkait(e.target.value)}
+                value={alokasiKey}
+                onChange={(e) => setAlokasiKey(e.target.value)}
                 className="w-full min-h-[46px] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] focus:border-[var(--brand)]"
               >
-                <option value="Kas Umum RT 05">Kas Umum RT 05</option>
-                <option value="Pentas Seni & Bazar 17 Agustus">Pentas Seni & Bazar 17 Agustus</option>
-                <option value="Bakti Sosial & Santunan Lansia">Bakti Sosial & Santunan Lansia</option>
+                <option value="umum">Kas Umum RT 05 (Operasional)</option>
+                {kegiatanList.map((k) => (
+                  <option key={k.id} value={`kg:${k.id}`}>
+                    [Kegiatan] {k.nama} (Realisasi: {rp(k.realisasi || 0)} / {rp(k.rab || k.target)})
+                  </option>
+                ))}
+                {sosialList.map((s) => (
+                  <option key={s.id} value={`ds:${s.id}`}>
+                    [Dana Sosial] {s.nama} (Terkumpul: {rp(s.terkumpul)})
+                  </option>
+                ))}
               </select>
             </div>
 

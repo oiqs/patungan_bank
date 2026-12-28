@@ -80,17 +80,29 @@ export default function Profil() {
 
       <div className="px-4 space-y-4 pb-24">
 
-        {/* ── PROFILE CARD ── */}
-        <Card className="p-5">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--brand)] flex items-center justify-center flex-shrink-0 text-white">
-              <User aria-hidden="true" className="w-8 h-8 stroke-[2]" />
+        {/* ── METAL EMERALD PROFILE CARD ── */}
+        <div
+          className="relative overflow-hidden rounded-[22px] p-5 text-white border border-white/15 shadow-[0_12px_30px_rgba(11,38,28,0.22)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.55)]"
+          style={{
+            background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full opacity-20"
+            style={{
+              background: 'radial-gradient(circle, rgba(232,188,102,0.55) 0%, transparent 70%)',
+            }}
+          />
+          <div className="relative z-10 flex items-center gap-3.5">
+            <div className="w-14 h-14 rounded-full bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0 text-white">
+              <User aria-hidden="true" className="w-7 h-7 stroke-[2]" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-lg font-extrabold text-[var(--text-primary)] tracking-tight truncate">{currentUser.nama}</p>
-              <p className="font-num text-xs text-[var(--text-muted)] mt-0.5">{currentUser.telepon}</p>
+              <p className="text-base font-extrabold text-white tracking-tight truncate">{currentUser.nama}</p>
+              <p className="font-num text-xs text-[#A9CEBE] mt-0.5 truncate">{currentUser.telepon}</p>
               <div className="flex items-center gap-2 mt-2">
-                <span className="inline-flex items-center gap-1 bg-[var(--brand-soft)] text-[var(--brand-ink)] text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                <span className="inline-flex items-center gap-1 bg-white/12 border border-white/20 text-[#F0C875] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                   <Check aria-hidden="true" className="w-3 h-3 stroke-[2.5]" /> {trRole(currentUser.peran)} · RT 05
                 </span>
               </div>
@@ -102,14 +114,14 @@ export default function Profil() {
                 setTelpEdit(currentUser.telepon)
                 setModalEdit(true)
               }}
-              className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] flex-shrink-0 active:scale-95 transition-colors"
+              className="w-9 h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 flex items-center justify-center text-white flex-shrink-0 active:scale-90 transition-all"
               title={t('profil.editProfile')}
               aria-label={t('profil.editProfile')}
             >
               <Pencil aria-hidden="true" className="w-4 h-4 stroke-[2]" />
             </button>
           </div>
-        </Card>
+        </div>
 
         {/* ── STATS STRIP ── */}
         <div className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl overflow-hidden shadow-[var(--shadow-card)]">
@@ -154,7 +166,7 @@ export default function Profil() {
               }}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-full flex items-center justify-center flex-shrink-0">
                 <User aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
@@ -169,7 +181,7 @@ export default function Profil() {
               onClick={() => navigate('/profil/keamanan')}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-full flex items-center justify-center flex-shrink-0">
                 <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
@@ -185,13 +197,13 @@ export default function Profil() {
                 onClick={() => navigate('/pengurus')}
                 className="w-full flex items-center gap-3 p-4 text-left bg-[var(--brand-soft)]/60 hover:bg-[var(--brand-soft)] transition-colors"
               >
-                <div className="w-9 h-9 bg-[var(--hero-start)] text-[#F4BC52] rounded-xl flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 bg-[var(--hero-start)] text-[#F4BC52] rounded-full flex items-center justify-center flex-shrink-0">
                   <ShieldCheck aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-bold text-[var(--text-primary)]">{t('profil.adminAccess')}</p>
-                    <span className="text-[10px] bg-[var(--accent)] text-[var(--accent-on)] font-extrabold px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] bg-[var(--accent)] text-[var(--accent-on)] font-extrabold px-2 py-0.5 rounded-full">
                       {trRole(currentUser?.peran || 'Pengurus')}
                     </span>
                   </div>
@@ -206,7 +218,7 @@ export default function Profil() {
               onClick={() => navigate('/notifikasi')}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--accent-soft)] text-[var(--accent-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--accent-soft)] text-[var(--accent-ink)] rounded-full flex items-center justify-center flex-shrink-0">
                 <Bell aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
@@ -214,7 +226,7 @@ export default function Profil() {
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('profil.notifSub')}</p>
               </div>
               {unreadCount > 0 && (
-                <span className="font-num bg-[var(--danger)] text-white text-[11px] font-bold px-2 py-0.5 rounded-md mr-1">
+                <span className="font-num bg-[var(--danger)] text-white text-[11px] font-bold px-2 py-0.5 rounded-full mr-1">
                   {unreadCount}
                 </span>
               )}
@@ -226,7 +238,7 @@ export default function Profil() {
               onClick={() => navigate('/profil/pengaturan')}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-full flex items-center justify-center flex-shrink-0">
                 {theme === 'dark' ? (
                   <Moon aria-hidden="true" className="w-4 h-4 stroke-[2]" />
                 ) : (
@@ -257,7 +269,7 @@ export default function Profil() {
               onClick={() => navigate('/profil/skor')}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--brand-soft)] text-[var(--brand-ink)] rounded-full flex items-center justify-center flex-shrink-0">
                 <Award aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
@@ -272,7 +284,7 @@ export default function Profil() {
               onClick={() => navigate('/profil/bantuan')}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-full flex items-center justify-center flex-shrink-0">
                 <HelpCircle aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
@@ -291,7 +303,7 @@ export default function Profil() {
               }}
               className="w-full flex items-center gap-3 p-4 text-left hover:bg-[var(--bg-surface-hover)] transition-colors"
             >
-              <div className="w-9 h-9 bg-[var(--danger-soft)] rounded-xl flex items-center justify-center flex-shrink-0 text-[var(--danger-ink)]">
+              <div className="w-9 h-9 bg-[var(--danger-soft)] rounded-full flex items-center justify-center flex-shrink-0 text-[var(--danger-ink)]">
                 <LogOut aria-hidden="true" className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="flex-1 min-w-0">
@@ -339,7 +351,7 @@ export default function Profil() {
             type="button"
             onClick={() => setModalEdit(false)}
             aria-label={t('common.close')}
-            className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-90 transition-all"
           >
             <X aria-hidden="true" className="w-4 h-4 stroke-[2]" />
           </button>

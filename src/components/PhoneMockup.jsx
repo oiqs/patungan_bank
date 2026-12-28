@@ -4,18 +4,20 @@ import { Sprout, Smartphone } from 'lucide-react'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
 import AIAssistantModal from './AIAssistantModal'
+import GlobalVirtualKeyboard from './GlobalVirtualKeyboard'
 import NailongAvatar from './NailongAvatar'
 
 export default function PhoneMockup({ children }) {
   const [useFrame, setUseFrame] = useState(true)
   const [currentTime, setCurrentTime] = useState('09:41')
+  const [isVkOpen, setIsVkOpen] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { isAiModalOpen, closeAiModal, theme } = useBankStore()
   const { t } = useI18n()
 
   const isDedicatedAiPage = pathname === '/ai-asisten'
-  const isDarkPage = ['/', '/splash', '/beranda', '/dompet', '/pengurus', '/kas/qris', '/dompet/scan'].includes(pathname)
+  const isDarkPage = ['/', '/splash', '/beranda', '/pengurus', '/kas/qris', '/dompet/scan'].includes(pathname)
   const isDarkTheme = theme === 'dark'
   const hideFloatingAi = isDedicatedAiPage || ['/', '/splash', '/daftar', '/otp', '/buat-pin', '/login'].includes(pathname)
 
@@ -132,9 +134,14 @@ export default function PhoneMockup({ children }) {
               </div>
 
               {/* ════ SCREEN CONTENT (The App Itself - FIXED HEIGHT & FLEX CONTAINER) ════ */}
-              <div id="phone-screen-portal" className="w-full min-w-0 h-[100dvh] sm:h-[780px] bg-[var(--bg-canvas)] relative select-text flex flex-col overflow-hidden">
+              <div
+                id="phone-screen-portal"
+                data-vk-open={isVkOpen ? 'true' : undefined}
+                className="w-full min-w-0 h-[100dvh] sm:h-[780px] bg-[var(--bg-canvas)] relative select-text flex flex-col overflow-hidden"
+              >
                 {children}
                 {floatingAiButton}
+                <GlobalVirtualKeyboard onOpenChange={setIsVkOpen} />
               </div>
 
               {/* ════ IPHONE HOME INDICATOR (BOTTOM BAR) ════ */}
@@ -147,9 +154,14 @@ export default function PhoneMockup({ children }) {
         </div>
       ) : (
         /* Full width mode without mockup frame */
-        <div id="phone-screen-portal" className="w-full max-w-md h-[100dvh] bg-[var(--bg-canvas)] border-x border-[var(--border-subtle)] relative flex flex-col overflow-hidden">
+        <div
+          id="phone-screen-portal"
+          data-vk-open={isVkOpen ? 'true' : undefined}
+          className="w-full max-w-md h-[100dvh] bg-[var(--bg-canvas)] border-x border-[var(--border-subtle)] relative flex flex-col overflow-hidden"
+        >
           {children}
           {floatingAiButton}
+          <GlobalVirtualKeyboard onOpenChange={setIsVkOpen} />
         </div>
       )}
 

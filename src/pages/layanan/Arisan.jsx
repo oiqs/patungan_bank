@@ -30,14 +30,19 @@ export default function Arisan() {
   const [notifError, setNotifError] = useState('')
   const [pendingSetorNama, setPendingSetorNama] = useState(null)
 
+  const isPengurus = ['Ketua', 'Bendahara', 'Sekretaris'].includes(currentUser?.peran)
   const pesertaLunas = arisan.peserta.filter(p => p.lunas)
   const totalTargetPot = arisan.peserta.length * arisan.nominalSetoran
   const kandidatEligible = arisan.peserta.filter(p => !p.sudahMenang && p.lunas)
   const kandidatBelumMenang = arisan.peserta.filter(p => !p.sudahMenang)
-  const bisaDiundi = !arisan.sudahDiundiPeriodeIni && arisan.pot > 0 && kandidatBelumMenang.length > 0
+  const bisaDiundi = isPengurus && !arisan.sudahDiundiPeriodeIni && arisan.pot > 0 && kandidatBelumMenang.length > 0
 
   const handleUndian = () => {
     setNotifError('')
+    if (!isPengurus) {
+      setNotifError(isEn ? 'Only RT 05 officers can run the arisan draw.' : 'Hanya pengurus RT 05 yang berwenang mengocok undian arisan.')
+      return
+    }
     if (arisan.sudahDiundiPeriodeIni) {
       setNotifError(isEn ? 'This period has already been drawn.' : 'Undian untuk periode ini sudah selesai dilakukan.')
       return
@@ -125,25 +130,32 @@ export default function Arisan() {
 
   const handlePeriodeBaru = () => {
     setNotifError('')
-    mulaiPeriodeArisanBaru()
+    const res = mulaiPeriodeArisanBaru()
+    if (res && res.success === false) {
+      setNotifError(res.message)
+      return
+    }
     setNotifBayar(isEn ? 'New arisan period started!' : 'Periode arisan berikutnya berhasil dimulai!')
     setTimeout(() => setNotifBayar(''), 2000)
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('arisan.title')}</h1>
+        <div className="flex-1 min-w-0">
+          <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight truncate">{t('arisan.title')}</h1>
+          <p className="text-[11px] text-[var(--text-muted)] truncate">{trText(arisan.periode)}</p>
+        </div>
       </div>
 
       <div className="flex-1 px-4 py-4 flex flex-col gap-4">
@@ -165,8 +177,13 @@ export default function Arisan() {
           </div>
         )}
 
-        {/* Arisan Card */}
-        <div className="p-5 bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] text-white rounded-2xl border border-[var(--border-subtle)]">
+        {/* Arisan Metal Emerald Card */}
+        <div
+          className="relative overflow-hidden p-5 text-white rounded-[22px] border border-white/15 shadow-[0_12px_30px_rgba(11,38,28,0.22)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.55)]"
+          style={{
+            background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
+          }}
+        >
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-[var(--hero-muted)] text-xs mb-1 font-semibold uppercase tracking-wider">{t('arisan.currentPeriod')}</p>
@@ -205,25 +222,31 @@ export default function Arisan() {
               {t('arisan.paidCount', { paid: pesertaLunas.length, total: arisan.peserta.length })}
             </span>
 
-            {arisan.sudahDiundiPeriodeIni ? (
-              <Button
-                variant="accent"
-                size="sm"
-                onClick={handlePeriodeBaru}
-              >
-                <RotateCcw aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-                <span>{isEn ? 'Start Next Period' : 'Periode Berikutnya'}</span>
-              </Button>
+            {isPengurus ? (
+              arisan.sudahDiundiPeriodeIni ? (
+                <Button
+                  variant="accent"
+                  size="sm"
+                  onClick={handlePeriodeBaru}
+                >
+                  <RotateCcw aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                  <span>{isEn ? 'Start Next Period' : 'Periode Berikutnya'}</span>
+                </Button>
+              ) : (
+                <Button
+                  variant="accent"
+                  size="sm"
+                  disabled={!bisaDiundi}
+                  onClick={handleUndian}
+                >
+                  <Dices aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+                  <span>{t('arisan.drawBtn')}</span>
+                </Button>
+              )
             ) : (
-              <Button
-                variant="accent"
-                size="sm"
-                disabled={!bisaDiundi}
-                onClick={handleUndian}
-              >
-                <Dices aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-                <span>{t('arisan.drawBtn')}</span>
-              </Button>
+              <span className="text-[11px] font-semibold text-[var(--hero-muted)] bg-white/10 border border-white/15 px-3 py-1.5 rounded-full">
+                {isEn ? 'Draw managed by RT Officers' : 'Undian dikelola Pengurus RT'}
+              </span>
             )}
           </div>
         </div>
@@ -247,15 +270,15 @@ export default function Arisan() {
 
           <div className="flex flex-col gap-2">
             {arisan.peserta.map((p) => (
-              <Card key={p.id || p.nama} className="flex items-center gap-3 px-4 py-3">
-                <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] flex items-center justify-center text-sm font-bold text-[var(--brand-ink)] flex-shrink-0">
+              <Card key={p.id || p.nama} className="flex items-center gap-3 px-3.5 py-3">
+                <div className="w-9 h-9 rounded-full bg-[var(--brand-soft)] flex items-center justify-center text-xs font-extrabold text-[var(--brand-ink)] flex-shrink-0">
                   {p.nama.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <p className="text-xs font-bold text-[var(--text-primary)] truncate">{p.nama}</p>
                     {p.sudahMenang && (
-                      <span className="text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent-ink)] px-2 py-0.5 rounded-md inline-flex items-center gap-0.5">
+                      <span className="text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent-ink)] px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
                         <Trophy aria-hidden="true" className="w-2.5 h-2.5 stroke-[2.2]" />
                         {isEn ? 'Won' : 'Sudah Menang'}
                       </span>
@@ -266,18 +289,24 @@ export default function Arisan() {
                   </p>
                 </div>
                 {p.lunas ? (
-                  <span className="text-xs font-bold text-[var(--brand-ink)] bg-[var(--brand-soft)] px-3 py-1.5 rounded-lg inline-flex items-center gap-1 flex-shrink-0">
-                    <Check aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.5]" /> {t('common.paid')}
+                  <span className="text-[11px] font-bold text-[var(--brand-ink)] bg-[var(--brand-soft)] px-3 py-1 rounded-full inline-flex items-center gap-1 flex-shrink-0">
+                    <Check aria-hidden="true" className="w-3 h-3 stroke-[2.5]" /> {t('common.paid')}
                   </span>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="accent"
+                ) : p.nama === currentUser?.nama || isPengurus ? (
+                  <button
+                    type="button"
                     disabled={arisan.sudahDiundiPeriodeIni}
                     onClick={() => handleSetor(p.nama)}
+                    className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-on)] text-[11px] font-bold active:scale-95 transition-all flex-shrink-0"
                   >
-                    {t('arisan.depositNow')}
-                  </Button>
+                    {p.nama === currentUser?.nama
+                      ? t('arisan.depositNow')
+                      : (isEn ? 'Mark Paid' : 'Tandai Lunas')}
+                  </button>
+                ) : (
+                  <span className="text-[10px] font-semibold text-[var(--text-muted)] bg-[var(--bg-subtle)] px-2.5 py-1 rounded-full flex-shrink-0">
+                    {isEn ? 'Unpaid' : 'Belum Setor'}
+                  </span>
                 )}
               </Card>
             ))}

@@ -59,10 +59,9 @@ function QRPattern() {
 export default function PembayaranQRIS() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const tagihanId = searchParams.get('id') || 't-des26'
-
   const { tagihanIuran, bayarIuranWajib } = useBankStore()
   const { isEn, t, trText } = useI18n()
+  const tagihanId = searchParams.get('id') || tagihanIuran[0]?.id || 't-des26'
   const targetTagihan = tagihanIuran.find(item => item.id === tagihanId) || {
     judul: t('receipt.defaultTitle'),
     nominal: 10000,
@@ -82,12 +81,16 @@ export default function PembayaranQRIS() {
 
   const handleEksekusiBayarQRIS = () => {
     setShowPinModal(false)
-    bayarIuranWajib(tagihanId, 'qris')
+    const res = bayarIuranWajib(tagihanId, 'qris')
     navigate('/kas/bukti', {
       state: {
+        headerTitle: isEn ? 'QRIS Payment Proof' : 'Bukti Kirim QRIS',
+        successTitle: isEn ? 'Payment Sent for Verification' : 'Pembayaran Menunggu Verifikasi',
+        statusLabel: isEn ? 'Pending Treasurer Verification' : 'Menunggu Verifikasi Bendahara',
         judul: targetTagihan.judul,
         nominal: targetTagihan.nominal,
         metode: 'QRIS Nasional (BCA/GoPay/OVO)',
+        refNo: typeof res === 'object' ? res?.refNo : undefined,
         refPrefix: 'QRS',
         returnTo: '/kas',
         returnLabel: isEn ? 'Back to Treasury' : 'Kembali ke Kas RT',

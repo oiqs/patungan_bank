@@ -457,6 +457,7 @@ export default function AsistenAI() {
               ref={inputRef}
               id="ai-page-input"
               type="text"
+              data-virtual-keyboard="local"
               placeholder={isEn ? 'Type a message' : 'Ketik pesan'}
               value={inputPesan}
               onFocus={() => setKeyboardOpen(true)}

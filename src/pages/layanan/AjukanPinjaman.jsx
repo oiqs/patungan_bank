@@ -70,44 +70,49 @@ export default function AjukanPinjaman() {
   }
 
   return (
-    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pt-12 pb-8">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div ref={containerRef} className="no-scrollbar min-h-full bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('loan.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">{t('loan.title')}</h1>
       </div>
 
       <div className="p-4 space-y-4">
         {berhasil ? (
-          <Card className="p-8 text-center flex flex-col items-center gap-4 my-8">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
-              <CheckCircle2 aria-hidden="true" className="w-10 h-10 stroke-[2]" />
+          <Card className="p-8 text-center flex flex-col items-center gap-4 my-6">
+            <div className="w-16 h-16 rounded-full bg-[var(--brand-soft)] flex items-center justify-center text-[var(--brand-ink)]">
+              <CheckCircle2 aria-hidden="true" className="w-9 h-9 stroke-[2]" />
             </div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t('loan.sentTitle')}</h2>
+            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">{t('loan.sentTitle')}</h2>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xs">
               {t('loan.sentDesc', { amount: rp(nominal) })}
             </p>
-            <span className="text-xs text-[var(--brand-ink)] font-bold bg-[var(--brand-soft)] px-4 py-1.5 rounded-lg">
+            <span className="text-xs text-[var(--brand-ink)] font-bold bg-[var(--brand-soft)] px-4 py-1.5 rounded-full">
               {t('loan.sentStatus')}
             </span>
           </Card>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Plafon Info */}
-            <div className="bg-gradient-to-b from-[var(--hero-start)] to-[var(--hero-end)] rounded-2xl p-4 text-white flex items-center justify-between gap-2">
+            {/* Plafon Info Metal Emerald Card */}
+            <div
+              className="rounded-[22px] p-4 text-white border border-white/15 flex items-center justify-between gap-2"
+              style={{
+                background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
+              }}
+            >
               <div>
-                <p className="text-xs text-[var(--hero-muted)] font-semibold">{t('loan.maxLimit')}</p>
+                <p className="text-[11px] text-[#A9CEBE] font-semibold">{t('loan.maxLimit')}</p>
                 <p className="font-num text-xl font-extrabold mt-0.5">{rp(currentUser.plafonTersedia)}</p>
               </div>
-              <span className="font-num text-xs bg-white/15 border border-white/20 px-3 py-1 rounded-lg font-bold">
+              <span className="font-num text-xs bg-white/12 border border-white/20 text-[#F0C875] px-3 py-1 rounded-full font-bold">
                 {t('loan.scoreBadge', { score: currentUser.skor })}
               </span>
             </div>

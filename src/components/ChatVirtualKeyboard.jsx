@@ -9,6 +9,7 @@ import {
   Smile,
   Globe,
   CornerDownLeft,
+  Keyboard,
 } from 'lucide-react'
 import { useBankStore } from '../store/useBankStore'
 import { useI18n } from '../lib/i18n'
@@ -63,13 +64,16 @@ export default function ChatVirtualKeyboard({
   onVoice,
   onPasteSample,
   onTogglePrompts,
+  variant = 'chat',
+  fieldLabel = '',
+  initialMode = 'alpha',
 }) {
   const theme = useBankStore((state) => state.theme)
   const isDark = theme === 'dark'
   const { isEn } = useI18n()
 
-  const [isUpper, setIsUpper] = useState(true)
-  const [mode, setMode] = useState('alpha') // 'alpha' | 'num' | 'emoji'
+  const [isUpper, setIsUpper] = useState(initialMode === 'alpha')
+  const [mode, setMode] = useState(initialMode) // 'alpha' | 'num' | 'emoji'
 
   if (!isOpen) return null
 
@@ -103,64 +107,111 @@ export default function ChatVirtualKeyboard({
           : 'bg-[#E6E2D8] border-[var(--border-subtle)]'
       }`}
     >
-      {/* ── KEYBOARD TOOLBAR (ALA WHATSAPP / GBOARD) ── */}
-      <div className="flex items-center justify-between px-3 py-1.5">
-        <div className="flex items-center gap-1.5">
+      {/* ── KEYBOARD TOOLBAR ── */}
+      {variant === 'form' ? (
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Keyboard
+              aria-hidden="true"
+              className={`w-3.5 h-3.5 flex-shrink-0 stroke-[2] ${
+                isDark ? 'text-[#8E98A8]' : 'text-[var(--text-muted)]'
+              }`}
+            />
+            <span
+              className={`text-[11px] font-semibold truncate ${
+                isDark ? 'text-[#B4BCC8]' : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {fieldLabel || (isEn ? 'Typing...' : 'Mengetik...')}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className={`h-7 px-2.5 rounded-full text-[11px] font-bold active:scale-95 transition-colors ${
+                isDark
+                  ? 'bg-[#1B1F27] text-[#45C896] hover:bg-[#252B36]'
+                  : 'bg-white/85 text-[var(--brand-ink)] hover:bg-white'
+              }`}
+            >
+              {isEn ? 'Done' : 'Selesai'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
+              title={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
+              className={`w-7 h-7 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
+                isDark
+                  ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
+                  : 'text-[var(--text-secondary)] hover:bg-white/70'
+              }`}
+            >
+              <ChevronDown aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between px-3 py-1.5">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onTogglePrompts}
+              aria-label={isEn ? 'Quick prompts' : 'Pintasan cepat'}
+              title={isEn ? 'Quick prompts' : 'Pintasan cepat'}
+              className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
+                isDark
+                  ? 'bg-[#1B1F27] text-[#F5F7FA] hover:bg-[#252B36]'
+                  : 'bg-white/80 text-[var(--brand-ink)] hover:bg-white'
+              }`}
+            >
+              <LayoutGrid aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+            </button>
+            <button
+              type="button"
+              onClick={onPasteSample}
+              aria-label={isEn ? 'Insert sample question' : 'Sisipkan contoh pertanyaan'}
+              title={isEn ? 'Insert sample question' : 'Sisipkan contoh pertanyaan'}
+              className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
+                isDark
+                  ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
+                  : 'text-[var(--text-secondary)] hover:bg-white/70'
+              }`}
+            >
+              <ClipboardList aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+            </button>
+            <button
+              type="button"
+              onClick={onVoice}
+              aria-label={isEn ? 'Voice input' : 'Input suara'}
+              title={isEn ? 'Voice input' : 'Input suara'}
+              className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
+                isDark
+                  ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
+                  : 'text-[var(--text-secondary)] hover:bg-white/70'
+              }`}
+            >
+              <Mic aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={onTogglePrompts}
-            aria-label={isEn ? 'Quick prompts' : 'Pintasan cepat'}
-            title={isEn ? 'Quick prompts' : 'Pintasan cepat'}
-            className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
-              isDark
-                ? 'bg-[#1B1F27] text-[#F5F7FA] hover:bg-[#252B36]'
-                : 'bg-white/80 text-[var(--brand-ink)] hover:bg-white'
-            }`}
-          >
-            <LayoutGrid aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-          </button>
-          <button
-            type="button"
-            onClick={onPasteSample}
-            aria-label={isEn ? 'Insert sample question' : 'Sisipkan contoh pertanyaan'}
-            title={isEn ? 'Insert sample question' : 'Sisipkan contoh pertanyaan'}
+            onClick={onClose}
+            aria-label={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
+            title={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
             className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
               isDark
                 ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
                 : 'text-[var(--text-secondary)] hover:bg-white/70'
             }`}
           >
-            <ClipboardList aria-hidden="true" className="w-4 h-4 stroke-[2]" />
-          </button>
-          <button
-            type="button"
-            onClick={onVoice}
-            aria-label={isEn ? 'Voice input' : 'Input suara'}
-            title={isEn ? 'Voice input' : 'Input suara'}
-            className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
-              isDark
-                ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
-                : 'text-[var(--text-secondary)] hover:bg-white/70'
-            }`}
-          >
-            <Mic aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+            <ChevronDown aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
-          title={isEn ? 'Hide keyboard' : 'Tutup keyboard'}
-          className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-colors ${
-            isDark
-              ? 'text-[#B4BCC8] hover:bg-[#1B1F27]'
-              : 'text-[var(--text-secondary)] hover:bg-white/70'
-          }`}
-        >
-          <ChevronDown aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
-        </button>
-      </div>
+      )}
 
       {/* ── EMOJI PANEL ── */}
       {mode === 'emoji' ? (

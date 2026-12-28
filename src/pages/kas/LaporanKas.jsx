@@ -15,69 +15,94 @@ import { unduhPdfLaporanKas } from '../../lib/pdfReport'
 import { useBankStore, PENGURUS_RESMI, CURRENT_BULAN_LABEL } from '../../store/useBankStore'
 import { useI18n } from '../../lib/i18n'
 
-const BULAN_LIST = [
-  { key: 'Desember 2026', shortId: 'Des', shortEn: 'Dec', token: 'Des' },
-  { key: 'November 2026', shortId: 'Nov', shortEn: 'Nov', token: 'Nov' },
-  { key: 'Oktober 2026', shortId: 'Okt', shortEn: 'Oct', token: 'Okt' },
-  { key: 'September 2026', shortId: 'Sep', shortEn: 'Sep', token: 'Sep' },
-]
+const DEFAULT_BULAN_KEYS = ['Desember 2026', 'November 2026', 'Oktober 2026', 'September 2026']
+
+const SHORT_ID_TO_EN = {
+  Jan: 'Jan', Feb: 'Feb', Mar: 'Mar', Apr: 'Apr', Mei: 'May', Jun: 'Jun',
+  Jul: 'Jul', Agu: 'Aug', Sep: 'Sep', Okt: 'Oct', Nov: 'Nov', Des: 'Dec',
+}
+
+function buildBulanMeta(key) {
+  const firstWord = String(key || '').trim().split(/\s+/)[0] || 'Des'
+  const shortId = firstWord.slice(0, 3)
+  return {
+    key,
+    shortId,
+    shortEn: SHORT_ID_TO_EN[shortId] || shortId,
+    token: shortId,
+  }
+}
 
 const HISTORIS_AWAL = [
   { key: 'Juli 2026', shortId: 'Jul', shortEn: 'Jul', masuk: 820000, keluar: 310000 },
   { key: 'Agustus 2026', shortId: 'Agu', shortEn: 'Aug', masuk: 920000, keluar: 410000 },
 ]
 
-function matchBulanTransaksi(tx, bulanKey) {
-  if (tx.bulan) return tx.bulan === bulanKey
-  const found = BULAN_LIST.find(b => b.key === bulanKey)
-  if (found && typeof tx.tgl === 'string' && tx.tgl.includes(found.token)) return true
-  if (bulanKey === CURRENT_BULAN_LABEL && tx.tgl === 'Hari ini') return true
+function matchBulanTransaksi(tx, bulanMeta, activePeriod) {
+  if (tx.bulan) return tx.bulan === bulanMeta.key
+  if (typeof tx.tgl === 'string' && tx.tgl.includes(bulanMeta.token)) return true
+  if (bulanMeta.key === activePeriod && tx.tgl === 'Hari ini') return true
   return false
 }
 
 export default function LaporanKas() {
   const navigate = useNavigate()
-  const { kasSaldo, kasTransaksi, currentUser } = useBankStore()
+  const { kasSaldo, kasTransaksi, currentUser, periodeAktif, periodeTersedia } = useBankStore()
   const { lang, isEn, t, trText } = useI18n()
-  const [bulan, setBulan] = useState(BULAN_LIST[0].key)
+
+  const activePeriod = periodeAktif || CURRENT_BULAN_LABEL
+  const bulanList = useMemo(() => {
+    const keys = Array.isArray(periodeTersedia) && periodeTersedia.length > 0
+      ? periodeTersedia
+      : DEFAULT_BULAN_KEYS
+    const unique = Array.from(new Set([activePeriod, ...keys]))
+    return unique.map(buildBulanMeta)
+  }, [periodeTersedia, activePeriod])
+
+  const [bulan, setBulan] = useState(activePeriod)
   const [isExporting, setIsExporting] = useState(false)
   const [downloadMsg, setDownloadMsg] = useState('')
 
+  const selectedMeta = useMemo(
+    () => bulanList.find((b) => b.key === bulan) || bulanList[0],
+    [bulanList, bulan],
+  )
+
   const transaksiBulan = useMemo(
-    () => kasTransaksi.filter(tx => matchBulanTransaksi(tx, bulan)),
-    [kasTransaksi, bulan],
+    () => kasTransaksi.filter((tx) => matchBulanTransaksi(tx, selectedMeta, activePeriod)),
+    [kasTransaksi, selectedMeta, activePeriod],
   )
 
   const totalMasukBulan = useMemo(
-    () => transaksiBulan.filter(tx => tx.jenis === 'masuk').reduce((sum, tx) => sum + Number(tx.nominal || 0), 0),
+    () => transaksiBulan.filter((tx) => tx.jenis === 'masuk').reduce((sum, tx) => sum + Number(tx.nominal || 0), 0),
     [transaksiBulan],
   )
 
   const totalKeluarBulan = useMemo(
-    () => transaksiBulan.filter(tx => tx.jenis === 'keluar').reduce((sum, tx) => sum + Number(tx.nominal || 0), 0),
+    () => transaksiBulan.filter((tx) => tx.jenis === 'keluar').reduce((sum, tx) => sum + Number(tx.nominal || 0), 0),
     [transaksiBulan],
   )
 
   const chartSeries = useMemo(() => {
-    const dinamis = [...BULAN_LIST].reverse().map((b) => {
-      const items = kasTransaksi.filter(tx => matchBulanTransaksi(tx, b.key))
+    const dinamis = [...bulanList].reverse().map((b) => {
+      const items = kasTransaksi.filter((tx) => matchBulanTransaksi(tx, b, activePeriod))
       return {
         key: b.key,
         label: lang === 'en' ? b.shortEn : b.shortId,
-        masuk: items.filter(tx => tx.jenis === 'masuk').reduce((s, tx) => s + Number(tx.nominal || 0), 0),
-        keluar: items.filter(tx => tx.jenis === 'keluar').reduce((s, tx) => s + Number(tx.nominal || 0), 0),
+        masuk: items.filter((tx) => tx.jenis === 'masuk').reduce((s, tx) => s + Number(tx.nominal || 0), 0),
+        keluar: items.filter((tx) => tx.jenis === 'keluar').reduce((s, tx) => s + Number(tx.nominal || 0), 0),
       }
     })
     return [
-      ...HISTORIS_AWAL.map(h => ({
+      ...HISTORIS_AWAL.map((h) => ({
         key: h.key,
         label: lang === 'en' ? h.shortEn : h.shortId,
         masuk: h.masuk,
         keluar: h.keluar,
       })),
       ...dinamis,
-    ]
-  }, [kasTransaksi, lang])
+    ].slice(-6)
+  }, [kasTransaksi, bulanList, activePeriod, lang])
 
   const maxVal = Math.max(100000, ...chartSeries.flatMap(d => [d.masuk, d.keluar]))
 
@@ -113,19 +138,19 @@ export default function LaporanKas() {
   }
 
   return (
-    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pt-12 pb-24">
-      {/* Header */}
-      <div className="bg-[var(--bg-surface)] px-5 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2 sticky top-0 z-10">
+    <div className="no-scrollbar overflow-y-auto min-h-screen bg-[var(--bg-canvas)] flex flex-col pb-24">
+      {/* Sticky Header */}
+      <div className="bg-[var(--bg-surface)] pt-12 pb-3 px-4 border-b border-[var(--border-subtle)] flex items-center gap-2.5 sticky top-0 z-10">
         <button
           type="button"
           onClick={() => navigate(-1)}
           aria-label={t('common.back')}
           title={t('common.back')}
-          className="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[var(--brand-ink)] hover:bg-[var(--bg-subtle)] active:scale-95 transition-colors"
+          className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--bg-subtle-hover)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] active:scale-90 transition-all flex-shrink-0"
         >
-          <ArrowLeft aria-hidden="true" className="w-5 h-5 stroke-[2]" />
+          <ArrowLeft aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
         </button>
-        <h1 className="text-[var(--text-primary)] font-bold text-base flex-1">{t('report.title')}</h1>
+        <h1 className="text-[var(--text-primary)] font-extrabold text-[15px] tracking-tight flex-1 truncate">{t('report.title')}</h1>
         <label htmlFor="laporan-bulan-select" className="sr-only">
           Pilih bulan laporan
         </label>
@@ -133,9 +158,9 @@ export default function LaporanKas() {
           id="laporan-bulan-select"
           value={bulan}
           onChange={e => setBulan(e.target.value)}
-          className="min-h-[40px] text-xs border border-[var(--border-subtle)] rounded-xl px-2.5 py-1.5 focus:border-[var(--brand)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold"
+          className="h-9 text-xs border border-[var(--border-subtle)] rounded-full px-3 focus:border-[var(--brand)] bg-[var(--bg-subtle)] text-[var(--text-primary)] font-bold"
         >
-          {BULAN_LIST.map(b => (
+          {bulanList.map(b => (
             <option key={b.key} value={b.key}>
               {trText(b.key)}
             </option>
