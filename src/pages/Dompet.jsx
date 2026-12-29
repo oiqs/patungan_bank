@@ -45,14 +45,10 @@ function CardChipSvg() {
 }
 
 function formatFullAccount(rekening = '') {
-  const raw = String(rekening).trim()
-  if (!raw) return { display: 'TRN 8219 0123 89', rawDigits: '8219012389' }
-  const parts = raw.split(/\s+/)
-  const bankPrefix = parts.length > 1 ? parts[0] : 'TRN'
-  const digits = raw.replace(/\D/g, '') || '8219012389'
+  const digits = String(rekening).replace(/\D/g, '') || '8219012389'
   const grouped = digits.replace(/(\d{4})(?=\d)/g, '$1 ')
   return {
-    display: `${bankPrefix} ${grouped}`,
+    display: grouped,
     rawDigits: digits,
   }
 }
@@ -115,21 +111,14 @@ export default function Dompet() {
       </div>
 
       <div className="px-4 space-y-4">
-        {/* ── FLOATING VIRTUAL WALLET CARD (METAL EMERALD & CHAMPAGNE GOLD) ── */}
+        {/* ── FLOATING VIRTUAL WALLET CARD (METAL EMERALD) ── */}
         <div
           className="relative overflow-hidden rounded-[24px] p-5 text-white border border-white/15 shadow-[0_14px_34px_rgba(11,38,28,0.24)] dark:shadow-[0_16px_38px_rgba(0,0,0,0.6)]"
           style={{
             background: 'linear-gradient(135deg, #0A241B 0%, #124231 52%, #0D3024 100%)',
           }}
         >
-          {/* Subtle Metallic Light Sheen */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-14 -right-12 w-48 h-48 rounded-full opacity-25"
-            style={{
-              background: 'radial-gradient(circle, rgba(232,188,102,0.55) 0%, rgba(69,200,150,0.18) 45%, transparent 72%)',
-            }}
-          />
+          {/* Subtle Metallic Emerald Sheen */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-16 -left-10 w-44 h-44 rounded-full opacity-20"

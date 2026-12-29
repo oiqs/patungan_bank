@@ -66,7 +66,7 @@ export default function PhoneMockup({ children }) {
         <button
           type="button"
           onClick={() => setUseFrame(prev => !prev)}
-          className="min-h-[44px] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] px-3.5 py-1.5 rounded-xl text-[11px] font-semibold text-[var(--text-primary)] active:scale-[0.98] transition-colors flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[44px] px-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:opacity-80 active:scale-[0.98] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
         >
           <Smartphone aria-hidden="true" className="w-3.5 h-3.5 text-[var(--brand-ink)] stroke-[2]" />
           <span>{useFrame ? t('common.hideCover') : t('common.showCover')}</span>

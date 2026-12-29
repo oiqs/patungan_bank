@@ -163,13 +163,6 @@ export default function Layanan() {
             background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
           }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full opacity-20"
-            style={{
-              background: 'radial-gradient(circle, rgba(232,188,102,0.55) 0%, transparent 70%)',
-            }}
-          />
           <div className="relative z-10 w-14 h-14 rounded-full bg-white/12 border-2 border-[#F0C875]/60 flex flex-col items-center justify-center flex-shrink-0">
             <span className="font-num text-lg font-extrabold text-white leading-none">{currentUser.skor}</span>
             <span className="text-[9px] text-[#F0C875] font-bold uppercase tracking-wider mt-0.5">{t('layanan.scoreLabel')}</span>

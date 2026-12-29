@@ -87,13 +87,6 @@ export default function Profil() {
             background: 'linear-gradient(135deg, #0A241B 0%, #124231 55%, #0E3426 100%)',
           }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full opacity-20"
-            style={{
-              background: 'radial-gradient(circle, rgba(232,188,102,0.55) 0%, transparent 70%)',
-            }}
-          />
           <div className="relative z-10 flex items-center gap-3.5">
             <div className="w-14 h-14 rounded-full bg-white/15 border border-white/25 flex items-center justify-center flex-shrink-0 text-white">
               <User aria-hidden="true" className="w-7 h-7 stroke-[2]" />
